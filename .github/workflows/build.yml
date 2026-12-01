@@ -92,10 +92,10 @@ jobs:
         run: |
           # pipefail: tee ke bawajood analyze ka error build roke.
           set -o pipefail
-          flutter analyze --no-fatal-infos --no-fatal-warnings | tee /tmp/analyze.txt
+          # 2026-12-02: warnings 0 ho gayin — ab nayi warning bhi build rokti hai (infos nahi).
+          flutter analyze --no-fatal-infos | tee /tmp/analyze.txt
 
-      # Warnings build nahi rokti (abhi) — magar ginti + list Summary mein dikhe taake saaf ki ja sakein.
-      # Sab saaf ho jayein to upar `--no-fatal-warnings` hata dein.
+      # Ginti + list Summary mein (infos sirf ginti; warnings ab build rokti hain).
       - name: Analyzer warnings (ginti)
         if: always()
         run: |
