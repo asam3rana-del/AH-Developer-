@@ -7,7 +7,6 @@ import '../models/product.dart';
 import '../models/stock_movement.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
-import '../widgets/role_guard.dart';
 import '../widgets/permission_guard.dart';
 
 /// Mirrors InventoryInsightsActivity.kt — 4 reports ek tab switcher ke peeche:

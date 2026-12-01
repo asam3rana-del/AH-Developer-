@@ -4,7 +4,6 @@ import '../db/monthly_repository.dart';
 import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
-import '../widgets/role_guard.dart';
 import '../widgets/permission_guard.dart';
 
 /// Mirrors MonthlySalesPurchaseActivity.kt — "Sale vs Purchase — Month/Year".
@@ -77,8 +76,6 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
       if (mounted) setState(() => _error = e.toString());
     }
   }
-
-  void _snack(String msg) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   Future<void> _apply() async {
     final base = _base;

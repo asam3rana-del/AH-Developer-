@@ -66,7 +66,7 @@ class ContactPicker {
       final granted = await FlutterContacts.requestPermission(readonly: true);
       if (!granted) {
         AppLock.instance.suspendLock = false;
-        return pick(); // system picker permission ke baghair chalta hai
+        return await pick(); // system picker permission ke baghair chalta hai
       }
       contacts = await FlutterContacts.getContacts(withProperties: true, withPhoto: false);
     } catch (_) {

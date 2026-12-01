@@ -21,7 +21,6 @@ class SlipPdfService {
 
   static const _teal = PdfColor.fromInt(0xFF0F9B8E);
   static const _navy = PdfColor.fromInt(0xFF2E3242);
-  static const _gray = PdfColor.fromInt(0xFF8A90A6);
   static const _line = PdfColor.fromInt(0xFFEEF0F7);
 
   static pw.Font? _urduFont;
@@ -51,8 +50,6 @@ class SlipPdfService {
     }
     return null;
   }
-
-  static PdfColor _color(int? argb) => argb == null ? _navy : PdfColor.fromInt(argb);
 
   /// Urdu ho to tasveer, warna aam pw.Text.
   static pw.Widget _text(String t, {double size = 10, bool bold = false, int argb = 0xFF2E3242, pw.TextAlign? align}) {

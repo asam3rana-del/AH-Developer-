@@ -21,7 +21,6 @@ import 'package:ah_developer_kiryana_store/db/worker_repository.dart';
 import 'package:ah_developer_kiryana_store/models/misc_entities.dart';
 import 'package:ah_developer_kiryana_store/models/party.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
-import 'package:ah_developer_kiryana_store/models/sale.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
 
 /// Recycle Bin: delete par snapshot, restore par stock / balance / cash wapas, sync mein `_restore` upsert.

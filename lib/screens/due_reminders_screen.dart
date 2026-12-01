@@ -9,7 +9,6 @@ import '../services/payment_info.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/premium_header.dart';
-import '../widgets/role_guard.dart';
 import '../widgets/party_avatar.dart';
 import '../widgets/permission_guard.dart';
 import '../services/collection_actions.dart';

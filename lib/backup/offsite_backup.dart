@@ -96,7 +96,7 @@ class OffsiteBackup {
     try {
       final files = await BackupHelper.listBackups();
       if (files.isEmpty) return false;
-      return BackupHelper.shareBackup(files.first);
+      return await BackupHelper.shareBackup(files.first);
     } catch (_) {
       return false;
     }

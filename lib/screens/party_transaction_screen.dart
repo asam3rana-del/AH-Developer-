@@ -739,7 +739,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
             : sale.paymentMethod[0].toUpperCase() + sale.paymentMethod.substring(1),
       );
       final before = await PartyRepository.instance
-          .balanceBeforeBill(isCustomer: true, partyId: widget.partyId!, billRef: sale.invoice, billDate: date);
+          .balanceBeforeBill(isCustomer: true, partyId: widget.partyId, billRef: sale.invoice, billDate: date);
       final net = before + doc.balance;
       if (!mounted) return true;
       await _sendSlip(
@@ -759,7 +759,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
     final due = e.status == 'returned' ? 0.0 : (e.amount - paid).clamp(0, double.infinity).toDouble();
     final shop = await loadShopHeader();
     // Customer ki sale: Bill Preview jaisi poori slip (items, Prev / Net Balance, shukriya).
-    if (isSale && widget.isCustomer && widget.partyId != null && e.status != 'returned') {
+    if (isSale && widget.isCustomer && e.status != 'returned') {
       if (await _shareSaleSlip(e, shop)) return;
     }
     final text = slipHeaderBlock(shopName: shop.name, shopPhone: shop.phone) +

@@ -252,9 +252,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// Items khatam: Enter khali item box pe -> Discount.
-  void _focusAfterItems() => _focus(_discountFocus);
-
   // Kotlin loadFirmName(): saved shop_name, warna "IBTISAAM Kiryana Store".
   String _firmName = 'IBTISAAM Kiryana Store';
 

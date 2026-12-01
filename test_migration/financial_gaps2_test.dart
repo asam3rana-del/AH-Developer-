@@ -28,6 +28,8 @@ void main() {
 
   setUp(() async {
     // PurchaseRepository.nextBillNo() DeviceTag.init() ke zariye SharedPreferences use karta hai.
+    // test_migration/ "test" folder nahi maana jata — ye istemal sahi hai.
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     tempDir = await Directory.systemTemp.createTemp('ah_financial_regression_');
     await AppDatabase.instance.close();

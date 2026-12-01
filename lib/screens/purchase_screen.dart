@@ -29,7 +29,6 @@ import '../utils/purchase_calc.dart';
 import '../utils/split_payment.dart';
 import '../widgets/autocomplete_options.dart';
 import 'purchase_history_screen.dart';
-import '../widgets/premium_header.dart';
 import '../widgets/premium_widgets.dart';
 import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';

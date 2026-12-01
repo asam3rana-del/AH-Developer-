@@ -33,6 +33,8 @@ void main() {
   const allTime = ReportRange(0, 9999999999999);
 
   setUp(() async {
+    // test_migration/ "test" folder nahi maana jata — ye istemal sahi hai.
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     tempDir = await Directory.systemTemp.createTemp('ah_reports_reconciliation_');
     await AppDatabase.instance.close();

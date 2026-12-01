@@ -6,7 +6,6 @@ import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart' show formatQty;
-import '../widgets/role_guard.dart';
 import '../widgets/permission_guard.dart';
 
 /// Mirrors PartyReportsActivity.kt.

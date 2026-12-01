@@ -33,6 +33,8 @@ void main() {
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('backup_drill_');
     secure.clear();
+    // test_migration/ "test" folder nahi maana jata — ye istemal sahi hai.
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     messenger.setMockMethodCallHandler(pathChannel, (call) async => dir.path);
     messenger.setMockMethodCallHandler(secureChannel, (call) async {
@@ -114,17 +116,6 @@ void main() {
     await db.insert('expenses', {'category': 'Rent', 'description': 'Live-only rent', 'amount': 20000.0, 'createdAt': 1700000000000});
     await db.insert('cash_transactions', {'type': 'IN', 'method': 'Cash', 'amount': 1250.0, 'createdAt': 1700000000000});
     await db.insert('users', {'username': 'owner', 'displayName': 'Owner', 'role': 'admin', 'passwordHash': 'x'});
-  }
-
-  /// Make the live database clearly different from the backed-up state.
-  Future<void> mutate() async {
-    final db = await AppDatabase.instance.database;
-    await db.delete('sale_items');
-    await db.delete('sales');
-    await db.delete('payments');
-    await db.update('products', {'stock': 0.0});
-    await db.update('customers', {'balance': 0.0});
-    await db.insert('expenses', {'category': 'Junk', 'description': 'after backup', 'amount': 1.0, 'createdAt': 1});
   }
 
   Future<File> makeBackupCopy() async {

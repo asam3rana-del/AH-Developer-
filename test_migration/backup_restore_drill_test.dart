@@ -33,6 +33,8 @@ void main() {
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('backup_drill_');
     secure.clear();
+    // test_migration/ "test" folder nahi maana jata — ye istemal sahi hai.
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     messenger.setMockMethodCallHandler(pathChannel, (call) async => dir.path);
     messenger.setMockMethodCallHandler(secureChannel, (call) async {

@@ -10,7 +10,6 @@ import 'package:ah_developer_kiryana_store/db/party_transaction_repository.dart'
 import 'package:ah_developer_kiryana_store/db/sale_repository.dart';
 import 'package:ah_developer_kiryana_store/db/stock_ledger.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
-import 'package:ah_developer_kiryana_store/models/sale.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
 
 /// Returned sale: stock + customer due returnSale() mein pehle hi ulta ho chuka hota hai.
