@@ -63,3 +63,12 @@ Aur:
 - **Hifazati poori pull:** har 3 ghante (pehle 1 ghanta), chahe heartbeat na badla ho.
 - Rules (`branch_sync`: branchId, at, n) wahi — dobara publish ki zaroorat nahi.
 - Code: `lib/sync/sync_repository.dart` (`heartbeatOnlyOwnBump` — `lib/sync/sync_types.dart`), test: `test/sync_repository_test.dart`.
+
+## Download ruk jaye to (resume)
+
+- Update `…apk.part` / `…exe.part` mein download hota hai. App band ho jaye / net chala jaye to **agli dafa wahin se aage**
+  (HTTP Range) — shuru se nahi.
+- Poori download hui file pehle se ho aur SHA-256 mile to dobara download nahi — seedha install.
+- Sirf **Cancel** dabane par adhoori file mitti hai. Purane builds ki files khud saaf ho jati hain.
+- Android: progress mein **"Browser mein download"** — Chrome ka download manager app band hone ke baad bhi chalta rehta
+  hai; khatam hone par notification se install (data wahi rehta hai).

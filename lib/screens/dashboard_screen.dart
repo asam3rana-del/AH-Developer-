@@ -28,6 +28,7 @@ import 'amanat_loan_screen.dart';
 import 'backup_export_screen.dart';
 import 'daily_bills_screen.dart';
 import 'day_book_screen.dart';
+import 'daily_report_screen.dart';
 import 'collection_hub_screen.dart';
 import '../db/collection_autopilot_repository.dart';
 import '../services/collection_actions.dart';
@@ -40,6 +41,7 @@ import 'purchase_screen.dart';
 import 'sale_screen.dart';
 import 'settings_screen.dart';
 import 'stock_report_screen.dart';
+import '../services/extra_tools.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -107,6 +109,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     _refresh();
     DesktopShell.rootShown.addListener(_onRootShown);
+    ExtraTools.revision.addListener(_onToolsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkLastCrash());
     // Naya update (har 6 ghante mein ek dafa, internet ho to) — Hanna Installment jaisa (docs/UPDATES.md).
     WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(seconds: 4), () {
@@ -173,6 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     DesktopShell.rootShown.removeListener(_onRootShown);
+    ExtraTools.revision.removeListener(_onToolsChanged);
     _searchCtrl.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -281,6 +285,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   bool get _canSeeSuppliers => _am.contains(Session.role); // cashier ko supplier screen band
+
+  void _onToolsChanged() {
+    if (mounted) setState(() {});
+  }
 
   /// PC sidebar se wapas Dashboard par aaye (yahan ka `_push` nahi chala) — numbers dobara padho.
   void _onRootShown() {
@@ -506,7 +514,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           open: () => const PartyDashboardScreen()),
       // Amanat / Loan: ab Due Reminders se alag, seedha dashboard par (add / edit / delete wahin;
       // party 'customers' table se hi sync hoti hai, is liye baqi parties ki tarah sab devices par auto-sync).
-      if (_am.contains(role))
+      if (_am.contains(role) && ExtraTools.on(ExtraTool.amanat))
         _Action('Deposit / Loan', 'امانت / قرض', 'Deposits held & loans given', 'رکھوائی امانت اور دیے گئے قرض', Icons.account_balance_wallet_outlined,
             p.flatAmberBg, p.flatAmberFg,
             open: () => const AmanatLoanScreen()),
@@ -522,6 +530,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             open: () => const BackupExportScreen()),
       _Action('Day book', 'روزنامچہ', 'View daily ledger', 'روزانہ کھاتہ', Icons.menu_book_outlined, p.flatTealBg, p.flatTealFg,
           open: () => const DayBookScreen()),
+      // Din ki Report (munafa samet) — sirf jinhein Reports summary ki ijazat (Admin / Manager).
+      if (Permissions.can('reports_summary'))
+        _Action('Daily Report', 'روزانہ رپورٹ', 'Day / week / month summary — WhatsApp', 'دن / ہفتہ / مہینہ کا خلاصہ — واٹس ایپ',
+            Icons.summarize_outlined, p.flatPurpleBg, p.flatPurpleFg,
+            open: () => const DailyReportScreen()),
       if (showsLogoutTile(role))
         _Action('Logout', 'لاگ آؤٹ', 'Sign out of this session', 'اس سیشن سے سائن آؤٹ کریں', Icons.logout, _partyRedBg, _partyRed,
             onTap: _logout),

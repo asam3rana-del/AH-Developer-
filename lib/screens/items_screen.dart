@@ -23,9 +23,11 @@ import 'bulk_translate_screen.dart';
 import 'product_screen.dart';
 import 'stock_adjustment_screen.dart';
 import 'stock_taking_screen.dart';
+import 'label_print_screen.dart';
 import '../theme/theme_manager.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
+import 'expiry_claim_screen.dart';
 
 enum _Tab { products, categories, units }
 
@@ -309,8 +311,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
               _pill(Loc.t('Units', 'یونٹس'), Icons.straighten,
                   () => _push(const RoleGuard(allowed: {'admin'}, child: BulkDefaultUnitScreen()))),
             ],
+            _pill(Loc.t('Stickers', 'اسٹیکر'), Icons.qr_code_2, () => _push(const LabelPrintScreen())),
             if (Permissions.can('stock_adjustment'))
               _pill(Loc.t('Stock Adjust', 'اسٹاک ایڈجسٹمنٹ'), Icons.tune, () => _push(const StockAdjustmentScreen())),
+            if (Permissions.can('stock_adjustment'))
+              _pill(Loc.t('Expiry Claim', 'ایکسپائری کلیم'), Icons.assignment_return_outlined,
+                  () => _push(const ExpiryClaimScreen())),
             if (Permissions.can('stock_taking'))
               _pill(Loc.t('Stock Taking', 'اسٹاک گنتی'), Icons.fact_check_outlined, () => _push(const StockTakingScreen())),
             if (Permissions.can('fix_bill_cost'))

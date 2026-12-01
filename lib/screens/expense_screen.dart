@@ -10,6 +10,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/role_guard.dart';
 import 'shop_rent_screen.dart';
+import '../services/extra_tools.dart';
 
 /// Mirrors ExpenseActivity.kt — record an expense (paid from cash or bank),
 /// see today's / this month's totals and the latest 50 expenses. All roles
@@ -194,7 +195,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
-                if (Session.isAdminOrManager) _rentBanner(p),
+                if (Session.isAdminOrManager && ExtraTools.on(ExtraTool.shopRent)) _rentBanner(p),
                 Row(children: [
                   _totalCard(p, Icons.trending_down, Loc.t("Today's Expense", 'آج کا خرچہ'), _totals.today),
                   const SizedBox(width: 12),

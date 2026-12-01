@@ -34,6 +34,8 @@ import '../widgets/premium_widgets.dart';
 import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
+import '../services/barcode_scan.dart';
+import '../utils/barcode_match.dart';
 
 /// Mirrors PurchaseActivity.kt.
 ///
@@ -378,6 +380,17 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   }
 
   // ----------------------------------------------------------- item entry logic
+
+  /// Camera se code: product mile to chun lo, na mile to batao.
+  void _onScanned(String code) {
+    final p = findProductByScan(_products, code);
+    if (p == null) {
+      _toast(Loc.t('No item with barcode $code — add it in the item\'s Search Tag (Items > edit > Scan).',
+          'بارکوڈ $code والا آئٹم نہیں ملا — آئٹم کے سرچ ٹیگ میں ڈالیں (آئٹمز > ایڈٹ > اسکین)۔'));
+      return;
+    }
+    _onProductPicked(p);
+  }
 
   Future<void> _onProductPicked(Product p) async {
     setState(() {
@@ -2071,7 +2084,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                             _focus(_paidFocus);
                             return;
                           }
-                          final exact = _productByName(t);
+                          // USB / Bluetooth scanner ka code (sticker ID ya Search Tag wala asal barcode).
+                          final exact = _productByName(t) ?? findProductByScan(_products, t);
                           final hits = _products.where((x) => x.matchesQuery(t)).toList();
                           final chosen = exact ?? (hits.length == 1 ? hits.first : null);
                           if (chosen != null) {
@@ -2100,6 +2114,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                          suffixIcon: BarcodeScan.button(context, _onScanned),
                         ),
                       ),
                     ),

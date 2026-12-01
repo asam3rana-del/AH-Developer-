@@ -43,6 +43,8 @@ else
   cat android/gradle/wrapper/gradle-wrapper.properties
 fi
 echo "android.suppressUnsupportedCompileSdk=$TARGET_SDK" >> android/gradle.properties
+# Barcode scan (mobile_scanner): ML model APK mein nahi — Google Play services se (APK chhota rehta hai).
+grep -q 'mobile_scanner.useUnbundled' android/gradle.properties || echo "dev.steenbakker.mobile_scanner.useUnbundled=true" >> android/gradle.properties
 
 # Phase 12 (Print & Scan): Bluetooth printer + camera permissions. `flutter create` manifest mein
 # yeh nahi hoti; sirf tab jodo jab pehle se na hon.

@@ -16,6 +16,8 @@ import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../services/session.dart';
 import '../widgets/role_guard.dart';
+import '../services/barcode_scan.dart';
+import '../utils/barcode_match.dart';
 
 class ProductScreen extends StatefulWidget {
   /// Items screen se edit: is barcode ka product form mein khul jata hai
@@ -739,8 +741,11 @@ class _ProductScreenState extends State<ProductScreen> {
           TextField(
             controller: _tagCtrl,
             decoration: InputDecoration(
-              hintText: Loc.t('English search tag (optional) — e.g. Aloo Bukhara', 'انگریزی سرچ ٹیگ (اختیاری) — مثلاً Aloo Bukhara'),
+              hintText: Loc.t('English search tag / barcode (optional) — e.g. Aloo Bukhara',
+                  'انگریزی سرچ ٹیگ / بارکوڈ (اختیاری) — مثلاً Aloo Bukhara'),
               hintStyle: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 13),
+              // Company ka barcode scan karke tag mein daal do — Sale / Purchase mein scan se yahi item aaye.
+              suffixIcon: BarcodeScan.button(context, (code) => setState(() => _tagCtrl.text = addCodeToTag(_tagCtrl.text, code))),
               filled: true,
               fillColor: ThemeManager.palette.fieldFill,
               isDense: true,

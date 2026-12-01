@@ -44,6 +44,8 @@ import 'sale_quick_sale.dart';
 import '../theme/theme_manager.dart';
 import '../db/unit_cost.dart';
 import '../widgets/contact_pick_button.dart';
+import '../services/barcode_scan.dart';
+import '../utils/barcode_match.dart';
 
 class SaleScreen extends StatefulWidget {
   /// null = new sale. An invoice number re-opens that SAVED bill for
@@ -504,6 +506,18 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   }
 
   // ------------------------------------------------------------ item entry
+
+  /// Camera / scanner se code aaya: product mile to chun lo (Qty par focus), na mile to batao.
+  void _onScanned(String code) {
+    final p = findProductByScan(_products, code);
+    if (p == null) {
+      _toast(Loc.t('No item with barcode $code — add it in the item\'s Search Tag (Items > edit > Scan).',
+          'بارکوڈ $code والا آئٹم نہیں ملا — آئٹم کے سرچ ٹیگ میں ڈالیں (آئٹمز > ایڈٹ > اسکین)۔'));
+      return;
+    }
+    _onProductPicked(p);
+    _focus(_qtyFocus);
+  }
 
   void _onProductPicked(Product p) {
     setState(() {
@@ -2484,10 +2498,20 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
                     _focus(_qtyFocus);
                     return;
                   }
+                  // USB / Bluetooth scanner ne code likha (sticker ka ID ya Search Tag wala asal barcode).
+                  final scanned = findProductByScan(_products, t);
+                  if (scanned != null) {
+                    _onScanned(t);
+                    return;
+                  }
                   onSubmit(); // highlighted product chun lo (onSelected qty pe focus dega)
                   if (_pickedProduct == null) _focus(_itemFocus); // match nahi mila
                 },
-                decoration: const InputDecoration(hintText: 'Search a product to sell  (F2)', border: InputBorder.none, isDense: true),
+                decoration: InputDecoration(
+                    hintText: 'Search a product to sell  (F2)',
+                    border: InputBorder.none,
+                    isDense: true,
+                    suffixIcon: BarcodeScan.button(context, _onScanned)),
                 ),
               ),
               optionsViewBuilder: (context, onSelected, options) =>

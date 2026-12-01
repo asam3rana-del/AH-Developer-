@@ -33,7 +33,6 @@ const _muted = Color(0xFF4B5563);
 
 String kindLabel(WasooliDateKind k) => switch (k) {
       WasooliDateKind.promise => Loc.t('promise', 'وعدہ'),
-      WasooliDateKind.qist => Loc.t('installment', 'قسط'),
       WasooliDateKind.payDay => Loc.t('payment day', 'ادائیگی کا دن'),
       WasooliDateKind.bill => Loc.t('bill due', 'بل'),
       WasooliDateKind.followUp => Loc.t('follow-up', 'رابطہ'),

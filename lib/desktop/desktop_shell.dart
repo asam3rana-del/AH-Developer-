@@ -9,6 +9,7 @@ import '../screens/backup_export_screen.dart';
 import '../screens/cash_screen.dart';
 import '../screens/collection_hub_screen.dart';
 import '../screens/daily_bills_screen.dart';
+import '../screens/daily_report_screen.dart';
 import '../screens/day_book_screen.dart';
 import '../screens/expense_screen.dart';
 import '../screens/items_screen.dart';
@@ -181,6 +182,8 @@ class _DesktopShellState extends State<DesktopShell> {
       _NavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
           () => const StockReportScreen(lowStockOnly: true)),
       _NavItem('day_book', 'Day book', 'روزنامچہ', Icons.menu_book_outlined, () => const DayBookScreen()),
+      if (Permissions.can('reports_summary'))
+        _NavItem('daily_report', 'Daily Report', 'روزانہ رپورٹ', Icons.summarize_outlined, () => const DailyReportScreen()),
       if (Permissions.canAnyReport())
         _NavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),
       if (Permissions.can('expense'))

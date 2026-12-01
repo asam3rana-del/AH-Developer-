@@ -90,6 +90,7 @@ class AppUpdate {
   /// Download poora hua magar app us waqt peeche thi (Android peeche se installer kholne nahi deta):
   /// app wapas saamne aate hi installer khulega.
   static String? _readyApk;
+  static String? _activeUrl; // Android: "browser mein download" ke liye
   static _UpdateLifecycle? _lifecycle;
 
   static const _appChannel = MethodChannel('ah_developer/app');
@@ -260,10 +261,18 @@ class AppUpdate {
               Text((v ?? 0) > 0 ? '${((v ?? 0) * 100).round()}%' : ''),
               const SizedBox(height: 8),
               Text(
-                Loc.t('You can go back or use other apps — the update keeps downloading. It will ask to install when ready.',
-                    'آپ واپس جا سکتے ہیں یا کوئی اور ایپ استعمال کر سکتے ہیں — اپڈیٹ ڈاؤن لوڈ ہوتا رہے گا۔ تیار ہونے پر انسٹال پوچھے گا۔'),
+                Loc.t('You can go back or use other apps — the update keeps downloading. It will ask to install when ready. If the app gets closed, it continues from here next time.',
+                    'آپ واپس جا سکتے ہیں یا کوئی اور ایپ استعمال کر سکتے ہیں — اپڈیٹ ڈاؤن لوڈ ہوتا رہے گا۔ تیار ہونے پر انسٹال پوچھے گا۔ ایپ بند ہو جائے تو اگلی دفعہ یہیں سے آگے چلے گا۔'),
                 style: const TextStyle(fontSize: 12.5),
               ),
+              if (!kIsWeb && Platform.isAndroid && _activeUrl != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  Loc.t('Closing the app? Use "Download in browser" — it keeps downloading even after the app is closed.',
+                      'ایپ بند کرنی ہے؟ "براؤزر میں ڈاؤن لوڈ" دبائیں — ایپ بند ہونے کے بعد بھی ڈاؤن لوڈ چلتا رہے گا۔'),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                ),
+              ],
             ]),
             actions: [
               TextButton(
@@ -273,6 +282,20 @@ class AppUpdate {
                 },
                 child: Text(Loc.t('Cancel', 'منسوخ')),
               ),
+              // Android: Chrome ka download manager — app band ho jaye tab bhi download chalta rahe;
+              // khatam hone par Chrome ki notification se install (purani app ke upar, data wahi).
+              if (!kIsWeb && Platform.isAndroid && _activeUrl != null)
+                TextButton(
+                  onPressed: () async {
+                    final url = _activeUrl!;
+                    _cancel = true;
+                    Navigator.pop(ctx);
+                    try {
+                      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                    } catch (_) {}
+                  },
+                  child: Text(Loc.t('Download in browser', 'براؤزر میں ڈاؤن لوڈ')),
+                ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(Loc.t('Run in background', 'پیچھے چلنے دیں')),
@@ -322,60 +345,91 @@ class AppUpdate {
 
   /// Update file app ke apne temp folder mein download — screen se azad (back / doosri app par bhi chalta rahe;
   /// Android par app ko SyncKeepAlive ki foreground service zinda rakhti hai). SHA-256 mile to milao.
+  ///
+  /// RESUME FIX: pehle app band ho jaye to agli dafa download SHURU SE hota tha (aur poori download hui file bhi
+  /// mita di jati thi). Ab:
+  ///  * download `<file>.part` mein; ruk jaye (app band / net gaya) to agli dafa wahin se aage (HTTP Range).
+  ///  * poori file pehle se ho aur SHA-256 mile => dobara download nahi, seedha install.
+  ///  * sirf "Cancel" dabane par adhoori file mitti hai.
   /// Kamyab => file; Cancel => null; ghalti => throw.
   static Future<File?> _download(BuildContext context, UpdateInfo info, String fileName) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+    final part = File('${file.path}.part');
+
+    // Pehle se poori download hui file (app band ho gayi thi, install nahi hua tha).
+    if (await file.exists()) {
+      if (await _matches(file, info)) return file;
+      try {
+        await file.delete();
+      } catch (_) {}
+    }
+
     _cancel = false;
     downloading.value = 0;
     _showProgress(context);
     await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '${AppInfo.appName} build ${info.build}', percent: 0);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}${Platform.pathSeparator}$fileName');
-      final req = await client.getUrl(Uri.parse(info.url));
-      final res = await req.close();
-      if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
-      final total = res.contentLength;
-      final sink = file.openWrite();
-      var got = 0;
-      var lastPct = -1;
-      final hashSink = _DigestSink();
-      final hasher = crypto.sha256.startChunkedConversion(hashSink);
-      await for (final chunk in res) {
-        if (_cancel) break;
-        sink.add(chunk);
-        hasher.add(chunk);
-        got += chunk.length;
-        if (total > 0) {
-          downloading.value = got / total;
-          final pct = (got * 100 ~/ total);
-          if (pct >= lastPct + 5) {
-            lastPct = pct;
-            await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '$pct%', percent: pct);
+      var have = await part.exists() ? await part.length() : 0;
+      final res = await _get(client, Uri.parse(info.url), from: have);
+      int total;
+      if (res.statusCode == 206 && have > 0) {
+        total = res.contentLength > 0 ? have + res.contentLength : -1; // aage se jari
+      } else if (res.statusCode == 416 && have > 0) {
+        // Adhoori file asal mein poori ho chuki thi.
+        await res.drain<void>();
+        total = have;
+      } else if (res.statusCode == 200) {
+        have = 0; // server ne Range nahi maana — shuru se
+        total = res.contentLength;
+      } else {
+        await res.drain<void>();
+        throw HttpException('HTTP ${res.statusCode}');
+      }
+
+      if (res.statusCode != 416) {
+        final sink = part.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
+        var got = have;
+        var lastPct = -1;
+        try {
+          await for (final chunk in res) {
+            if (_cancel) break;
+            sink.add(chunk);
+            got += chunk.length;
+            if (total > 0) {
+              downloading.value = got / total;
+              final pct = (got * 100 ~/ total);
+              if (pct >= lastPct + 5) {
+                lastPct = pct;
+                await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '$pct%', percent: pct);
+              }
+            }
           }
+        } finally {
+          await sink.close();
+        }
+        if (_cancel) {
+          try {
+            await part.delete();
+          } catch (_) {}
+          await _clearNotify();
+          return null;
+        }
+        if (total > 0 && got != total) {
+          // Adhoori file rehne do — agli dafa wahin se aage.
+          throw const HttpException('Download incomplete (internet dropped) — it will continue from here next time');
         }
       }
-      await sink.close();
-      hasher.close();
-      if (_cancel) {
+
+      if (!await _matches(part, info)) {
         try {
-          await file.delete();
-        } catch (_) {}
-        await _clearNotify();
-        return null;
-      }
-      if (total > 0 && got != total) {
-        try {
-          await file.delete();
-        } catch (_) {}
-        throw const HttpException('Download incomplete (internet dropped)');
-      }
-      if (info.sha256.isNotEmpty && hashSink.value?.toString() != info.sha256) {
-        try {
-          await file.delete();
+          await part.delete();
         } catch (_) {}
         throw const FormatException('Downloaded file does not match (sha256) — not installed.');
       }
+      if (await file.exists()) await file.delete();
+      await part.rename(file.path);
       return file;
     } catch (_) {
       await _clearNotify();
@@ -383,6 +437,38 @@ class AppUpdate {
     } finally {
       client.close(force: true);
       downloading.value = null;
+    }
+  }
+
+  /// GET, redirect khud follow (GitHub release => doosra server) taa ke `Range` header har qadam par jaye.
+  static Future<HttpClientResponse> _get(HttpClient client, Uri uri, {int from = 0}) async {
+    var u = uri;
+    for (var hop = 0; hop < 6; hop++) {
+      final req = await client.getUrl(u);
+      req.followRedirects = false;
+      if (from > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$from-');
+      final res = await req.close();
+      if (res.isRedirect || (res.statusCode >= 301 && res.statusCode <= 308 && res.statusCode != 304)) {
+        final loc = res.headers.value(HttpHeaders.locationHeader);
+        await res.drain<void>();
+        if (loc == null || loc.isEmpty) throw const HttpException('Redirect without location');
+        u = u.resolve(loc);
+        continue;
+      }
+      return res;
+    }
+    throw const HttpException('Too many redirects');
+  }
+
+  /// File poori aur sahi? SHA-256 diya ho to wahi milao; na diya ho to khali na ho.
+  static Future<bool> _matches(File f, UpdateInfo info) async {
+    try {
+      if (await f.length() <= 0) return false;
+      if (info.sha256.isEmpty) return true;
+      final digest = await crypto.sha256.bind(f.openRead()).first;
+      return digest.toString() == info.sha256.toLowerCase();
+    } catch (_) {
+      return false;
     }
   }
 
@@ -423,10 +509,14 @@ class AppUpdate {
     try {
       try {
         final dir = await getTemporaryDirectory();
+        // Sirf PURANE builds ki files mitao — is build ki adhoori / poori file rehne do (resume / dobara download nahi).
+        final keep = 'hanna-pos-update-${info.build}.apk';
         for (final f in dir.listSync()) {
-          if (f is File && f.path.endsWith('.apk') && f.path.contains('hanna-pos-update-')) f.deleteSync();
+          final name = f.uri.pathSegments.isEmpty ? '' : f.uri.pathSegments.last;
+          if (f is File && name.startsWith('hanna-pos-update-') && !name.startsWith(keep)) f.deleteSync();
         }
       } catch (_) {}
+      _activeUrl = info.url;
       final file = await _download(context, info, 'hanna-pos-update-${info.build}.apk');
       if (file == null) return;
       final front = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -467,12 +557,4 @@ class _UpdateLifecycle with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) AppUpdate._onResumed();
   }
-}
-
-class _DigestSink implements Sink<crypto.Digest> {
-  crypto.Digest? value;
-  @override
-  void add(crypto.Digest data) => value = data;
-  @override
-  void close() {}
 }

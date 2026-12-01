@@ -66,7 +66,8 @@ class StockAdjustmentRepository {
 
   /// Stock badlo + DAMAGE/ADJUSTMENT ledger row (cost = us waqt ka product.cost) + product sync_queue,
   /// ek transaction mein. Admin/Manager only (role repository mein bhi check hota hai).
-  Future<void> save(String barcode, AdjustmentKind kind, double qty, {String note = ''}) async {
+  /// [reference]: Expiry Claim jaisi cheezein apni rows pehchanti hain (`claim:<id>`).
+  Future<void> save(String barcode, AdjustmentKind kind, double qty, {String note = '', String reference = ''}) async {
     if (!Permissions.can('stock_adjustment')) {
       throw const StockAdjustmentException('Stock Adjustment sirf Admin/Manager kar sakta hai');
     }
@@ -90,7 +91,13 @@ class StockAdjustmentRepository {
       if (n == 0) throw const StockAdjustmentException('Itna stock kam karne ke liye kaafi nahi hai');
 
       await StockLedger.log(txn,
-          barcode: barcode, type: adjustmentType(kind), signedQty: delta, unitCost: product.cost, note: note, now: now);
+          barcode: barcode,
+          type: adjustmentType(kind),
+          signedQty: delta,
+          unitCost: product.cost,
+          note: note,
+          reference: reference,
+          now: now);
 
       await SyncQueueHelper.enqueueStockDelta(txn, barcode, delta);
     });

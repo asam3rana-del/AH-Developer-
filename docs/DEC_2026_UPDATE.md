@@ -1,0 +1,49 @@
+# December 2026 — assessment ke baad tabdeeliyan
+
+## Hataya
+- `month_cleanup_screen`, `stock_rebuild_screen` (+ un ki repositories) — app mein kahin se nahi khulti thin.
+- Bill Scan ke bache hue parser / match files aur tests. Sab `.import-delete.txt` mein (Import zip repo se mitata hai).
+- Cloud staff login **rakha** gaya.
+
+## Extra tools on / off
+Settings → **Extra tools** (Admin / Manager): Qist, Amanat / Qarz, Dukaan Kiraya, Workers, Bijli Bills, Zakat,
+Shell Ledger. OFF = sirf menu / button chhupta hai, **data nahi mitta**. Default sab ON. Har device ki apni setting.
+File: `lib/services/extra_tools.dart`.
+
+## Camera se barcode scan (phone / tablet)
+- Sale, Purchase ke item box mein 📷 button; Item form ke **Search Tag** mein bhi (company ka barcode tag mein jud jata hai).
+- Product ka `barcode` app ka andruni ID hai (`P1733…`) — wahi sticker par chhapta hai. Company ka asal barcode
+  (EAN) Search Tag mein. Scan: pehle andruni ID, phir Search Tag ka poora lafz (adhoora match nahi).
+- USB / Bluetooth scanner (PC bhi): sticker ka ID ya tag wala barcode likh kar Enter — wahi item.
+- Package `mobile_scanner`; Android par "unbundled" model (Google Play services) — APK mein ML model nahi
+  (`tools/android_fix.sh`). PC par camera button nahi dikhta.
+
+## Barcode / price stickers
+Items → **Stickers**: items chuno, copies, size (label 50×25, 38×25 ya A4 sheet 24), rate (sale / wholesale / nahi),
+dukaan ka naam. Print / PDF (Windows printer, Android print). File: `lib/services/label_pdf.dart`.
+
+## Expiry / Claim wapsi
+Items → **Expiry Claim** (ya Expiry Report → Claims). Admin / Manager (`stock_adjustment` ijazat).
+1. **Naya claim**: item, expire miqdaar (sab se chhoti unit), supplier, katoti %. Stock se nikal jata hai
+   (Stock Ledger `DAMAGE`, reference `claim:<id>`). Dikhta hai: qeemat, katoti, kitna milna hai.
+2. **Settle** jab supplier de:
+   - **Maal** — naya maal stock mein wapas (`ADJUSTMENT`).
+   - **Paise** — raqam; chahein to Cash & Bank mein "Cash IN" (income nahi, kyun ke expire maal ka nuqsan bhi
+     munafa se nahi kata tha).
+   - **Kuch nahi** — poori qeemat nuqsan.
+3. Upar: baqi claims aur un ki raqam, mukammal claims ka asal nuqsan.
+Naya table / migration nahi — sab `stock_movements` mein (pehle se sync hota hai). Supplier ke khate (balance) ko
+ye khud nahi chhedta; agar supplier agle bill mein kaat de to wo bill hi kam raqam ka banega.
+
+## Report muqabla
+Din / Hafta / Mahina report mein sale, kharcha, munafa ke neeche ▲/▼ % (pichle din / hafte / mahine se),
+WhatsApp text mein bhi.
+
+## Tests
+`test/extra_tools_test.dart`, `test/barcode_match_test.dart`, `test/label_pdf_test.dart`,
+`test/expiry_claim_test.dart`, `test/expiry_claim_integration_test.dart` (asal DB), `test/daily_report_test.dart`.
+
+## Qist hata di
+Qist (installment) Hanna POS se poori hata di — party card ka "Qist" button, qist sheet, Wasooli / Collection
+Autopilot mein qist ki tareekh. Ye Hanna Installment ka kaam hai. Purane customers ka `qistPlan` data database
+mein pada rehta hai (column / sync nahi chheda, koi migration nahi) — kisi screen par istemal nahi hota.

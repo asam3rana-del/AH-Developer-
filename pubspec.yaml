@@ -57,6 +57,9 @@ dependencies:
   permission_handler: ^11.3.1              # Android 12+ Bluetooth permission
   image_picker: ^1.1.2                     # Party photo: camera / gallery
   # Bill Scan (google_mlkit_text_recognition OCR) hata diya — APK chhota (ML Kit model + native libs).
+  # Camera se barcode scan (Sale / Purchase / Item). Android par "unbundled" model (Google Play services se) —
+  # APK mein ML model nahi aata (tools/android_fix.sh: dev.steenbakker.mobile_scanner.useUnbundled=true).
+  mobile_scanner: ^7.0.1
 
   # Phase 6 — Parties: contact picker (Kotlin PartyActivity.openContactPicker)
   flutter_contacts: ^1.1.9+2               # phone field ka contact picker

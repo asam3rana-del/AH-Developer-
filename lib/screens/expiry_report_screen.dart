@@ -8,6 +8,8 @@ import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/expiry.dart';
 import '../utils/loc.dart';
+import '../services/permissions.dart';
+import 'expiry_claim_screen.dart';
 
 /// Expiry report: jo maal expire ho chuka ya [expiryWarnDays] din mein hone wala hai (sirf jis ka stock hai).
 /// Pehle sab se pehle wala. Admin / Manager ko cost par qeemat bhi (kitna nuqsan ho sakta hai).
@@ -63,6 +65,17 @@ class _ExpiryReportScreenState extends State<ExpiryReportScreen> {
         backgroundColor: p.navy,
         foregroundColor: Colors.white,
         title: Text(Loc.t('Expiry Report', 'ایکسپائری رپورٹ')),
+        actions: [
+          if (Permissions.can('stock_adjustment'))
+            TextButton.icon(
+              onPressed: () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ExpiryClaimScreen()));
+                _load();
+              },
+              icon: const Icon(Icons.assignment_return_outlined, color: Colors.white),
+              label: Text(Loc.t('Claims', 'کلیم'), style: const TextStyle(color: Colors.white)),
+            ),
+        ],
       ),
       body: _error != null
           ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)))

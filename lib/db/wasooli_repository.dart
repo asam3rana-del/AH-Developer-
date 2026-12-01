@@ -2,7 +2,6 @@ import '../models/wasooli_plan.dart';
 import 'app_database.dart';
 import 'due_followup_repository.dart';
 import 'due_reminders_repository.dart';
-import 'qist_repository.dart';
 
 class WasooliDay {
   final List<WasooliRow> rows;
@@ -33,7 +32,6 @@ class WasooliRepository {
     final bills = await DueRemindersRepository.instance.dueSales();
     final followUps = await DueFollowUpRepository.instance.allByParty(backfillSync: true);
     final pay = await _paySchedules();
-    final qist = await QistRepository.instance.allActive(nowMillis: now);
     final dueDays = await DueRemindersRepository.instance.customerDueDaysMap();
     final rows = <WasooliRow>[];
     for (final p in groupDueByParty(bills)) {
@@ -44,7 +42,6 @@ class WasooliRepository {
         followUps[id] ?? const [],
         nowMillis: now,
         paySchedule: pay[id] ?? '',
-        qist: qist[id],
         customerDueDays: dueDays[id] ?? 0,
       ));
     }

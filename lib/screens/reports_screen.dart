@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../db/reports_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import 'daily_report_screen.dart';
 import 'balance_sheet_screen.dart';
 import 'due_reminders_screen.dart';
 import 'expiry_report_screen.dart';
@@ -131,6 +132,14 @@ class _ReportsBodyState extends State<_ReportsBody> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 30),
           children: [
             _header(p),
+            // Din ki Report: ek din ka poora khulasa + WhatsApp (Admin / Manager — munafa dikhata hai).
+            if (_showSummary) ...[
+              _section(p, Loc.t('Daily / weekly / monthly report', 'روزانہ / ہفتہ وار / ماہانہ رپورٹ')),
+              _row(p, Loc.t('Daily · Weekly · Monthly Report', 'روزانہ · ہفتہ وار · ماہانہ رپورٹ'),
+                  Loc.t('Sale, collection, credit, expense, cash & profit of a day, week or month — send on WhatsApp',
+                      'دن، ہفتے یا مہینے کی سیل، وصولی، ادھار، خرچہ، کیش اور منافع — واٹس ایپ پر بھیجیں'),
+                  p.flatTealFg, () => _open(const DailyReportScreen())),
+            ],
             if (_anyOf(const ['sale_history', 'purchase_history', 'daily_bills', 'monthly', 'rate_comparison']))
               _section(p, Loc.t('Sale & purchase reports', 'سیل اور خریداری رپورٹس')),
             if (_can('sale_history'))

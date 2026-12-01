@@ -222,9 +222,14 @@ class DayBookRepository {
     return (start.millisecondsSinceEpoch, end.millisecondsSinceEpoch);
   }
 
-  Future<DayBookData> loadDay(DateTime day) async {
-    final db = await AppDatabase.instance.database;
+  Future<DayBookData> loadDay(DateTime day) {
     final (start, end) = dayBounds(day);
+    return loadRange(start, end);
+  }
+
+  /// [start] se [end] (end shamil nahi, epoch ms) tak — hafta / mahina report ke liye bhi.
+  Future<DayBookData> loadRange(int start, int end) async {
+    final db = await AppDatabase.instance.database;
 
     final saleRows = await db.rawQuery(
       "SELECT s.invoice AS invoice, COALESCE(c.name, 'Walk-in') AS customerName, "

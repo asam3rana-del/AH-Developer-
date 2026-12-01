@@ -2,7 +2,6 @@ import '../models/collection_autopilot.dart';
 import 'app_database.dart';
 import 'due_followup_repository.dart';
 import 'due_reminders_repository.dart';
-import 'qist_repository.dart';
 
 /// Aaj ka poora wasooli manzar: autopilot queue + aaj customers se jitni raqam mili.
 class AutopilotDay {
@@ -38,7 +37,7 @@ class CollectionAutopilotRepository {
     final bills = await DueRemindersRepository.instance.dueSales();
     final followUps = await DueFollowUpRepository.instance.allByParty();
     final queue = buildAutopilot(groupDueByParty(bills), followUps,
-        nowMillis: now, paySchedules: await _paySchedules(), qist: await QistRepository.instance.allActive(nowMillis: now));
+        nowMillis: now, paySchedules: await _paySchedules());
 
     var collected = 0.0;
     var count = 0;

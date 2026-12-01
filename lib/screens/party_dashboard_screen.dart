@@ -26,6 +26,7 @@ import 'sale_history_screen.dart';
 import 'sale_screen.dart';
 import 'settings_screen.dart';
 import '../services/permissions.dart';
+import '../services/extra_tools.dart';
 
 /// Mirrors PartyDashboardActivity.kt (+ PartyQuickAddMenu.kt ka "+" menu, chhota hissa).
 ///
@@ -498,7 +499,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
                 sliver: SliverToBoxAdapter(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     _summaryCards(p),
-                    if (Session.isAdminOrManager) ...[
+                    if (Session.isAdminOrManager && ExtraTools.on(ExtraTool.amanat)) ...[
                       const SizedBox(height: 12),
                       _amanatTile(p),
                     ],
@@ -530,7 +531,8 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
           child: Text(Loc.t('Dashboard', 'ڈیش بورڈ'),
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
         ),
-        IconButton(
+        if (ExtraTools.on(ExtraTool.amanat))
+          IconButton(
           tooltip: Loc.t('Deposit / Loan', 'امانت / قرض'),
           icon: const Icon(Icons.savings_outlined, color: Colors.white),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AmanatLoanScreen())),

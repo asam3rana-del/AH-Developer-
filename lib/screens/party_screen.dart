@@ -18,7 +18,6 @@ import '../utils/loc.dart';
 import '../widgets/party_avatar.dart';
 import 'edit_party_dialog.dart';
 import 'followup_sheets.dart';
-import 'qist_sheet.dart';
 
 /// Mirrors PartyActivity.kt — "Customers & Suppliers": add / edit / delete, search, "Dues only",
 /// tap-for-history, call, plus the maintenance chips (Fix Balances, Merge Duplicates, Cleanup
@@ -685,13 +684,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
               c, partyClosing(opening: c.openingBalance, running: _customerBalances[c.id] ?? 0.0, stuck: c.stuckBalance)),
           onRabta: () => _showRabta(
               c, partyClosing(opening: c.openingBalance, running: _customerBalances[c.id] ?? 0.0, stuck: c.stuckBalance)),
-          onQist: c.id == null
-              ? null
-              : () => showQistSheet(context,
-                  customerId: c.id!,
-                  name: c.name,
-                  due: partyClosing(
-                      opening: c.openingBalance, running: _customerBalances[c.id] ?? 0.0, stuck: c.stuckBalance)),
           onTap: () => _showCustomerHistory(c),
           onEdit: () => _editCustomer(c),
           onDelete: () => _deleteCustomer(c),
@@ -970,7 +962,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
     int? partyId,
     VoidCallback? onCall,
     VoidCallback? onRabta,
-    VoidCallback? onQist,
     required VoidCallback onTap,
     required VoidCallback onEdit,
     required VoidCallback onDelete,
@@ -1047,7 +1038,6 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
             if (phone.isNotEmpty)
               action(Icons.phone, Loc.t('Call', 'کال کریں'), p.flatTealFg, onCall ?? () => unawaited(_dial(phone))),
             if (onRabta != null) action(Icons.forum_outlined, Loc.t('Rabta', 'رابطہ'), accent, onRabta),
-            if (onQist != null) action(Icons.calendar_month_outlined, Loc.t('Qist', 'قسط'), accent, onQist),
             action(Icons.edit, Loc.t('Edit', 'ترمیم'), accent, onEdit),
             action(Icons.delete, Loc.t('Delete', 'حذف کریں'), p.red, onDelete, danger: true),
           ]),

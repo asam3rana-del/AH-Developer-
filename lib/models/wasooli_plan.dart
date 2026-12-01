@@ -1,24 +1,22 @@
 import '../db/due_reminders_repository.dart';
 import 'due_followup.dart';
 import 'pay_schedule.dart';
-import 'qist_plan.dart';
 
 /// Wasooli ek-page: har party ki SIRF EK "agli tareekh" aur teen rang (Late / Aaj / Aage).
 ///
-/// Andar ka saara hisaab wahi (bill ki due date, wada, qist, payment din, follow-up) — yahan sirf faisla
+/// Andar ka saara hisaab wahi (bill ki due date, wada, payment din, follow-up) — yahan sirf faisla
 /// hota hai ke screen par kaunsi EK tareekh dikhe. Tarteeb (pehli jo laagu ho):
 ///  1. Jhagra (dispute) => Aage, "Jhagra" (roz tang na karo).
 ///  2. Wada (abhi ka, maujooda qarz ka) => wahi tareekh. Wada bill ki due date se zyada ahem hai: wada aage ka
 ///     ho to bill late hone ke bawajood party "Aage" (wade par) hai; wada toota => Late.
-///  3. Qist plan => agli qist; guzri qist mein baqi => Late.
-///  4. Warna sab se purani bill due date (bina-date bill: bill + 7 din), payment din aur agla follow-up mein se
+///  3. Warna sab se purani bill due date (bina-date bill: bill + 7 din), payment din aur agla follow-up mein se
 ///     sab se pehle wali. Guzri hui bill date => Late.
 ///
 /// Sab PURE — test/wasooli_plan_test.dart.
 
 enum WasooliUrgency { late, today, later }
 
-enum WasooliDateKind { promise, qist, payDay, bill, followUp, dispute }
+enum WasooliDateKind { promise, payDay, bill, followUp, dispute }
 
 const int _dayMs = 86400000;
 
@@ -51,7 +49,7 @@ class WasooliRow {
   /// Agli tareekh (din ki shuruaat). Late par = jo tareekh guzri.
   final int date;
 
-  /// Is tareekh par kitna (wada / qist ki raqam). 0 = poora baqi.
+  /// Is tareekh par kitna (wade ki raqam). 0 = poora baqi.
   final double amount;
 
   /// Kitni dafa wada toota (maujooda qarz mein).
@@ -95,7 +93,6 @@ WasooliRow buildWasooliRow(
   List<DueFollowUp> allEntries, {
   required int nowMillis,
   String paySchedule = '',
-  QistStatus? qist,
   int customerDueDays = 0,
 }) {
   final today = _sod(nowMillis);
@@ -145,11 +142,6 @@ WasooliRow buildWasooliRow(
     // "Paisa mila" (partial) wali entry ki raqam MILI hui hai, wade ki nahi => wada = poora baqi.
     final amt = promise.outcome == FollowUpOutcome.partial ? 0.0 : promise.amount;
     return make(byDate(promise.promiseDate), WasooliDateKind.promise, promise.promiseDate, amt);
-  }
-
-  if (qist != null && !qist.completed) {
-    if (qist.overdue > 0.009) return make(WasooliUrgency.late, WasooliDateKind.qist, qist.nextDate, qist.overdue);
-    if (qist.nextDate > 0) return make(byDate(qist.nextDate), WasooliDateKind.qist, qist.nextDate, qist.nextRemaining);
   }
 
   // Bill ki tareekh: sab se purani due date; bina-date bill => bill + 7 din (tab "late" ginte hain).

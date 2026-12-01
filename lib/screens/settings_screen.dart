@@ -50,6 +50,7 @@ import 'user_management_screen.dart';
 import 'utility_bills_screen.dart';
 import 'workers_screen.dart';
 import 'zakat_screen.dart';
+import '../services/extra_tools.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
 
@@ -528,6 +529,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Sirf PC (Windows): text size, sidebar, keyboard shortcuts. Har user ka apna (is computer par).
+  /// Extra tools on / off — kiryana dukaan ko jo nahi chahiye wo menu se chhup jaye (data nahi mitta).
+  Widget _extraToolsCard() {
+    return _card(Loc.t('Extra tools', 'اضافی ٹولز'), Icons.tune, [
+      Text(
+        Loc.t('Turn off what your shop does not use — it only hides the menu, no data is deleted. Turn on again anytime.',
+            'جو آپ کی دکان میں استعمال نہیں ہوتا اسے بند کریں — صرف مینیو چھپتا ہے، کوئی ڈیٹا نہیں مٹتا۔ جب چاہیں دوبارہ آن کریں۔'),
+        style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
+      ),
+      const SizedBox(height: 4),
+      for (final t in ExtraTool.values)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: ExtraTools.on(t),
+          title: Text(ExtraTools.title(t)),
+          onChanged: (v) async {
+            await ExtraTools.set(t, v);
+            if (mounted) setState(() {});
+          },
+        ),
+    ]);
+  }
+
   Widget _desktopCard() {
     return _card(Loc.t('Computer (PC)', 'کمپیوٹر (PC)'), Icons.desktop_windows_outlined, [
       Text(Loc.t('Text size', 'ٹیکسٹ کا سائز'), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -599,22 +623,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (Permissions.can('expense'))
         row(Icons.business_center_outlined, 'Expense', 'اخراجات',
             const PermissionGuard(permission: 'expense', child: ExpenseScreen()), color: p.navyInk),
-      if (Session.isAdminOrManager)
+      if (Session.isAdminOrManager && ExtraTools.on(ExtraTool.shopRent))
         row(Icons.storefront_outlined, 'Shop Rents', 'دکانوں کا کرایہ',
             const RoleGuard(allowed: {'admin', 'manager'}, child: ShopRentScreen()), color: p.navyInk),
-      if (Session.isAdminOrManager)
+      if (Session.isAdminOrManager && ExtraTools.on(ExtraTool.workers))
         row(Icons.badge_outlined, 'Workers', 'ورکرز',
             const RoleGuard(allowed: {'admin', 'manager'}, child: WorkersScreen()), color: p.navyInk),
-      if (Session.isAdminOrManager)
+      if (Session.isAdminOrManager && ExtraTools.on(ExtraTool.utilityBills))
         row(Icons.receipt_long_outlined, 'Utility Bills', 'یوٹیلیٹی بلز',
             const RoleGuard(allowed: {'admin', 'manager'}, child: UtilityBillsScreen()), color: p.navyInk),
       if (Permissions.can('cash_register'))
         row(Icons.account_balance_outlined, 'Cash & Bank', 'کیش اور بینک',
             const PermissionGuard(permission: 'cash_register', child: CashScreen()), color: p.navyInk),
-      if (Permissions.can('zakat'))
+      if (Permissions.can('zakat') && ExtraTools.on(ExtraTool.zakat))
         row(Icons.volunteer_activism_outlined, 'Zakat', 'زکوٰۃ',
             const PermissionGuard(permission: 'zakat', child: ZakatScreen()), color: p.navyInk),
-      if (Permissions.can('shell_ledger'))
+      if (Permissions.can('shell_ledger') && ExtraTools.on(ExtraTool.shellLedger))
         row(Icons.inventory_2_outlined, 'Shell Ledger', 'شیل لیجر',
             const PermissionGuard(permission: 'shell_ledger', child: ShellLedgerScreen()), color: p.navyInk),
     ];
@@ -830,6 +854,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SyncSection(),
         _licenseCard(),
         if (DesktopPrefs.isDesktop) _desktopCard(),
+        if (Session.isAdminOrManager) _extraToolsCard(),
         // Windows: har backup ki copy dusri drive (D: …) par — Windows kharab / format hone par bhi bache.
         if (admin && PcBackupMirror.supported) const PcBackupCard(),
         _card(Loc.t('Appearance', 'ظاہری شکل'), Icons.dark_mode, [

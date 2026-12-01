@@ -30,6 +30,7 @@ import 'sync/sync_worker.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_manager.dart';
 import 'utils/loc.dart';
+import 'services/extra_tools.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +49,7 @@ void main() async {
     await Loc.load();
     await ThemeManager.load();
     await DesktopPrefs.load(); // PC: text size + sidebar (phone par kuch nahi)
+    await ExtraTools.load(); // Settings > Extra tools (Amanat, Zakat ... on / off)
     await LicenseService.instance.init(); // Hanna POS license (offline key + trial + online band)
     await Session.load();
     await _revalidateSession();
