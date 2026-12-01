@@ -86,11 +86,29 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await openDb(tester);
-    await tester.pumpWidget(MaterialApp(home: screen));
-    for (var i = 0; i < 12; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
-      await tester.pump(const Duration(milliseconds: 100));
+    // Ghaltiyan khud pakro: "overflow" (test ka font asal se bohat chaura hota hai — har huroof ek square,
+    // is liye test mein overflow phone par zaroori nahi) sirf LOG mein `[OVERFLOW]` ke saath (kahan, kitna);
+    // asal ghalti (exception / crash) par test fail.
+    final errors = <FlutterErrorDetails>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = errors.add;
+    try {
+      await tester.pumpWidget(MaterialApp(home: screen));
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    } finally {
+      FlutterError.onError = previous;
     }
+    bool isOverflow(FlutterErrorDetails e) => e.exceptionAsString().contains('overflowed');
+    for (final e in errors.where(isOverflow)) {
+      final where = e.toString().split('\n').where((l) => l.contains('file:///') && l.contains('/lib/')).take(2).join(' ');
+      // ignore: avoid_print
+      print('[OVERFLOW] ${screen.runtimeType} @${widthDp.round()}dp: ${e.exceptionAsString()} $where');
+    }
+    final real = errors.where((e) => !isOverflow(e)).toList();
+    expect(real, isEmpty, reason: real.map((e) => e.toString()).join('\n\n'));
     expect(tester.takeException(), isNull);
     expect(find.byType(Scaffold), findsWidgets);
     // Band karo (dispose: timers / streams) aur draft-save jaise der wale timers nikal jane do.
