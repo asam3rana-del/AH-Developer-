@@ -88,7 +88,26 @@ jobs:
           if-no-files-found: warn
 
       # Sirf errors/warnings fail karte hain; info-level lints nahi.
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: flutter analyze
+        run: |
+          # pipefail: tee ke bawajood analyze ka error build roke.
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings | tee /tmp/analyze.txt
+
+      # Warnings build nahi rokti (abhi) — magar ginti + list Summary mein dikhe taake saaf ki ja sakein.
+      # Sab saaf ho jayein to upar `--no-fatal-warnings` hata dein.
+      - name: Analyzer warnings (ginti)
+        if: always()
+        run: |
+          W=$(grep -c ' warning • ' /tmp/analyze.txt || true)
+          I=$(grep -c ' info • ' /tmp/analyze.txt || true)
+          echo "::notice::Analyzer: $W warnings, $I infos"
+          {
+            echo "### Analyzer: $W warnings, $I infos"
+            echo '```'
+            grep ' warning • ' /tmp/analyze.txt | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Release gate: missing tests are a configuration error, not a silent skip.
       - name: Verify test suite exists
