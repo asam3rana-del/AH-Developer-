@@ -43,9 +43,10 @@ jobs:
             did=1
           done
           echo "did=$did" >> "$GITHUB_OUTPUT"
-          # Naya package (pubspec.yaml badla): pubspec.lock yahin dobara bana kar saath commit — Build ka lock check
-          # phir khud pass (haath se accept_new_lockfile / artifact ki zaroorat nahi).
-          if [ "$did" = "1" ] && ! git diff --quiet -- pubspec.yaml; then echo "lock=1" >> "$GITHUB_OUTPUT"; fi
+          # pubspec.lock HAR import par (aur haath se "Run workflow" par) dobara banti hai aur saath commit hoti hai —
+          # Build ka lock check khud pass. Pehle sirf "is import mein pubspec.yaml badla" par banti thi, to jab
+          # package pichle import mein aaya aur lock tab na bani to Build "pubspec.lock is out of date" par rukta tha.
+          if [ "$did" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "lock=1" >> "$GITHUB_OUTPUT"; fi
       - uses: subosito/flutter-action@v2
         if: steps.unzip.outputs.lock == '1'
         with:
@@ -58,16 +59,17 @@ jobs:
           flutter pub get
           git diff --stat -- pubspec.lock || true
       - name: Commit
+        id: commit
         run: |
           git config user.name "import-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A
-          git commit -m "Import zip" || echo "nothing to commit"
+          if git commit -m "Import zip"; then echo "changed=1" >> "$GITHUB_OUTPUT"; else echo "nothing to commit"; fi
           # Jis branch par zip aayi usi par commit (main ya alag feature branch).
           git pull --rebase origin "$GITHUB_REF_NAME" || true
           git push
       - name: Trigger Build on updated code
-        if: steps.unzip.outputs.did == '1'
+        if: steps.unzip.outputs.did == '1' || steps.commit.outputs.changed == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build.yml --ref "$GITHUB_REF_NAME"
