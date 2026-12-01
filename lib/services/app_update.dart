@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
@@ -14,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_info.dart';
 import '../services/due_alert_service.dart';
 import '../utils/loc.dart';
+import 'resumable_download.dart';
 
 /// App ke andar "naya update aaya hai" (Play Store ke baghair). Hanna Installment se laya gaya (docs/UPDATES.md).
 ///
@@ -355,120 +355,42 @@ class AppUpdate {
   static Future<File?> _download(BuildContext context, UpdateInfo info, String fileName) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}${Platform.pathSeparator}$fileName');
-    final part = File('${file.path}.part');
 
-    // Pehle se poori download hui file (app band ho gayi thi, install nahi hua tha).
-    if (await file.exists()) {
-      if (await _matches(file, info)) return file;
-      try {
-        await file.delete();
-      } catch (_) {}
-    }
+    // Pehle se poori download hui file (app band ho gayi thi, install nahi hua tha) — dialog bhi nahi.
+    if (await fileMatchesSha(file, info.sha256)) return file;
 
     _cancel = false;
     downloading.value = 0;
     _showProgress(context);
     await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '${AppInfo.appName} build ${info.build}', percent: 0);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    var lastPct = -1;
     try {
-      var have = await part.exists() ? await part.length() : 0;
-      final res = await _get(client, Uri.parse(info.url), from: have);
-      int total;
-      if (res.statusCode == 206 && have > 0) {
-        total = res.contentLength > 0 ? have + res.contentLength : -1; // aage se jari
-      } else if (res.statusCode == 416 && have > 0) {
-        // Adhoori file asal mein poori ho chuki thi.
-        await res.drain<void>();
-        total = have;
-      } else if (res.statusCode == 200) {
-        have = 0; // server ne Range nahi maana — shuru se
-        total = res.contentLength;
-      } else {
-        await res.drain<void>();
-        throw HttpException('HTTP ${res.statusCode}');
-      }
-
-      if (res.statusCode != 416) {
-        final sink = part.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
-        var got = have;
-        var lastPct = -1;
-        try {
-          await for (final chunk in res) {
-            if (_cancel) break;
-            sink.add(chunk);
-            got += chunk.length;
-            if (total > 0) {
-              downloading.value = got / total;
-              final pct = (got * 100 ~/ total);
-              if (pct >= lastPct + 5) {
-                lastPct = pct;
-                await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '$pct%', percent: pct);
-              }
-            }
+      // Asal kaam (resume / redirect / sha): lib/services/resumable_download.dart.
+      final out = await downloadResumable(
+        client: client,
+        url: Uri.parse(info.url),
+        target: file,
+        sha256: info.sha256,
+        isCancelled: () => _cancel,
+        onProgress: (got, total) async {
+          if (total <= 0) return;
+          downloading.value = got / total;
+          final pct = got * 100 ~/ total;
+          if (pct >= lastPct + 5) {
+            lastPct = pct;
+            await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '$pct%', percent: pct);
           }
-        } finally {
-          await sink.close();
-        }
-        if (_cancel) {
-          try {
-            await part.delete();
-          } catch (_) {}
-          await _clearNotify();
-          return null;
-        }
-        if (total > 0 && got != total) {
-          // Adhoori file rehne do — agli dafa wahin se aage.
-          throw const HttpException('Download incomplete (internet dropped) — it will continue from here next time');
-        }
-      }
-
-      if (!await _matches(part, info)) {
-        try {
-          await part.delete();
-        } catch (_) {}
-        throw const FormatException('Downloaded file does not match (sha256) — not installed.');
-      }
-      if (await file.exists()) await file.delete();
-      await part.rename(file.path);
-      return file;
+        },
+      );
+      if (out == null) await _clearNotify();
+      return out;
     } catch (_) {
       await _clearNotify();
       rethrow;
     } finally {
       client.close(force: true);
       downloading.value = null;
-    }
-  }
-
-  /// GET, redirect khud follow (GitHub release => doosra server) taa ke `Range` header har qadam par jaye.
-  static Future<HttpClientResponse> _get(HttpClient client, Uri uri, {int from = 0}) async {
-    var u = uri;
-    for (var hop = 0; hop < 6; hop++) {
-      final req = await client.getUrl(u);
-      req.followRedirects = false;
-      if (from > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$from-');
-      final res = await req.close();
-      if (res.isRedirect || (res.statusCode >= 301 && res.statusCode <= 308 && res.statusCode != 304)) {
-        final loc = res.headers.value(HttpHeaders.locationHeader);
-        await res.drain<void>();
-        if (loc == null || loc.isEmpty) throw const HttpException('Redirect without location');
-        u = u.resolve(loc);
-        continue;
-      }
-      return res;
-    }
-    throw const HttpException('Too many redirects');
-  }
-
-  /// File poori aur sahi? SHA-256 diya ho to wahi milao; na diya ho to khali na ho.
-  static Future<bool> _matches(File f, UpdateInfo info) async {
-    try {
-      if (await f.length() <= 0) return false;
-      if (info.sha256.isEmpty) return true;
-      final digest = await crypto.sha256.bind(f.openRead()).first;
-      return digest.toString() == info.sha256.toLowerCase();
-    } catch (_) {
-      return false;
     }
   }
 

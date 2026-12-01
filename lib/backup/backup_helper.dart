@@ -19,6 +19,7 @@ import 'pc_backup_mirror.dart';
 import 'downloads_copy.dart';
 import 'backup_password_store.dart';
 import 'kotlin_import.dart';
+import '../services/error_log.dart';
 
 /// Mirrors BackupHelper.kt — live SQLite DB ka encrypted backup / safe restore.
 ///
@@ -547,7 +548,8 @@ class BackupHelper {
       final lit = out.path.replaceAll("'", "''");
       await db.execute("VACUUM INTO '$lit'");
       return;
-    } catch (_) {
+    } catch (e, st) {
+      ErrorLog.note('backup VACUUM (file copy se kiya)', e, st);
       await _deleteQuietly(out); // adhoori file na rahe
     }
     try {

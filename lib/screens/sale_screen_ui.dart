@@ -57,8 +57,19 @@ extension _SaleUi on _SaleScreenState {
               ],
             ),
           ),
-          if (!_isEdit) ...[chip(Loc.t('Quick Sale', 'فوری سیل'), _openQuickSale), const SizedBox(width: 8)],
-          chip(Loc.t('History', 'ہسٹری'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SaleHistoryScreen()))),
+          // Tang phone / bara text / Urdu: buttons jagah se bahar na niklein (smoke test ne 8px overflow pakra) —
+          // zaroorat ho to thore chhote ho jate hain.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (!_isEdit) ...[chip(Loc.t('Quick Sale', 'فوری سیل'), _openQuickSale), const SizedBox(width: 8)],
+                chip(Loc.t('History', 'ہسٹری'),
+                    () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SaleHistoryScreen()))),
+              ]),
+            ),
+          ),
           const SizedBox(width: 6),
           PopupMenuButton<String>(
             tooltip: '',

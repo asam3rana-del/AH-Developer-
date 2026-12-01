@@ -5,8 +5,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('default: sab ON (purani dukaan par kuch na badle)', () async {
-    SharedPreferences.setMockInitialValues({});
+  test('pehli dafa ka faisla: purani dukaan sab ON; nayi sirf data wale', () {
+    final old = ExtraTools.firstDefaults(existingShop: true, withData: {});
+    expect(old.values.every((v) => v), isTrue);
+    final fresh = ExtraTools.firstDefaults(existingShop: false, withData: {ExtraTool.zakat});
+    expect(fresh[ExtraTool.zakat], isTrue);
+    expect(fresh[ExtraTool.workers], isFalse);
+    expect(fresh[ExtraTool.amanat], isFalse);
+  });
+
+  test('pehle se faisla ho chuka (decided) => sab ON default, DB nahi chhuta', () async {
+    SharedPreferences.setMockInitialValues({'extra_tools_decided': true});
     await ExtraTools.load();
     for (final t in ExtraTool.values) {
       expect(ExtraTools.on(t), isTrue, reason: t.name);
@@ -14,7 +23,7 @@ void main() {
   });
 
   test('OFF yaad rehta hai, revision badhta hai', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'extra_tools_decided': true});
     await ExtraTools.load();
     final r = ExtraTools.revision.value;
     await ExtraTools.set(ExtraTool.zakat, false);

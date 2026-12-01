@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../db/due_reminders_repository.dart' show whatsAppDigits;
+import '../db/reorder_list_repository.dart';
 import '../db/stock_report_repository.dart';
+import '../db/user_repository.dart';
 import '../models/product.dart';
 import '../services/session.dart';
 import '../theme/theme_manager.dart';
@@ -89,7 +95,15 @@ class _StockReportScreenState extends State<StockReportScreen> {
         _header(p),
         _searchBox(p),
         const SizedBox(height: 14),
-        Align(alignment: Alignment.centerLeft, child: _lowToggle(p)),
+        Wrap(spacing: 10, runSpacing: 10, children: [
+          _lowToggle(p),
+          if (s.lowStockCount > 0 && Session.isAdminOrManager)
+            OutlinedButton.icon(
+              onPressed: () => _openOrderLists(all),
+              icon: const Icon(Icons.shopping_cart_checkout),
+              label: Text(Loc.t('Order list (WhatsApp)', 'آرڈر لسٹ (واٹس ایپ)')),
+            ),
+        ]),
         const SizedBox(height: 16),
         _summary(p, Icons.inventory_2, Loc.t('Total Products', 'کل آئٹمز'), '${s.totalProducts}', p.flatBlueFg, p.flatBlueBg),
         _summary(p, Icons.warning_amber, Loc.t('Low Stock Items', 'کم اسٹاک آئٹمز'), '${s.lowStockCount}', p.red, p.flatCoralBg),
@@ -105,6 +119,87 @@ class _StockReportScreenState extends State<StockReportScreen> {
         else
           for (final pr in filtered) _productCard(p, pr),
       ],
+    );
+  }
+
+  /// Kam stock => supplier ke hisaab se order list; har supplier ko WhatsApp / share / copy.
+  Future<void> _openOrderLists(List<Product> all) async {
+    List<ReorderGroup> groups;
+    String shop;
+    try {
+      groups = await ReorderListRepository.instance.load(all);
+      shop = (await UserRepository.instance.getSetting('shop_name'))?.trim() ?? '';
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      return;
+    }
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: ListView(padding: const EdgeInsets.all(16), shrinkWrap: true, children: [
+            Text(Loc.t('Order lists by supplier', 'سپلائر کے حساب سے آرڈر لسٹ'),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(
+              Loc.t('Supplier = where you last bought it. Quantity is a suggestion (2× reorder level) — edit in WhatsApp.',
+                  'سپلائر = جہاں سے آخری بار لیا۔ مقدار صرف مشورہ (ری آرڈر لیول کا دگنا) — واٹس ایپ میں بدل لیں۔'),
+              style: TextStyle(fontSize: 12, color: _p.textMuted),
+            ),
+            const SizedBox(height: 12),
+            for (final g in groups) _orderCard(ctx, g, reorderMessage(g, shopName: shop)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _orderCard(BuildContext ctx, ReorderGroup g, String text) {
+    final digits = whatsAppDigits(g.phone);
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: _p.border)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(g.supplierId == null ? Loc.t('Supplier not known', 'سپلائر معلوم نہیں') : g.supplierName,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          Text('${g.lines.length} ${Loc.t('items', 'آئٹمز')}  •  ${g.lines.take(4).map((l) => l.product.name).join(', ')}'
+              '${g.lines.length > 4 ? '…' : ''}',
+              maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
+          Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
+            TextButton.icon(
+              icon: const Icon(Icons.copy, size: 18),
+              label: Text(Loc.t('Copy', 'کاپی')),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: text));
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(Loc.t('Copied', 'کاپی ہو گیا'))));
+                }
+              },
+            ),
+            FilledButton.icon(
+              icon: const Icon(Icons.send, size: 18),
+              label: Text(digits.isEmpty ? Loc.t('Share', 'شیئر') : 'WhatsApp'),
+              onPressed: () async {
+                try {
+                  if (digits.isNotEmpty) {
+                    await launchUrl(Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(text)}'),
+                        mode: LaunchMode.externalApplication);
+                  } else {
+                    await Share.share(text);
+                  }
+                } catch (_) {
+                  await Clipboard.setData(ClipboardData(text: text));
+                }
+              },
+            ),
+          ]),
+        ]),
+      ),
     );
   }
 

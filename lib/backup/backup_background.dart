@@ -9,6 +9,7 @@ import '../services/due_alert_service.dart';
 import '../services/return_alert_service.dart';
 import 'backup_scheduler.dart';
 import 'offsite_backup.dart';
+import '../services/error_log.dart';
 
 /// Kotlin `BackupCheckpointWorker` (WorkManager, har 15 min) ka Flutter jor.
 /// App band / swipe-out hone par bhi Android 12 PM / 9 PM checkpoint check chalata hai.
@@ -46,8 +47,9 @@ class BackupBackground {
         frequency: BackupScheduler.checkInterval, // 15 min = Android ka minimum
         existingWorkPolicy: ExistingPeriodicWorkPolicy.keep, // 0.9: periodic ka apna enum
       );
-    } catch (_) {
+    } catch (e, st) {
       // Plugin na ho / OEM battery policy — foreground Timer fallback maujood hai.
+      ErrorLog.note('background schedule', e, st);
     }
   }
 }
@@ -70,7 +72,8 @@ void backupCallbackDispatcher() {
       // Amanat / Loan: wapsi ki tarikh aa gayi ho to ek notification.
       await ReturnAlertService.checkAndNotify();
       return true;
-    } catch (_) {
+    } catch (e, st) {
+      ErrorLog.note('background (backup / reminders)', e, st);
       return false; // Kotlin Result.retry()
     }
   });

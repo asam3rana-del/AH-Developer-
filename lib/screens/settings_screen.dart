@@ -53,6 +53,9 @@ import 'zakat_screen.dart';
 import '../services/extra_tools.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
+import '../services/error_log.dart';
+import '../services/crash_reporter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Receipt footer / address / currency / tax fields Kotlin mein user ke kehne par hata di gayi thin — yahan bhi nahi
 /// (stored receipt_footer value print par ab bhi parha jata hai, jaisa Kotlin mein).
@@ -529,6 +532,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Sirf PC (Windows): text size, sidebar, keyboard shortcuts. Har user ka apna (is computer par).
+  /// Chupke se pakri ghaltiyan (khud-ba-khud backup / background / PC copy) — dekhna aur developer ko bhejna.
+  Widget _errorLogButton() => Align(
+        alignment: Alignment.center,
+        child: TextButton.icon(
+          icon: const Icon(Icons.bug_report_outlined, size: 18),
+          label: Text(Loc.t('Error log (for developer)', 'ایرر لاگ (ڈویلپر کے لیے)')),
+          onPressed: () async {
+            final list = await ErrorLog.entries();
+            if (!mounted) return;
+            await showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(Loc.t('Error log', 'ایرر لاگ')),
+                content: SizedBox(
+                  width: 520,
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      list.isEmpty ? Loc.t('No errors recorded 👍', 'کوئی ایرر نہیں 👍') : list.join('\n\n'),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+                actions: [
+                  if (list.isNotEmpty)
+                    TextButton(
+                      onPressed: () async {
+                        await ErrorLog.clear();
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      child: Text(Loc.t('Clear', 'صاف کریں')),
+                    ),
+                  if (list.isNotEmpty)
+                    TextButton(
+                      onPressed: () async {
+                        try {
+                          await launchUrl(CrashReporter.whatsAppUri(ErrorLog.asText(list)),
+                              mode: LaunchMode.externalApplication);
+                        } catch (_) {}
+                      },
+                      child: Text(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں')),
+                    ),
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Loc.t('Close', 'بند کریں'))),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+
   /// Extra tools on / off — kiryana dukaan ko jo nahi chahiye wo menu se chhup jaye (data nahi mitta).
   Widget _extraToolsCard() {
     return _card(Loc.t('Extra tools', 'اضافی ٹولز'), Icons.tune, [
@@ -894,6 +946,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ]),
         // Hanna Fitness jaisa About card (logo, version, Hanna Solutions · Asam Hameed, WhatsApp support).
         const HannaAboutCard(),
+        if (admin) _errorLogButton(),
         if (admin || DemoMode.enabled)
           _card(Loc.t('Demo / Training shop', 'ڈیمو / ٹریننگ دکان'), Icons.school_outlined, [
             Text(DemoMode.enabled

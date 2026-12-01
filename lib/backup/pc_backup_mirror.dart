@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/error_log.dart';
 
 /// PC (Windows): har backup ki ek copy DUSRI drive / partition par (jaise `D:\Hanna POS Backups`),
 /// taa ke Windows kharab ho, format ho ya dobara install ho to bhi backup bacha rahe.
@@ -113,7 +114,8 @@ class PcBackupMirror {
       await prefs.remove(_kLastError);
       changed.value++;
       return dest;
-    } catch (e) {
+    } catch (e, st) {
+      ErrorLog.note('PC backup copy', e, st);
       await prefs.setString(_kLastError, e.toString());
       changed.value++;
       return null;

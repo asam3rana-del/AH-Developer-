@@ -11,6 +11,18 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/screens/daily_report_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/amanat_loan_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/cash_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/day_book_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/expense_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/expiry_report_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/items_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/party_dashboard_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/party_transaction_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/payments_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/reports_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/stock_report_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/wasooli_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/expiry_claim_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/label_print_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/purchase_screen.dart';
@@ -42,6 +54,17 @@ void main() {
         await AppDatabase.instance.close();
         await databaseFactory.setDatabasesPath(tempDir.path);
         final db = await AppDatabase.instance.database;
+        await db.insert('customers', {
+          'id': 1,
+          'name': 'Ali',
+          'phone': '',
+          'creditLimit': 0.0,
+          'openingBalance': 500.0,
+          'balance': 500.0,
+          'stuckBalance': 0.0,
+          'updatedAt': 0,
+          'dirty': 1,
+        });
         await db.insert(
             'products',
             const Product(barcode: 'P1', name: 'Sugar', category: 'General', unit: 'pcs', cost: 100, salePrice: 120, stock: 10)
@@ -56,9 +79,10 @@ void main() {
       });
 
   /// Screen kholo, DB ke async kaam ko asal waqt do, phir dekho koi exception to nahi aaya.
-  Future<void> openScreen(WidgetTester tester, Widget screen) async {
-    tester.view.physicalSize = const Size(1080, 2340);
+  /// [widthDp]: chhota phone 360, aam 415, tablet / PC 1280.
+  Future<void> openScreen(WidgetTester tester, Widget screen, {double widthDp = 415}) async {
     tester.view.devicePixelRatio = 2.6;
+    tester.view.physicalSize = Size(widthDp * 2.6, (widthDp < 700 ? 900 : 800) * 2.6);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await openDb(tester);
@@ -80,4 +104,25 @@ void main() {
   testWidgets('Expiry Claim screen khulti hai', (t) => openScreen(t, const ExpiryClaimScreen()));
   testWidgets('Stickers screen khulti hai', (t) => openScreen(t, const LabelPrintScreen()));
   testWidgets('Din / Hafta / Mahina report khulti hai', (t) => openScreen(t, const DailyReportScreen()));
+
+  // Chhota phone (360dp) — tang jagah par overflow pakarne ke liye.
+  testWidgets('Sale screen chhote phone par', (t) => openScreen(t, const SaleScreen(), widthDp: 360));
+  testWidgets('Purchase screen chhote phone par', (t) => openScreen(t, const PurchaseScreen(), widthDp: 360));
+  // Tablet / PC chaurai.
+  testWidgets('Sale screen tablet par', (t) => openScreen(t, const SaleScreen(), widthDp: 1280));
+
+  testWidgets('Items', (t) => openScreen(t, const ItemsScreen()));
+  testWidgets('Reports', (t) => openScreen(t, const ReportsScreen()));
+  testWidgets('Customers & Suppliers', (t) => openScreen(t, const PartyDashboardScreen()));
+  testWidgets('Customer ka khata', (t) => openScreen(t,
+      const PartyTransactionScreen(partyId: 1, partyName: 'Ali', isCustomer: true)));
+  testWidgets('Cash & Bank', (t) => openScreen(t, const CashScreen()));
+  testWidgets('Expense', (t) => openScreen(t, const ExpenseScreen()));
+  testWidgets('Stock report', (t) => openScreen(t, const StockReportScreen()));
+  testWidgets('Low stock', (t) => openScreen(t, const StockReportScreen(lowStockOnly: true)));
+  testWidgets('Expiry report', (t) => openScreen(t, const ExpiryReportScreen()));
+  testWidgets('Wasooli', (t) => openScreen(t, const WasooliScreen()));
+  testWidgets('Day book', (t) => openScreen(t, const DayBookScreen()));
+  testWidgets('Payments report', (t) => openScreen(t, const PaymentsScreen()));
+  testWidgets('Amanat / Qarz', (t) => openScreen(t, const AmanatLoanScreen()));
 }

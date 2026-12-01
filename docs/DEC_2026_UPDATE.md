@@ -93,3 +93,28 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
 - **Smoke tests** (`test/smoke/`, tag `smoke`, `dart_test.yaml`): Sale, Purchase, Expiry Claim, Stickers aur
   Din/Hafta/Mahina report asal DB par khulti hain. Build mein alag qadam, `continue-on-error` — fail ho to warning,
   release nahi rukti. Kuch builds green rahein to gate bana dein.
+
+## Mazeed tests (2026-12-01 raat)
+- **Update download** ka asal kaam `lib/services/resumable_download.dart` mein alag (UI se azad); `AppUpdate`
+  wahi chalata hai — rawaiyya wahi. `test/resumable_download_test.dart` asal local HTTP server par: seedha
+  download, net beech mein toote to `.part` bachna aur agli dafa `Range` se aage, redirect ke baad bhi Range,
+  server Range na maane, `.part` pehle hi poori (416), poori file pehle se (koi request nahi), ghalat sha, cancel.
+- **Smoke** (`test/smoke/screens_smoke_test.dart`) ab 20 screens / sizes: Sale + Purchase chhote phone (360dp)
+  aur tablet par bhi; Items, Reports, Parties, Customer ka khata, Cash, Expense, Stock / Low stock / Expiry
+  report, Wasooli, Day book, Payments, Amanat.
+- Dono abhi `smoke` tag mein (build ka alag, na rokne wala qadam). Kuch builds green => gate.
+
+## Baqi assessment items (2026-12-01 raat)
+- **Error log** (`lib/services/error_log.dart`): jo ghaltiyan pehle chupke se nigli jati thin ab darj — khud-ba-khud
+  backup fail (BackupHelper.lastError), backup scheduler, background (WorkManager) kaam, VACUUM fallback, PC
+  backup copy. "App crashed" dialog nahi; Dashboard khulne par Cloud Sync ho to developer ko (crash_reports).
+  Settings (Admin) > About ke neeche **Error log** — dekhein / WhatsApp / saaf.
+- **CI**: `flutter analyze` ka output save; Summary mein "Analyzer: N warnings" + list (build nahi rukta). Saaf hone
+  ke baad `--no-fatal-warnings` hatana. (`set -o pipefail` — analyze ka error ab bhi build rokta hai.)
+- **Kam stock => order list**: Low Stock / Stock report > "Order list (WhatsApp)" (Admin / Manager). Har item us
+  supplier ke paas jis se aakhri dafa liya; mashwara qty = reorder level ka dugna − stock; supplier ka phone ho to
+  seedha WhatsApp, warna Share / Copy. `lib/db/reorder_list_repository.dart`.
+- **Extra tools pehli dafa**: purani dukaan (koi sale / item) => sab ON (kuch nahi badla); nayi install => sirf jin
+  ka data ho (backup restore) ON, baqi OFF. Ek dafa faisla, phir Settings se jaise chahein.
+- **Abhi nahi (jaan boojh kar)**: `sqlite3_flutter_libs` ka naya tareeqa (database ki bunyaad — alag, test ke saath);
+  batch-wise expiry (DB badalta hai — alag kaam).

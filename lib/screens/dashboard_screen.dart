@@ -42,6 +42,7 @@ import 'sale_screen.dart';
 import 'settings_screen.dart';
 import 'stock_report_screen.dart';
 import '../services/extra_tools.dart';
+import '../services/error_log.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -119,6 +120,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Kotlin `showCrashDialog`: pichli baar crash hui ho to log dikhao (Share / Copy / Dismiss).
   Future<void> _checkLastCrash() async {
+    // Chupke se pakri ghaltiyan (khud-ba-khud backup waghera) — dialog nahi, sirf developer ko (Sync ho to).
+    ErrorLog.uploadIfAny().ignore();
     final text = await CrashHandler.getLastCrash();
     if (text == null || !mounted) return;
     // Cloud Sync juda ho to developer ko khud (Firestore crash_reports) — dialog ka intezar kiye baghair.
