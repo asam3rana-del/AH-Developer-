@@ -22,6 +22,11 @@ on:
         description: 'Update mein kya naya hai (customers ko dialog mein dikhega)'
         required: false
         default: ''
+      build_ios:
+        description: 'iOS (iPhone) build bhi banao? Mac runner ke minute mehnge hain — sirf zaroorat par tick karein.'
+        type: boolean
+        required: false
+        default: false
       accept_new_lockfile:
         description: 'pubspec.yaml badla hai aur nayi pubspec.lock abhi commit nahi hui: is run mein lock check skip (artifact "pubspec-lock" download karke commit karein)'
         type: boolean
@@ -76,7 +81,7 @@ jobs:
       # CI ne jo pubspec.lock banayi, wo download ke liye rakh do (repo mein commit karne ke liye).
       - name: Upload generated pubspec.lock
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pubspec-lock
           path: pubspec.lock
@@ -94,11 +99,19 @@ jobs:
           fi
 
       - name: flutter test
-        run: flutter test --reporter expanded
+        run: flutter test --reporter expanded --exclude-tags smoke
+
+      # Screens kholne wale smoke tests (test/smoke/). Abhi naye hain: fail hon to sirf warning, release nahi rukti.
+      # Kuch builds tak green rahein to `continue-on-error` hata kar inhein bhi gate bana dein.
+      - name: flutter test (smoke — screens khulti hain)
+        continue-on-error: true
+        run: flutter test --reporter expanded --tags smoke
 
   build-ios:
     name: Build iOS (unsigned)
     needs: analyze-test
+    # Sirf "Run workflow" mein build_ios tick ho tab (macOS ke minute ~10x mehnge; push par kabhi nahi).
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -223,7 +236,7 @@ jobs:
       - uses: actions/checkout@v5
 
       # Gradle 8.9 / AGP 8.7.3 ke liye JDK 17 pakka (runner ka default Java badal jaye to "Gradle version incompatible with Java" error aata hai).
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -530,12 +543,12 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: android-apk
           path: dist
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: windows-installer
           path: dist
