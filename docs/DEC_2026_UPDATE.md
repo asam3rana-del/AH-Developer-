@@ -47,3 +47,18 @@ WhatsApp text mein bhi.
 Qist (installment) Hanna POS se poori hata di — party card ka "Qist" button, qist sheet, Wasooli / Collection
 Autopilot mein qist ki tareekh. Ye Hanna Installment ka kaam hai. Purane customers ka `qistPlan` data database
 mein pada rehta hai (column / sync nahi chheda, koi migration nahi) — kisi screen par istemal nahi hota.
+
+## Sale / Purchase screens chhote hisson mein (sirf jagah badli)
+| File | Kya hai |
+|---|---|
+| `sale_screen.dart` (~1,240 lines) | state, load, draft, item entry, save, build |
+| `sale_screen_dialogs.dart` | return / delete / print / credit / quick sale / hold-recall / due date / split payment / naya customer |
+| `sale_screen_ui.dart` | header, customer, item entry, lines, totals, save bar |
+| `purchase_screen.dart` (~1,060 lines) | state, draft, item entry, save, delete, build |
+| `purchase_screen_dialogs.dart` | naya product, split payment, confirm |
+| `purchase_screen_ui.dart` | header, cards, supplier, item entry, lines, totals, save bar |
+
+Dart `part` files + private `extension` (ek hi library — private fields wahi). Code **ek lafz nahi badla**,
+sirf `setState(` => `_set(` (extension `@protected` setState seedha nahi bula sakti; `_set` wahi setState chalata hai,
+sale ka draft-save bhi). Purchase ke `_kBlue` / `_kGreen` rang class se top-level par (extension static nahi dekh sakti).
+Script se check kiya: moved code + baqi code = asal file (sirf upar wali tabdeeli).
