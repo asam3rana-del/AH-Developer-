@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/db/expiry_claim_repository.dart';
+import 'package:ah_developer_kiryana_store/db/reports_repository.dart';
 import 'package:ah_developer_kiryana_store/db/stock_ledger.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
@@ -92,5 +93,18 @@ void main() {
   test('stock se zyada claim nahi', () async {
     await expectLater(ExpiryClaimRepository.instance.create(milk, 50), throwsA(anything));
     expect(await stock(), 20);
+  });
+
+  test('report ka munafa: claim ka nuqsan katta, wapsi wapas judti', () async {
+    final range = ReportRange(0, DateTime.now().millisecondsSinceEpoch + 60000);
+    await ExpiryClaimRepository.instance.create(milk, 5, supplier: 'Nestle', pct: 10); // 600
+    var pl = (await ReportsRepository.instance.load(range)).pl;
+    expect(pl.stockLoss, 600);
+    expect(pl.netProfit, -600);
+    final c = (await ExpiryClaimRepository.instance.list()).single;
+    await ExpiryClaimRepository.instance.settleMoney(c, 540);
+    pl = (await ReportsRepository.instance.load(range)).pl;
+    expect(pl.stockLoss, closeTo(60, 0.001));
+    expect(pl.otherIncome, 0); // claim ke paise income nahi
   });
 }

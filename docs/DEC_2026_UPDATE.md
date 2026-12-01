@@ -62,3 +62,34 @@ Dart `part` files + private `extension` (ek hi library — private fields wahi).
 sirf `setState(` => `_set(` (extension `@protected` setState seedha nahi bula sakti; `_set` wahi setState chalata hai,
 sale ka draft-save bhi). Purchase ke `_kBlue` / `_kGreen` rang class se top-level par (extension static nahi dekh sakti).
 Script se check kiya: moved code + baqi code = asal file (sirf upar wali tabdeeli).
+
+## Stock nuqsan munafe mein (pehle nahi tha)
+- Reports ka P&L, Din / Hafta / Mahina report aur Balance Sheet ka "Net Profit" ab **stock nuqsan** ghatate hain:
+  `DAMAGE` (Stock Adjustment "Damage" + Expiry Claim) ki lagat − claim wapsi (wapas maal ki lagat + mile paise).
+- Claim ek mahine, wapsi agle mahine => agle mahine "(+) Claim recovery".
+- Recount wali "Correction" shamil nahi (ginti ki ghalti, nuqsan nahi).
+- File: `lib/db/stock_loss.dart`; `ProfitLoss.stockLoss`. Purana P&L code (`buildProfitLoss` bina stockLoss) waisa hi.
+- Balance Sheet ka "Capital" balancing figure hai — is liye totals barabar rehte hain, ab munafa asal hai.
+
+## Khata adjustment (bina cash)
+Party ka khata → ⋮ / menu → **Bakaya adjust karein (bina cash)** (sirf Admin).
+- **Kam karein**: customer ko rayat / credit note, supplier ne claim ke paise bill mein kaat diye, supplier ki rayat.
+- **Barhayein**: purana hisaab ya charge jo kisi bill mein nahi.
+- Sirf party ka balance badalta hai — **galla, bank, bill kuch nahi**. `payments` row, `method = 'adjustment'`,
+  reference `manual-adj-…` (orphan cleanup nahi chhedta). Sync payment ki tarah.
+- Payments Report, aaj ki wasooli (Wasooli / Autopilot) aur Din ki report ki "wasooli" mein **nahi** ginta.
+- Edit nahi (delete kar ke nayi) — delete Recycle Bin mein, balance wapas.
+- Expiry Claim → Settle → Paise: supplier ne bill mein kaata ho to "Cash & Bank" ka tick hatayein aur supplier ke
+  khate mein adjustment karein.
+
+Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB), `test/expiry_claim_integration_test.dart`.
+
+## CI mazbooti (workflows — `.github/workflows/` mein haath se upload)
+- **import-zip.yml**: commit GitHub ki asal Actions-bot pehchaan se (`github-actions[bot]`); push 3 dafa koshish
+  (15 / 30 sec ruk kar); `pubspec.lock` hamesha artifact "pubspec-lock" mein bhi (push na ho to haath se upload).
+- **Node 24**: purane actions naye kiye — checkout v5, setup-java v5, setup-node v6, setup-python v6,
+  upload/download-artifact v7 (sab workflows). "Node.js 20 is deprecated" warning khatam.
+- **iOS build** ab sirf "Run workflow" mein **build_ios** tick par (Mac ke minute mehnge; push / import par nahi).
+- **Smoke tests** (`test/smoke/`, tag `smoke`, `dart_test.yaml`): Sale, Purchase, Expiry Claim, Stickers aur
+  Din/Hafta/Mahina report asal DB par khulti hain. Build mein alag qadam, `continue-on-error` — fail ho to warning,
+  release nahi rukti. Kuch builds green rahein to gate bana dein.

@@ -53,7 +53,7 @@ class WasooliRepository {
       final start = startOfDayMillis(now);
       final r = await db.rawQuery(
         "SELECT COALESCE(SUM(amount), 0) AS s FROM payments "
-        "WHERE partyType = 'customer' AND amount > 0 AND createdAt >= ? AND createdAt < ?",
+        "WHERE partyType = 'customer' AND amount > 0 AND method != 'adjustment' AND createdAt >= ? AND createdAt < ?",
         [start, start + 86400000],
       );
       if (r.isNotEmpty) collected = ((r.first['s'] as num?) ?? 0).toDouble();

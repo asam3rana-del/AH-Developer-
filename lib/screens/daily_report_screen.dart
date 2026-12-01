@@ -343,6 +343,10 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
             tile(Loc.t('Paid to suppliers', 'سپلائرز کو ادا'), d.supplierPaid),
             tile(Loc.t('Expenses', 'اخراجات'), r.totalExpenses, color: p.red, extra: change(d.expenseChange, goodUp: false)),
             if (r.purchaseReturns > 0) tile(Loc.t('Purchase returns', 'خریداری واپسی'), r.purchaseReturns),
+            if (r.pl.stockLoss > 0.009)
+              tile(Loc.t('Stock loss (damage / expiry)', 'اسٹاک نقصان (ٹوٹا / ایکسپائر)'), r.pl.stockLoss, color: p.red),
+            if (r.pl.stockLoss < -0.009)
+              tile(Loc.t('Claim recovery', 'کلیم واپسی'), -r.pl.stockLoss, color: p.flatTealFg),
           ]),
           section(Loc.t('CASH', 'کیش'), [
             tile(Loc.t('Cash in', 'کیش آیا'), d.cash.cashIn, color: p.flatTealFg),

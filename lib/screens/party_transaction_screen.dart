@@ -130,7 +130,15 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
     return false;
   }
 
+  /// Khata adjustment (bina cash) ka unwan: musbat = balance kam, manfi = balance zyada.
+  String _adjTitle(Payment pay) => pay.amount >= 0
+      ? Loc.t('Adjustment (balance reduced)', 'ایڈجسٹمنٹ (بقایا کم)')
+      : Loc.t('Adjustment (balance added)', 'ایڈجسٹمنٹ (بقایا زیادہ)');
+
   String _payLabel(Payment pay) {
+    if (pay.method == adjustmentMethod) {
+      return _adjTitle(pay) + (pay.note.isNotEmpty ? '  \u2022  ${pay.note}' : '');
+    }
     final base = widget.isCustomer
         ? Loc.t('Payment Received', 'ادائیگی وصول ہوئی')
         : Loc.t('Payment Made', 'ادائیگی ہوئی');
@@ -283,8 +291,95 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
     }
   }
 
+  /// Khata adjustment (bina cash): discount / credit note / supplier ki katoti / purana hisaab.
+  Future<void> _adjust() async {
+    if (!_requireAdmin()) return;
+    final amountCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
+    var reduce = true;
+    final c = widget.isCustomer;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(Loc.t('Adjust balance (no cash)', 'بقایا ایڈجسٹ کریں (بغیر کیش)')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(
+                Loc.t('Only the party account changes — no cash / bank entry.',
+                    'صرف پارٹی کا کھاتہ بدلے گا — کوئی کیش / بینک اندراج نہیں۔'),
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(reduce ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                onTap: () => setD(() => reduce = true),
+                title: Text(c
+                    ? Loc.t('Reduce customer due (discount / credit note)', 'گاہک کا بقایا کم کریں (رعایت / کریڈٹ نوٹ)')
+                    : Loc.t('Reduce what I owe supplier (claim / discount / credit note)',
+                        'سپلائر کو دینا کم کریں (کلیم / رعایت / کریڈٹ نوٹ)')),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(!reduce ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                onTap: () => setD(() => reduce = false),
+                title: Text(c
+                    ? Loc.t('Increase customer due (old account / charge)', 'گاہک کا بقایا بڑھائیں (پرانا حساب / چارج)')
+                    : Loc.t('Increase what I owe supplier (old account / charge)', 'سپلائر کو دینا بڑھائیں (پرانا حساب / چارج)')),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: amountCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: Loc.t('Amount (Rs)', 'رقم (روپے)'), border: const OutlineInputBorder()),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: noteCtrl,
+                decoration: InputDecoration(
+                    labelText: Loc.t('Reason (e.g. expiry claim, discount)', 'وجہ (مثلاً ایکسپائری کلیم، رعایت)'),
+                    border: const OutlineInputBorder()),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Save', 'محفوظ کریں'))),
+          ],
+        ),
+      ),
+    );
+    final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+    final note = noteCtrl.text.trim();
+    amountCtrl.dispose();
+    noteCtrl.dispose();
+    if (ok != true) return;
+    if (!amount.isFinite || amount <= 0) {
+      _toast(Loc.t('Enter an amount', 'رقم لکھیں'));
+      return;
+    }
+    try {
+      await PaymentRepository.instance.saveAdjustment(
+        isCustomer: c,
+        partyId: widget.partyId,
+        amount: reduce ? amount : -amount,
+        note: note.isEmpty ? Loc.t('Adjustment', 'ایڈجسٹمنٹ') : note,
+      );
+      _toast(Loc.t('Balance adjusted', 'بقایا ایڈجسٹ ہو گیا'));
+      _load();
+    } catch (e) {
+      _toast('$e'.replaceFirst('Bad state: ', ''));
+    }
+  }
+
   Future<void> _payment({Payment? existing}) async {
     if (existing != null && !_requireAdmin()) return;
+    if (existing != null && existing.method == adjustmentMethod) {
+      _toast(Loc.t('An adjustment cannot be edited — delete it and add a new one.',
+          'ایڈجسٹمنٹ میں ترمیم نہیں ہو سکتی — اسے حذف کر کے نئی بنائیں۔'));
+      return;
+    }
     final saved = await showPaymentDialog(context,
         isCustomer: widget.isCustomer,
         partyId: widget.partyId,
@@ -712,6 +807,8 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
             item(Icons.add_shopping_cart, widget.isCustomer ? Loc.t('Add Sale', 'سیل شامل کریں') : Loc.t('Add Purchase', 'خریداری شامل کریں'), _addBill),
           item(Icons.account_balance_wallet_outlined,
               widget.isCustomer ? Loc.t('Take Payment', 'ادائیگی وصول کریں') : Loc.t('Make Payment', 'ادائیگی کریں'), () => _payment()),
+          if (Session.isAdmin)
+            item(Icons.tune, Loc.t('Adjust balance (no cash)', 'بقایا ایڈجسٹ کریں (بغیر کیش)'), _adjust),
           item(Icons.description_outlined, Loc.t('Send Statement', 'سٹیٹمنٹ بھیجیں'), _copyStatement),
           const SizedBox(height: 8),
         ]),
@@ -1016,7 +1113,9 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
     final pay = e.payment;
     final returned = e.status == 'returned';
     final String title;
-    if (isPay) {
+    if (isPay && pay!.method == adjustmentMethod) {
+      title = _adjTitle(pay);
+    } else if (isPay) {
       title = widget.isCustomer ? Loc.t('Payment Received', 'ادائیگی وصول ہوئی') : Loc.t('Payment Made', 'ادائیگی ہوئی');
     } else {
       title = (e.sale != null ? Loc.t('Sale', 'سیل') : Loc.t('Purchase', 'خریداری')) +

@@ -4,6 +4,7 @@ import 'cash_repository.dart' show incomeReasonLike, ownerCapitalReasonLike, own
 import 'party_repository.dart';
 import '../services/permissions.dart';
 import 'unit_cost.dart';
+import 'stock_loss.dart';
 
 // PartyLedger / trueBalance / countBalanceDrift ab party_repository.dart mein hain (ek hi copy);
 // purane imports (aur test/balance_sheet_test.dart) chalte rahein isliye yahan se re-export.
@@ -111,6 +112,7 @@ BalanceSheetFigures buildBalanceSheet({
   required double cogs,
   required double expenses,
   double otherIncome = 0,
+  double stockLoss = 0,
   double ownerCapitalIn = 0,
   double ownerDrawings = 0,
   double ownerDrawingsThisMonth = 0,
@@ -123,7 +125,7 @@ BalanceSheetFigures buildBalanceSheet({
     advancePaidToSuppliers: advancePaidToSuppliers,
     payables: payables,
     advanceFromCustomers: advanceFromCustomers,
-    netProfit: (sales - cogs) + otherIncome - expenses,
+    netProfit: (sales - cogs) + otherIncome - expenses - stockLoss,
     ownerCapitalIn: ownerCapitalIn,
     ownerDrawings: ownerDrawings,
     ownerDrawingsThisMonth: ownerDrawingsThisMonth,
@@ -199,6 +201,7 @@ class BalanceSheetRepository {
       expenses: await scalar('SELECT COALESCE(SUM(amount),0) FROM expenses'),
       otherIncome: await scalar(
           "SELECT COALESCE(SUM(amount),0) FROM cash_transactions WHERE type='IN' AND reason LIKE '$incomeReasonLike'"),
+      stockLoss: (await loadStockLoss(db)).net,
       ownerCapitalIn: await scalar(
           "SELECT COALESCE(SUM(amount),0) FROM cash_transactions WHERE type='IN' AND reason LIKE '$ownerCapitalReasonLike'"),
       ownerDrawings: await scalar(

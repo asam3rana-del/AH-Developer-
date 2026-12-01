@@ -415,6 +415,13 @@ class _ReportsBodyState extends State<_ReportsBody> {
           line(Loc.t('(+) Other Income (Rent Received etc.)', '(+) دیگر آمدنی (کرایہ وصول وغیرہ)'), pl.otherIncome,
               p.flatTealFg),
         line(Loc.t('(-) Operating Expenses', '(-) آپریٹنگ اخراجات'), pl.expenses, p.red),
+        if (pl.stockLoss.abs() > 0.009)
+          line(
+              pl.stockLoss > 0
+                  ? Loc.t('(-) Stock loss (damage / expiry)', '(-) اسٹاک نقصان (ٹوٹا / ایکسپائر)')
+                  : Loc.t('(+) Claim recovery', '(+) کلیم واپسی'),
+              pl.stockLoss.abs(),
+              pl.stockLoss > 0 ? p.red : p.flatTealFg),
         divider(),
         line(pl.isLoss ? Loc.t('Net Loss', 'خالص نقصان') : Loc.t('Net Profit', 'خالص منافع'), pl.netProfit, netColor,
             bold: true, big: true),

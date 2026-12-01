@@ -46,7 +46,7 @@ class CollectionAutopilotRepository {
       final start = startOfDayMillis(now);
       final rows = await db.rawQuery(
         "SELECT COALESCE(SUM(amount), 0) AS s, COUNT(*) AS n FROM payments "
-        "WHERE partyType = 'customer' AND amount > 0 AND createdAt >= ? AND createdAt < ?",
+        "WHERE partyType = 'customer' AND amount > 0 AND method != 'adjustment' AND createdAt >= ? AND createdAt < ?",
         [start, start + 86400000],
       );
       if (rows.isNotEmpty) {

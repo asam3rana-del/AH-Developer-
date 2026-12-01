@@ -26,6 +26,10 @@ class PaymentRow {
   const PaymentRow(this.payment, this.partyName, this.partyId, this.isCustomer);
 }
 
+/// Khata adjustment (credit / debit note) ka `payments.method`. CASH NAHI: na galla, na bank, na bill —
+/// sirf party ka hisaab. Payments Report, wasooli aur "aaj ki wasooli" mein nahi ginta.
+const String adjustmentMethod = 'adjustment';
+
 /// Ports the payment logic of PartyTransactionActivity.kt
 /// (savePayment / updatePayment / deletePayment / applyBillPaidDelta) and the
 /// query of PaymentsReportActivity.kt. Every write that touches balance +
@@ -297,6 +301,43 @@ class PaymentRepository {
     await _refreshParties();
   }
 
+  /// KHATA ADJUSTMENT (bina cash): party ka hisaab seedha theek karna — discount / credit note (supplier ne
+  /// claim ke paise bill mein kaat diye), ya purana hisaab jo kisi bill mein nahi (debit).
+  ///
+  /// [amount] musbat => party ka balance KAM (customer ka baqaya kam / supplier ko dena kam);
+  /// manfi => balance ZYADA. Ek `payments` row (method [adjustmentMethod], reference `manual-adj-…` taa ke
+  /// orphan cleanup ise na chhede), party balance; cash / bank / bill row NAHI. Sync payment ki tarah.
+  /// Sirf Admin (delete bhi Admin, Recycle Bin mein jata hai).
+  Future<void> saveAdjustment({
+    required bool isCustomer,
+    required int partyId,
+    required double amount,
+    required String note,
+    int? dateMillis,
+  }) async {
+    if (!Session.isAdmin) throw StateError('Sirf Admin khata adjust kar sakta hai');
+    if (!amount.isFinite || amount.abs() < 0.01) throw ArgumentError('Amount must not be 0');
+    final db = await AppDatabase.instance.database;
+    final partyType = isCustomer ? 'customer' : 'supplier';
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final payment = Payment(
+      reference: 'manual-adj-$partyType-$partyId-${DeviceTag.current}-$now',
+      partyType: partyType,
+      partyId: partyId,
+      amount: amount,
+      method: adjustmentMethod,
+      note: note.trim(),
+      billReference: '',
+      createdAt: dateMillis ?? now,
+    );
+    await db.transaction((txn) async {
+      final id = await txn.insert('payments', payment.toMap());
+      await _enqueue(txn, 'payment', id.toString(), 'create', payment.toMap());
+      await _adjustBalance(txn, isCustomer, partyId, -amount);
+    });
+    await _refreshParties();
+  }
+
   /// Ek payment row + party balance + cash row + (agar linked) bill ka `paid`.
   Future<void> _insertPayment(
     DatabaseExecutor txn, {
@@ -367,7 +408,8 @@ class PaymentRepository {
       }
       final updated = original.copyWith(
         amount: newAmount,
-        method: newMethod,
+        // Adjustment cash nahi bana sakta (us ki cash row hi nahi) — method wahi rahe.
+        method: original.method == adjustmentMethod ? adjustmentMethod : newMethod,
         note: newNote,
         createdAt: newDateMillis,
         billReference: newBillRef,
@@ -475,6 +517,7 @@ class PaymentRepository {
     for (final m in rows) {
       final p = Payment.fromMap(m);
       if (saleInvoices.contains(p.reference) || billNos.contains(p.reference)) continue;
+      if (p.method == adjustmentMethod) continue; // khata adjustment payment nahi (cash nahi aaya / gaya)
       if (p.partyType == 'customer') {
         final name = customers[p.partyId];
         if (name != null) out.add(PaymentRow(p, name, p.partyId, true));

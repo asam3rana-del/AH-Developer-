@@ -158,6 +158,11 @@ String dailyReportText(DailyReport d, {String shopName = ''}) {
   if (r.purchaseReturns > 0) b.writeln('${Loc.t('Purchase returns', 'خریداری واپسی')}: ${dailyMoney(r.purchaseReturns)}');
   b.writeln('${Loc.t('Paid to suppliers', 'سپلائرز کو ادا')}: ${dailyMoney(d.supplierPaid)}');
   b.writeln('${Loc.t('Expenses', 'اخراجات')}: ${dailyMoney(r.totalExpenses)}');
+  if (r.pl.stockLoss > 0.009) {
+    b.writeln('${Loc.t('Stock loss (damage / expiry)', 'اسٹاک نقصان (ٹوٹا / ایکسپائر)')}: ${dailyMoney(r.pl.stockLoss)}');
+  } else if (r.pl.stockLoss < -0.009) {
+    b.writeln('${Loc.t('Claim recovery', 'کلیم واپسی')}: ${dailyMoney(-r.pl.stockLoss)}');
+  }
   b.writeln();
   b.writeln('*${Loc.t('CASH', 'کیش')}*');
   b.writeln('${Loc.t('Cash in', 'کیش آیا')}: ${dailyMoney(d.cash.cashIn)}');
@@ -228,12 +233,12 @@ class DailyReportRepository {
         .toInt();
     // Alag wasooli: usi din ke bill ke saath wali payment pehle se sale ke "paid" mein hai — dobara nahi.
     final customerReceived = await scalar(
-        "SELECT COALESCE(SUM(amount),0) FROM payments WHERE partyType='customer' AND amount > 0 "
+        "SELECT COALESCE(SUM(amount),0) FROM payments WHERE partyType='customer' AND amount > 0 AND method != 'adjustment' "
         'AND createdAt >= ? AND createdAt < ? '
         "AND (billReference = '' OR billReference NOT IN (SELECT invoice FROM sales WHERE createdAt >= ? AND createdAt < ?))",
         [start, end, start, end]);
     final supplierPaid = await scalar(
-        "SELECT COALESCE(SUM(amount),0) FROM payments WHERE partyType='supplier' AND amount > 0 "
+        "SELECT COALESCE(SUM(amount),0) FROM payments WHERE partyType='supplier' AND amount > 0 AND method != 'adjustment' "
         'AND createdAt >= ? AND createdAt < ? '
         "AND (billReference = '' OR billReference NOT IN (SELECT billNo FROM purchases WHERE createdAt >= ? AND createdAt < ?))",
         [start, end, start, end]);

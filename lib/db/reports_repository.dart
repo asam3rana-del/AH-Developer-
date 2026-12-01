@@ -1,6 +1,7 @@
 import 'app_database.dart';
 import 'cash_repository.dart' show incomeReasonLike;
 import '../services/permissions.dart';
+import 'stock_loss.dart';
 
 /// Ports the data side of ReportsActivity.kt (`loadReport`).
 ///
@@ -42,16 +43,23 @@ class ProfitLoss {
   final double cogs;
   final double expenses;
   final double otherIncome;
-  const ProfitLoss(this.revenue, this.cogs, this.expenses, [this.otherIncome = 0]);
+
+  /// Toota / kharab / expire maal ka nuqsan (claim wapsi ke baad) — lib/db/stock_loss.dart. Manfi = wapsi zyada.
+  final double stockLoss;
+  const ProfitLoss(this.revenue, this.cogs, this.expenses, [this.otherIncome = 0, this.stockLoss = 0]);
 
   double get grossProfit => revenue - cogs;
-  double get netProfit => grossProfit + otherIncome - expenses;
+  double get netProfit => grossProfit + otherIncome - expenses - stockLoss;
   bool get isLoss => netProfit < 0;
 }
 
 ProfitLoss buildProfitLoss(
-        {required double sales, required double cogs, required double expenses, double otherIncome = 0}) =>
-    ProfitLoss(sales, cogs, expenses, otherIncome);
+        {required double sales,
+        required double cogs,
+        required double expenses,
+        double otherIncome = 0,
+        double stockLoss = 0}) =>
+    ProfitLoss(sales, cogs, expenses, otherIncome, stockLoss);
 
 class TopProductRow {
   final String product;
@@ -136,6 +144,8 @@ class ReportsRepository {
         "WHERE s.createdAt BETWEEN ? AND ? AND s.status!='returned'",
         args);
 
+    final stockLoss = (await loadStockLoss(db, start: r.start, end: r.end)).net;
+
     final top = await db.rawQuery(
         'SELECT product, SUM(qty) as totalQty FROM sale_items WHERE invoice IN '
         "(SELECT invoice FROM sales WHERE createdAt BETWEEN ? AND ? AND status!='returned') "
@@ -154,7 +164,8 @@ class ReportsRepository {
       saleReturns: saleReturns,
       purchaseReturns: purchaseReturns,
       saleCount: saleCount,
-      pl: buildProfitLoss(sales: totalSales, cogs: cogs, expenses: totalExpenses, otherIncome: otherIncome),
+      pl: buildProfitLoss(
+          sales: totalSales, cogs: cogs, expenses: totalExpenses, otherIncome: otherIncome, stockLoss: stockLoss),
       topProducts: [
         for (final m in top) TopProductRow((m['product'] ?? '') as String, ((m['totalQty'] as num?) ?? 0).toDouble())
       ],

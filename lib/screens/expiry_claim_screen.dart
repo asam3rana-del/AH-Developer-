@@ -465,6 +465,11 @@ class _SettleSheetState extends State<_SettleSheet> {
               onChanged: (v) => setState(() => _toCash = v ?? true),
               title: Text(Loc.t('Add to Cash & Bank (cash in)', 'کیش اور بینک میں جمع کریں (کیش آیا)')),
             ),
+            Text(
+              Loc.t('Supplier cut it from his bill instead of paying cash? Untick this, then in the supplier\'s account use "Adjust balance (no cash)".',
+                  'سپلائر نے کیش نہیں دیا بلکہ اپنے بل میں کاٹا؟ یہ ٹک ہٹائیں، پھر سپلائر کے کھاتے میں "بقایا ایڈجسٹ کریں (بغیر کیش)"۔'),
+              style: const TextStyle(fontSize: 12),
+            ),
           ],
           if (_how == _How.nothing)
             Text(Loc.t('Supplier gave nothing — the full value is counted as loss.',
