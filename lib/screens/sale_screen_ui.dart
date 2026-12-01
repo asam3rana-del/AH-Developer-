@@ -814,9 +814,18 @@ extension _SaleUi on _SaleScreenState {
                   ),
                 ),
                 const SizedBox(width: 8),
-                TextButton(
-                  onPressed: _openSplitPaymentDialog,
-                  child: Text(Loc.t('+ Split Payment (multiple methods)', '+ ادائیگی تقسیم کریں (ایک سے زیادہ طریقے)')),
+                // Lamba label (Urdu bhi) tang jagah par 2 line mein — pehle Row se bahar nikal jata tha
+                // (smoke test: 415dp par 171px, tablet par bhi 28px overflow).
+                Flexible(
+                  child: TextButton(
+                    onPressed: _openSplitPaymentDialog,
+                    child: Text(
+                      Loc.t('+ Split Payment (multiple methods)', '+ ادائیگی تقسیم کریں (ایک سے زیادہ طریقے)'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               ],
             )
