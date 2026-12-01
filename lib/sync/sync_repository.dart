@@ -27,7 +27,8 @@ class SyncRepository {
   static const String prefsLastFullPull = 'sync_prefs.last_full_pull';
 
   /// Heartbeat wahi ho tab bhi itni der baad ek poori pull (koi purana build heartbeat na badle to bhi data aaye).
-  static const int fullPullEveryMs = 60 * 60 * 1000;
+  /// QUOTA: heartbeat ab bharosemand (counter) — hifazati poori pull har 3 ghante (pehle 1 ghanta).
+  static const int fullPullEveryMs = 3 * 60 * 60 * 1000;
 
   /// Agli sync heartbeat dekhe baghair poori pull kare (Settings > Sync Now).
   static bool forceNextPull = false;
@@ -175,10 +176,12 @@ class SyncRepository {
     }
 
     final hbApi = api is SyncHeartbeat ? api as SyncHeartbeat : null;
+    var bumped = false;
     if (pushed > 0 && hbApi != null) {
       // Doosre devices ko batao ke naya data aaya (na ho saka to wo ghante wali poori pull mein le lenge).
       try {
         await hbApi.bumpHeartbeat().timeout(const Duration(seconds: 15));
+        bumped = true;
       } catch (_) {}
     }
 
@@ -199,13 +202,19 @@ class SyncRepository {
     }
     final lastFull = p.getInt(prefsLastFullPull) ?? 0;
     final sinceFull = nowMs() - lastFull;
+    final lastHb = p.getString(prefsLastHeartbeat);
+    // QUOTA FIX: pehle push karne wala device apna hi badla hua heartbeat dekh kar har sale par poori pull karta
+    // tha (29 collections x 2 query + pichle ghante ka data). Counter sirf 1 barha = beech mein kisi aur ne
+    // kuch nahi likha => pull ki zaroorat nahi. Kisi aur ne bhi likha (2+) ya purana format => pehle jaisi pull.
+    final onlyMine = bumped && heartbeatOnlyOwnBump(lastHb, heartbeat);
     if (!force &&
         heartbeat != null &&
         heartbeat.isNotEmpty &&
         since > 0 &&
-        heartbeat == p.getString(prefsLastHeartbeat) &&
+        (heartbeat == lastHb || onlyMine) &&
         sinceFull >= 0 &&
         sinceFull < fullPullEveryMs) {
+      if (onlyMine) await p.setString(prefsLastHeartbeat, heartbeat);
       await queue.pruneSynced(nowMs() - pruneAfterMs);
       return SyncResult(pushedCount: pushed, failedCount: failed, pulledOk: true, pushError: pushBlocked);
     }

@@ -72,6 +72,19 @@ class HeartbeatFake extends FakeBackend implements SyncHeartbeat {
   Future<void> bumpHeartbeat() async => hb = '${hb}x';
 }
 
+/// Counter wala heartbeat ("at|n", push par n+1) — asli SyncApi / RestSyncApi jaisa.
+class CounterHeartbeatFake extends HeartbeatFake {
+  int n = 5;
+  int othersBumpOnPush = 0;
+  CounterHeartbeatFake({super.result});
+
+  @override
+  Future<String> readHeartbeat() async => '100|$n';
+
+  @override
+  Future<void> bumpHeartbeat() async => n += 1 + othersBumpOnPush;
+}
+
 Future<Database> _memDb() async {
   final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
   await db.execute('''
@@ -241,6 +254,37 @@ void main() {
       fake.readFails = true; // rules mein branch_sync nahi => hamesha pull
       await SyncRepository.syncNow();
       expect(fake.pulls, 5);
+    });
+
+    test('quota: counter heartbeat — sirf apna push (n+1) => poori pull nahi; beech mein doosra bhi (n+2) => pull',
+        () async {
+      final fake = CounterHeartbeatFake(result: PullResult(serverTime: 9000));
+      SyncRepository.backend = fake;
+      await SyncRepository.syncNow(); // pehli dafa: poori pull
+      expect(fake.pulls, 1);
+      await q.enqueue(_e('mine1'));
+      await SyncRepository.syncNow(); // sirf mera push => counter +1 => pull nahi
+      expect(fake.pushed, ['mine1']);
+      expect(fake.pulls, 1);
+      await SyncRepository.syncNow(); // kuch nahi badla
+      expect(fake.pulls, 1);
+      fake.othersBumpOnPush = 1; // mere push ke saath doosre device ne bhi likha
+      await q.enqueue(_e('mine2'));
+      await SyncRepository.syncNow();
+      expect(fake.pulls, 2);
+      fake.othersBumpOnPush = 0;
+      fake.n += 1; // sirf doosre device ka push
+      await SyncRepository.syncNow();
+      expect(fake.pulls, 3);
+    });
+
+    test('heartbeatOnlyOwnBump: sirf theek +1 par true', () {
+      expect(heartbeatOnlyOwnBump('100|5', '200|6'), isTrue);
+      expect(heartbeatOnlyOwnBump('100|5', '200|7'), isFalse);
+      expect(heartbeatOnlyOwnBump('100|5', '100|5'), isFalse);
+      expect(heartbeatOnlyOwnBump(null, '200|6'), isFalse);
+      expect(heartbeatOnlyOwnBump('h1', 'h1x'), isFalse);
+      expect(heartbeatOnlyOwnBump('100|5', ''), isFalse);
     });
 
     test('heartbeat: ghanta guzar jaye to wahi heartbeat hone par bhi poori pull', () async {

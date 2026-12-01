@@ -281,13 +281,15 @@ class RestSyncApi implements SyncBackend, SyncHeartbeat {
     final branch = BranchConfigStore.current;
     if (branch.trim().isEmpty) return;
     final project = await _fs.projectId();
-    await _fs.commit([
-      _fs.updateWrite(project, heartbeatCollection, branch, {
-        'branchId': branch,
-        'at': nowMs(),
-        'n': DateTime.now().microsecondsSinceEpoch % 1000000007,
-      }),
-    ]);
+    // QUOTA FIX: `n` counter (atomic +1, mobile jaisa) — sirf apna push ho to poori pull nahi (heartbeatOnlyOwnBump).
+    final w = _fs.updateWrite(project, heartbeatCollection, branch, {'branchId': branch, 'at': nowMs()}, merge: true);
+    w['updateTransforms'] = [
+      {
+        'fieldPath': 'n',
+        'increment': {'integerValue': '1'},
+      },
+    ];
+    await _fs.commit([w]);
   }
 
   // ---------------------------------------------------------------- PULL

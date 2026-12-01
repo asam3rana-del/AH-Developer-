@@ -195,3 +195,19 @@ abstract class SyncHeartbeat {
 
 /// Heartbeat documents ki collection.
 const String heartbeatCollection = 'branch_sync';
+
+/// QUOTA FIX: heartbeat "at|n" mein `n` counter hai (har push par atomic +1). Pichli dafa dekha hua [before] aur
+/// apne push ke baad parha hua [after]: counter theek 1 barha = beech mein sirf isi device ne likha (poori pull
+/// faltu). Koi bhi shak (khali, purana random `n`, parse na ho, 2+ barha) => false (pehle jaisi pull).
+bool heartbeatOnlyOwnBump(String? before, String? after) {
+  int? counter(String? hb) {
+    if (hb == null || hb.isEmpty) return null;
+    final i = hb.lastIndexOf('|');
+    if (i < 0) return null;
+    return int.tryParse(hb.substring(i + 1).trim());
+  }
+
+  final a = counter(before);
+  final b = counter(after);
+  return a != null && b != null && b == a + 1;
+}

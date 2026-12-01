@@ -54,3 +54,12 @@ Aur:
 - Heartbeat (`branch_sync/{branchId}`): kuch naya na ho to poori pull nahi — Firestore ki daily reads bachti hain.
   `firebase/firestore.rules` (aur device-roles rules) dobara publish karein; na karein to bhi sync chalti hai (poori pull).
 - PC par "Staff cloud login" (secure staff mode) nahi — OFF rakhein.
+
+## Sync quota (Firestore reads kam)
+- **Heartbeat counter:** `branch_sync/{branch}.n` har push par atomic +1. Push karne wala device push ke baad
+  counter dekhta hai: sirf 1 barha (sirf usi ne likha) to apne hi data ki poori pull **nahi** karta. Pehle har sale
+  ke baad selling device 29 collections x 2 query + pichle 1 ghante ka data dobara parhta tha.
+  Beech mein kisi aur device ne bhi likha (2+), ya purane app ka heartbeat ho => pehle jaisi poori pull (mehfooz).
+- **Hifazati poori pull:** har 3 ghante (pehle 1 ghanta), chahe heartbeat na badla ho.
+- Rules (`branch_sync`: branchId, at, n) wahi — dobara publish ki zaroorat nahi.
+- Code: `lib/sync/sync_repository.dart` (`heartbeatOnlyOwnBump` — `lib/sync/sync_types.dart`), test: `test/sync_repository_test.dart`.

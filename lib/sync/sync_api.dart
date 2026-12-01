@@ -80,11 +80,13 @@ class SyncApi implements SyncBackend, SyncHeartbeat {
     final fs = await firestoreFor();
     if (fs == null) return;
     final branch = BranchConfigStore.current;
+    // QUOTA FIX: `n` ab counter (atomic +1). Push karne wala device push ke baad dekhta hai ke counter sirf 1
+    // barha (yani sirf usi ne likha) — tab apne hi data ki poori pull nahi karta (heartbeatOnlyOwnBump).
     await fs.collection(heartbeatCollection).doc(branch).set({
       'branchId': branch,
       'at': DateTime.now().millisecondsSinceEpoch,
-      'n': DateTime.now().microsecondsSinceEpoch % 1000000007,
-    });
+      'n': FieldValue.increment(1),
+    }, SetOptions(merge: true));
   }
 
   /// Kotlin `firestoreFor`: branch configure nahi / cloud project nahi / sign-in nahi ho saka => null
