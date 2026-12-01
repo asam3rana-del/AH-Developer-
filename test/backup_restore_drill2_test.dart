@@ -116,17 +116,6 @@ void main() {
     await db.insert('users', {'username': 'owner', 'displayName': 'Owner', 'role': 'admin', 'passwordHash': 'x'});
   }
 
-  /// Make the live database clearly different from the backed-up state.
-  Future<void> mutate() async {
-    final db = await AppDatabase.instance.database;
-    await db.delete('sale_items');
-    await db.delete('sales');
-    await db.delete('payments');
-    await db.update('products', {'stock': 0.0});
-    await db.update('customers', {'balance': 0.0});
-    await db.insert('expenses', {'category': 'Junk', 'description': 'after backup', 'amount': 1.0, 'createdAt': 1});
-  }
-
   Future<File> makeBackupCopy() async {
     final f = await BackupHelper.backupNow();
     expect(f, isNotNull, reason: 'backupNow failed: ${BackupHelper.lastError}');
