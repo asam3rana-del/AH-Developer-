@@ -155,7 +155,7 @@ class SaleHistoryRepository {
   /// Bill POORA (jaisa becha) + wapas maal alag — partial return ke baad `sale_items` ghat jati hai.
   Future<(List<BillLine>, List<ReturnedLine>)> billWithReturns(String invoice, List<SaleItem> items) async {
     final db = await AppDatabase.instance.database;
-    final (returns, products) = await loadSaleReturns(db, [invoice]);
+    final (returns, products, full) = await loadSaleReturns(db, [invoice]);
     return withReturnsShown(
       [
         for (final i in items)
@@ -163,7 +163,8 @@ class SaleHistoryRepository {
               barcode: i.barcode, product: i.product, qty: i.qty, unit: i.unit, unitPrice: i.unitPrice, amount: i.amount),
       ],
       returns[invoice] ?? const [],
-      products: products,
+      products: products[invoice] ?? const {},
+      productsFull: full,
     );
   }
 

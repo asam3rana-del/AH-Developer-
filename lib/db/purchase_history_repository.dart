@@ -114,12 +114,48 @@ List<PurchaseHistoryRow> filterPurchaseRows(List<PurchaseHistoryRow> rows, Strin
 }
 
 /// Return dialog ki ek line: kitni khareedi gayi thi.
+/// Wapsi ki unit ka ek option: [perLine] = is unit ki 1 miqdaar = line ki unit ki kitni (jaise line "ctn"
+/// (12 bottle) par "Bottle" => 1/12). `smallest` aur `lineSmallest` alag rakhe taake 12 Bottle => theek 1 ctn
+/// (floating ghalti nahi).
+class ReturnUnit {
+  const ReturnUnit(this.name, this.smallest, this.lineSmallest);
+  final String name;
+  final double smallest;
+  final double lineSmallest;
+
+  /// [qty] is unit mein => line ki unit mein.
+  double toLineQty(double qty) => lineSmallest > 0 ? (qty * smallest) / lineSmallest : qty;
+}
+
+/// Product ki ladder se wapsi ki units (sab se chhoti pehle). Line ki unit ladder mein na ho / ek hi unit =>
+/// khali (dialog mein unit chunne ka option nahi). [lineSmallest] > 0 = bill par jama factor (sale_items /
+/// purchase_items.conversionFactor), warna product se. PURE.
+List<ReturnUnit> returnUnitsFor(Product? p, String lineUnit, {double lineSmallest = 0}) {
+  if (p == null) return const [];
+  final ladder = p.unitLadder();
+  if (ladder.length < 2) return const [];
+  final key = lineUnit.trim().toLowerCase();
+  final inLadder = ladder.where((t) => t.unit.trim().toLowerCase() == key).toList();
+  if (inLadder.isEmpty) return const [];
+  final ls = lineSmallest > 0 ? lineSmallest : inLadder.first.smallestPerUnit;
+  return [for (final t in ladder) ReturnUnit(t.unit, t.smallestPerUnit, ls)];
+}
+
 class ReturnableLine {
   final int itemId;
   final String name;
   final String unit;
   final double qty;
-  const ReturnableLine({required this.itemId, required this.name, required this.unit, required this.qty});
+
+  /// Wapsi kis unit mein ho sakti hai (bara maal ctn mein gaya, bottle mein wapas). Khali = sirf line ki unit.
+  final List<ReturnUnit> units;
+  const ReturnableLine({
+    required this.itemId,
+    required this.name,
+    required this.unit,
+    required this.qty,
+    this.units = const [],
+  });
 }
 
 class ReturnRequest {
@@ -239,6 +275,8 @@ class PurchaseHistoryRepository {
             : ((product?.name.isNotEmpty ?? false) ? product!.name : it.barcode),
         unit: it.unit.isNotEmpty ? it.unit : (product?.unit ?? ''),
         qty: it.qty,
+        units: returnUnitsFor(product, it.unit.isNotEmpty ? it.unit : (product?.unit ?? ''),
+            lineSmallest: it.conversionFactor),
       ));
     }
     return out;

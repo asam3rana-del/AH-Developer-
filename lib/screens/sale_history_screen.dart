@@ -4,7 +4,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart';
 
 import '../db/sale_history_repository.dart';
-import '../db/purchase_history_repository.dart' show ReturnableLine;
+import '../db/product_repository.dart';
+import '../db/purchase_history_repository.dart' show ReturnableLine, returnUnitsFor;
+import '../models/product.dart';
 import '../db/sale_repository.dart';
 import '../db/return_undo_repository.dart';
 import '../db/user_repository.dart';
@@ -192,9 +194,23 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
   Future<void> _return(SaleWithCustomer s) async {
     final items = await _repo.itemsForInvoice(s.invoice);
     if (items.isEmpty || !mounted) return;
+    // Har line ki units (ctn mein becha, Bottle mein wapas ho sake).
+    final codes = items.map((i) => i.barcode).toSet();
+    final products = <String, Product>{
+      for (final p in await ProductRepository.instance.listAll())
+        if (codes.contains(p.barcode)) p.barcode: p,
+    };
+    if (!mounted) return;
     final lines = [
       for (final i in items)
-        if (i.id != null) ReturnableLine(itemId: i.id!, name: i.product, unit: i.unit, qty: i.qty),
+        if (i.id != null)
+          ReturnableLine(
+            itemId: i.id!,
+            name: i.product,
+            unit: i.unit,
+            qty: i.qty,
+            units: returnUnitsFor(products[i.barcode], i.unit, lineSmallest: i.conversionFactor),
+          ),
     ];
     if (lines.isEmpty) return;
     final requested = await showDialog<Map<int, double>>(
@@ -215,7 +231,11 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
     requested.forEach((id, qty) {
       if (qty <= 0) return;
       final i = byId[id];
-      if (i != null) returnedLines.add((name: i.product, qty: qty, unit: i.unit, rate: i.unitPrice, amount: qty * i.unitPrice));
+      if (i == null) return;
+      // Raseed par wapsi chhoti unit mein (0.83 ctn nahi, 10 Bottle) jab line ki unit mein poori na bane.
+      final (dq, du) = niceReturnQty(products[i.barcode], qty, i.unit, lineSmallest: i.conversionFactor);
+      final amount = qty * i.unitPrice;
+      returnedLines.add((name: i.product, qty: dq, unit: du, rate: dq > 0 ? amount / dq : i.unitPrice, amount: amount));
     });
     try {
       final res = await SaleRepository.instance.returnSaleItems(s.invoice, requested);

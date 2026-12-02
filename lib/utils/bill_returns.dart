@@ -7,6 +7,9 @@ library;
 
 import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 
+import '../models/product.dart';
+import '../models/stock_movement.dart';
+
 class BillLine {
   const BillLine({
     required this.barcode,
@@ -41,6 +44,28 @@ class ReturnRow {
   final double amount;
 }
 
+bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
+
+/// Wapsi ki miqdaar dikhane layak: line ki unit mein poori na bane (10 Bottle = 0.833 ctn) to sab se badi unit
+/// jis mein poori bane, warna sab se chhoti. [lineSmallest] > 0 = bill par jama factor. PURE.
+(double, String) niceReturnQty(Product? p, double qty, String unit, {double lineSmallest = 0}) {
+  if (p == null || _whole(qty)) return (qty, unit);
+  final ladder = p.unitLadder();
+  if (ladder.length < 2) return (qty, unit);
+  final key = unit.trim().toLowerCase();
+  final match = ladder.where((t) => t.unit.trim().toLowerCase() == key).toList();
+  final ls = lineSmallest > 0 ? lineSmallest : (match.isEmpty ? 0.0 : match.first.smallestPerUnit);
+  if (ls <= 0) return (qty, unit);
+  final smallestQty = qty * ls;
+  for (final t in ladder.reversed) {
+    if (t.smallestPerUnit <= 0) continue;
+    final v = smallestQty / t.smallestPerUnit;
+    if (_whole(v)) return (v.roundToDouble(), t.unit);
+  }
+  final small = ladder.first;
+  return (double.parse((smallestQty / small.smallestPerUnit).toStringAsFixed(3)), small.unit);
+}
+
 /// [remaining]: bill ki maujooda lines; [returns]: us bill ki wapsi rows; [products]: barcode => (naam, unit)
 /// un lines ke liye jo poori wapas ho kar bill se mit gayin.
 /// Wapis: (poora bill jaisa becha tha, wapas lines). Wapsi na ho to (remaining, []).
@@ -48,6 +73,7 @@ class ReturnRow {
   List<BillLine> remaining,
   List<ReturnRow> returns, {
   Map<String, (String, String)> products = const {},
+  Map<String, Product> productsFull = const {},
 }) {
   if (returns.isEmpty) return (remaining, const []);
   final byCode = <String, (double, double)>{};
@@ -71,7 +97,9 @@ class ReturnRow {
       unitPrice: l.unitPrice,
       amount: l.amount + r.$1 * l.unitPrice,
     ));
-    back.add(ReturnedLine(product: l.product, qty: r.$1, unit: l.unit, amount: r.$2));
+    // Aadhi line chhoti unit mein wapas (ctn ki line, Bottle wapas) => "10 Bottle", "0.83 ctn" nahi.
+    final (dq, du) = niceReturnQty(productsFull[l.barcode], r.$1, l.unit);
+    back.add(ReturnedLine(product: l.product, qty: dq, unit: du, amount: r.$2));
   }
   // Poori wapas ho kar bill se mit chuki lines.
   for (final e in byCode.entries) {
@@ -90,19 +118,34 @@ class ReturnRow {
   return (full, back);
 }
 
-/// [invoices] ki sale wapsi rows + mit chuki lines ke naam (products se).
-Future<(Map<String, List<ReturnRow>>, Map<String, (String, String)>)> loadSaleReturns(
+/// Poori wapas ho kar mit chuki line ki UNIT: `returns` mein unit nahi hoti. Wapsi par stock (sab se chhoti unit
+/// mein) `SALE_REVERSAL` ke saath wapas aata hai => chhoti units / wapas qty = 1 sold unit mein kitni chhoti =>
+/// product ki ladder ka wahi darja (jaise 10 Bottle wapas => 10 chhoti / 10 = 1 => "Bottle", "ctn" nahi). PURE.
+String soldUnitFor(Product p, double returnedQty, double smallestBack) {
+  final ladder = p.unitLadder();
+  if (returnedQty > 0 && smallestBack > 0) {
+    final per = smallestBack / returnedQty;
+    for (final t in ladder) {
+      if ((t.smallestPerUnit - per).abs() < 0.0001 * (per < 1 ? 1 : per)) return t.unit;
+    }
+  }
+  return p.unit;
+}
+
+/// [invoices] ki sale wapsi rows + har bill ki mit chuki lines ke (naam, unit) — `invoice => barcode => (naam, unit)`.
+Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>, Map<String, Product>)> loadSaleReturns(
   DatabaseExecutor db,
   Iterable<String> invoices,
 ) async {
   final list = invoices.toSet().toList();
   final byInvoice = <String, List<ReturnRow>>{};
+  final back = <String, double>{}; // "invoice|barcode" => wapas stock (chhoti unit)
   final codes = <String>{};
   for (var i = 0; i < list.length; i += 400) {
     final chunk = list.sublist(i, i + 400 > list.length ? list.length : i + 400);
+    final marks = List.filled(chunk.length, '?').join(',');
     final rows = await db.rawQuery(
-      "SELECT reference, barcode, qty, amount FROM returns WHERE type = 'sale' AND reference IN "
-      '(${List.filled(chunk.length, '?').join(',')}) ORDER BY id',
+      "SELECT reference, barcode, qty, amount FROM returns WHERE type = 'sale' AND reference IN ($marks) ORDER BY id",
       chunk,
     );
     for (final r in rows) {
@@ -114,18 +157,40 @@ Future<(Map<String, List<ReturnRow>>, Map<String, (String, String)>)> loadSaleRe
         (r['amount'] as num?)?.toDouble() ?? 0,
       ));
     }
+    final mv = await db.rawQuery(
+      'SELECT reference, barcode, SUM(qty) AS q FROM stock_movements WHERE type = ? AND reference IN ($marks) '
+      'GROUP BY reference, barcode',
+      [MovementType.saleReversal, ...chunk],
+    );
+    for (final r in mv) {
+      back['${r['reference']}|${r['barcode']}'] = ((r['q'] as num?)?.toDouble() ?? 0).abs();
+    }
   }
-  final products = <String, (String, String)>{};
+  final products = <String, Product>{};
   final cl = codes.toList();
   for (var i = 0; i < cl.length; i += 400) {
     final chunk = cl.sublist(i, i + 400 > cl.length ? cl.length : i + 400);
     final rows = await db.rawQuery(
-      'SELECT barcode, name, unit FROM products WHERE barcode IN (${List.filled(chunk.length, '?').join(',')})',
+      'SELECT * FROM products WHERE barcode IN (${List.filled(chunk.length, '?').join(',')})',
       chunk,
     );
     for (final r in rows) {
-      products[(r['barcode'] as String?) ?? ''] = ((r['name'] as String?) ?? '', (r['unit'] as String?) ?? '');
+      final p = Product.fromMap(r);
+      products[p.barcode] = p;
     }
   }
-  return (byInvoice, products);
+  final names = <String, Map<String, (String, String)>>{};
+  for (final e in byInvoice.entries) {
+    final qtyByCode = <String, double>{};
+    for (final r in e.value) {
+      qtyByCode[r.barcode] = (qtyByCode[r.barcode] ?? 0) + r.qty;
+    }
+    names[e.key] = {
+      for (final c in qtyByCode.entries)
+        c.key: products[c.key] == null
+            ? (c.key, '')
+            : (products[c.key]!.name, soldUnitFor(products[c.key]!, c.value, back['${e.key}|${c.key}'] ?? 0)),
+    };
+  }
+  return (byInvoice, names, products);
 }

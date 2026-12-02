@@ -225,7 +225,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   /// aur edit ho sake), keyboard ke upar. Keyboard aur card ka size badalne mein waqt lagta hai, is liye
   /// do dafa (jaldi, aur keyboard ke baad) koshish hoti hai. Card screen se bada ho (phone) to uska upar wala hissa dikhta hai.
   void _revealItemEntry() {
-    for (final ms in const [80, 380]) {
+    // 750ms: tablet par keyboard der se poora khulta hai — us ke baad bhi ek dafa.
+    for (final ms in const [80, 380, 750]) {
       Future.delayed(Duration(milliseconds: ms), () {
         if (!mounted) return;
         if (!(_itemFocus.hasFocus || _qtyFocus.hasFocus || _priceFocus.hasFocus)) return;
@@ -233,13 +234,17 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         if (ctx == null) return;
         final box = ctx.findRenderObject();
         if (box is! RenderBox || !box.hasSize || Scrollable.maybeOf(ctx) == null) return;
-        // Hamesha card ka upar wala hissa screen ke top par: unit / qty / rate / Add to Bill nazar aate rahen
-        // (bill ki lines neeche jati hain, entry card upar rehta hai).
+        // Card poora (search, qty, rate aur "Add to Bill" button) keyboard ke upar nazar aaye:
+        //  * card screen mein sama jaye => card ka top screen ke top par (poora dikhe);
+        //  * card bada ho (chhota phone + keyboard) aur qty / rate par hon => NEECHE wala hissa (Add to Bill).
+        final viewport = Scrollable.of(ctx).position.viewportDimension;
+        final fits = box.size.height <= viewport - 8;
         Scrollable.ensureVisible(
           ctx,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
-          alignment: 0.0,
+          // Item search likhte waqt search box kabhi na chhupe (bada card + chhota phone => top).
+          alignment: fits || _itemFocus.hasFocus ? 0.0 : 1.0,
           alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
         );
       });

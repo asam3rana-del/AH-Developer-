@@ -232,8 +232,10 @@ extension _SaleUi on _SaleScreenState {
               onChanged: (v) {
                 if (v == null) return;
                 _onSaleTypeChanged(v);
-                // Kotlin: sale type chunte hi Item Name par cursor + keyboard.
+                // Kotlin: sale type chunte hi Item Name par cursor + keyboard — aur Add Item card (Add to Bill
+                // samet) upar scroll ho kar poora nazar aaye.
                 _focus(_itemFocus);
+                _revealItemEntry();
               },
             ),
           ),

@@ -249,11 +249,11 @@ class DailyBillsRepository {
       ));
     }
     // Wapsi wale bill: poora bill (jaisa becha) + neeche wapsi.
-    final (returnsByInvoice, returnProducts) = await loadSaleReturns(db, linesByInvoice.keys);
+    final (returnsByInvoice, returnProducts, productsFull) = await loadSaleReturns(db, linesByInvoice.keys);
     final itemsByInvoice = <String, List<DayBillItem>>{};
     final returnedByInvoice = <String, List<ReturnedLine>>{};
     for (final e in linesByInvoice.entries) {
-      final (full, back) = withReturnsShown(e.value, returnsByInvoice[e.key] ?? const [], products: returnProducts);
+      final (full, back) = withReturnsShown(e.value, returnsByInvoice[e.key] ?? const [], products: returnProducts[e.key] ?? const {}, productsFull: productsFull);
       itemsByInvoice[e.key] = [
         for (final l in full)
           DayBillItem(product: l.product, qty: l.qty, unit: l.unit, unitPrice: l.unitPrice, amount: l.amount),

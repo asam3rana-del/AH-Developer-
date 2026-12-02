@@ -1,3 +1,4 @@
+import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/utils/bill_returns.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,5 +33,13 @@ void main() {
     expect(full.last.amount, 2100);
     expect(back.single.amount, 2100);
     expect(back.single.unit, 'Pet');
+  });
+
+  test('mit chuki line ki unit: bottle wapas => "Bottle", "ctn" nahi', () {
+    // 1 ctn = 12 Bottle (secondary). Smallest = Bottle.
+    const water = Product(barcode: 'w', name: 'Natural water', unit: 'ctn', secondaryUnit: 'Bottle', secondaryUnitQty: 12);
+    expect(soldUnitFor(water, 10, 10), 'Bottle'); // 10 bottle wapas => 10 chhoti
+    expect(soldUnitFor(water, 1, 12), 'ctn'); // 1 ctn wapas => 12 chhoti
+    expect(soldUnitFor(water, 3, 0), 'ctn'); // stock record na mile => primary
   });
 }

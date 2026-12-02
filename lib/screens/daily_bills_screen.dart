@@ -470,13 +470,16 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                   Padding(
                     padding: const EdgeInsets.only(left: 8, top: 3),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // Items jaisa: naam apni line (Urdu RTL), neeche "qty unit" LTR — ulat-palat na ho.
                       Expanded(
-                        child: Text(
-                          '${r.product}  •  ${formatQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}',
-                          textDirection: _hasRtl(r.product) ? TextDirection.rtl : TextDirection.ltr,
-                          textAlign: TextAlign.left,
-                          style: TextStyle(fontSize: 13, color: _p.red),
-                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(r.product,
+                              textAlign: TextAlign.left,
+                              textDirection: _hasRtl(r.product) ? TextDirection.rtl : TextDirection.ltr,
+                              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _p.red)),
+                          Text('${formatQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}',
+                              textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12.5, color: _p.red)),
+                        ]),
                       ),
                       const SizedBox(width: 8),
                       Text('- ${r.amount.round()}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _p.red)),
