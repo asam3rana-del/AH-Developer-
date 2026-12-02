@@ -1,6 +1,7 @@
 import '../models/sale.dart';
 import '../services/session.dart';
 import 'app_database.dart';
+import '../utils/bill_returns.dart';
 
 /// Ports the data side of SaleHistoryActivity.kt + SaleDao.allSales()/allSaleProfits()
 /// (Database.kt). UI: lib/screens/sale_history_screen.dart.
@@ -149,6 +150,21 @@ class SaleHistoryRepository {
     final db = await AppDatabase.instance.database;
     final rows = await db.query('sale_items', where: 'invoice = ?', whereArgs: [invoice]);
     return rows.map(SaleItem.fromMap).toList();
+  }
+
+  /// Bill POORA (jaisa becha) + wapas maal alag — partial return ke baad `sale_items` ghat jati hai.
+  Future<(List<BillLine>, List<ReturnedLine>)> billWithReturns(String invoice, List<SaleItem> items) async {
+    final db = await AppDatabase.instance.database;
+    final (returns, products) = await loadSaleReturns(db, [invoice]);
+    return withReturnsShown(
+      [
+        for (final i in items)
+          BillLine(
+              barcode: i.barcode, product: i.product, qty: i.qty, unit: i.unit, unitPrice: i.unitPrice, amount: i.amount),
+      ],
+      returns[invoice] ?? const [],
+      products: products,
+    );
   }
 
   Future<Sale?> findSale(String invoice) async {

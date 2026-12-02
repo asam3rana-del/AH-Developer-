@@ -433,7 +433,8 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                   child: Text('${b.invoice}  •  ${_timeFmt.format(DateTime.fromMillisecondsSinceEpoch(b.time))}',
                       style: TextStyle(fontWeight: FontWeight.bold, color: _p.textDark)),
                 ),
-                Text(_rs(b.total), style: TextStyle(fontWeight: FontWeight.bold, color: _p.flatBlueFg)),
+                // Wapsi ho to upar POORA bill; neeche wapsi minus aur net.
+                Text(_rs(b.grossTotal), style: TextStyle(fontWeight: FontWeight.bold, color: _p.flatBlueFg)),
               ]),
               for (final i in b.items)
                 Padding(
@@ -459,6 +460,38 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _p.textDark)),
                   ]),
                 ),
+              if (b.returned.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, top: 8),
+                  child: Text(Loc.t('Returned', 'واپسی'),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.red)),
+                ),
+                for (final r in b.returned)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8, top: 3),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Text(
+                          '${r.product}  •  ${formatQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}',
+                          textDirection: _hasRtl(r.product) ? TextDirection.rtl : TextDirection.ltr,
+                          textAlign: TextAlign.left,
+                          style: TextStyle(fontSize: 13, color: _p.red),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('- ${r.amount.round()}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _p.red)),
+                    ]),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, top: 6),
+                  child: Row(children: [
+                    Expanded(
+                        child: Text(Loc.t('Net bill', 'نیٹ بل'),
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark))),
+                    Text(_rs(b.total), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.flatBlueFg)),
+                  ]),
+                ),
+              ],
               if (b.paid > 0)
                 Padding(
                   padding: const EdgeInsets.only(left: 8, top: 2),

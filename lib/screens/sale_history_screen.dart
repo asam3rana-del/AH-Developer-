@@ -13,6 +13,7 @@ import '../models/sale.dart';
 import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/bill_doc.dart';
+import '../utils/bill_returns.dart';
 import 'bill_preview_screen.dart';
 import '../utils/loc.dart';
 import '../widgets/return_qty_dialog.dart';
@@ -100,10 +101,24 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
     }
   }
 
+  /// Wapsi wale bill: poora bill (jaisa becha) + wapas lines — panel mein dikhane ke liye.
+  final Map<String, (List<BillLine>, List<ReturnedLine>)> _withReturns = {};
+
   Future<void> _loadItems(String invoice) async {
     final items = await _repo.itemsForInvoice(invoice);
+    (List<BillLine>, List<ReturnedLine>)? full;
+    try {
+      full = await _repo.billWithReturns(invoice, items);
+    } catch (_) {}
     if (!mounted) return;
-    setState(() => _items[invoice] = items);
+    setState(() {
+      _items[invoice] = items;
+      if (full != null && full.$2.isNotEmpty) {
+        _withReturns[invoice] = full;
+      } else {
+        _withReturns.remove(invoice);
+      }
+    });
   }
 
   void _toggle(String invoice) {
@@ -507,9 +522,18 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
   /// Bill ki tafseel: har item do lines mein (naam alag, neeche "qty unit × rate"), amount saaf daayen taraf,
   /// aur neeche hisaab (items ka jod, discount, total, paid, baqi). Naam alag line mein hone se Urdu / English
   /// naam qty aur unit ke beech nahi ghusta.
-  Widget _itemsPanel(SaleWithCustomer s, List<SaleItem> items) {
+  Widget _itemsPanel(SaleWithCustomer s, List<SaleItem> saleItems) {
+    // Wapsi ho to POORA bill (jaisa becha) dikhao; wapsi neeche minus.
+    final ret = _withReturns[s.invoice];
+    final items = ret?.$1 ??
+        [
+          for (final i in saleItems)
+            BillLine(
+                barcode: i.barcode, product: i.product, qty: i.qty, unit: i.unit, unitPrice: i.unitPrice, amount: i.amount),
+        ];
+    final returnedLines = ret?.$2 ?? const <ReturnedLine>[];
     final itemsTotal = items.fold<double>(0.0, (a, i) => a + i.amount);
-    final discount = itemsTotal - s.total;
+    final discount = itemsTotal - (s.total + (returnedLines.isEmpty ? 0 : s.partialReturned));
     final due = s.total - s.paid;
     Widget sumRow(String label, String value, {bool bold = false, Color? color}) => Padding(
           padding: const EdgeInsets.only(top: 3),
@@ -560,7 +584,10 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         // aur us ke neeche "- wapsi" likha aata tha, jaise wapsi baqaye se kati hi na ho.
         if (!s.isReturned && s.partialReturned > 0.009) ...[
           sumRow(Loc.t('Bill (before return)', 'بل (واپسی سے پہلے)'), _rs(s.total + s.partialReturned)),
-          sumRow(Loc.t('Returned', 'واپس'), '- ${_rs(s.partialReturned)}', color: _p.red),
+          for (final r in returnedLines)
+            sumRow('${Loc.t('Returned', 'واپس')}: ${r.product}  ${_qty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}', '- ${_rs(r.amount)}',
+                color: _p.red),
+          if (returnedLines.isEmpty) sumRow(Loc.t('Returned', 'واپس'), '- ${_rs(s.partialReturned)}', color: _p.red),
           sumRow(Loc.t('Net bill', 'نیٹ بل'), _rs(s.total), bold: true, color: _p.teal),
         ] else
           sumRow(Loc.t('Total', 'کل'), _rs(s.total), bold: true, color: s.isReturned ? _p.red : _p.teal),

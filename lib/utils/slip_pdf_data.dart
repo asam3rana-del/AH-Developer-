@@ -154,7 +154,15 @@ SlipPdfData dailyBillSlipData(DailyParty p, DateTime day, {String shopName = '',
               [i.product, '${slipQty(i.qty)}${i.unit.isEmpty ? '' : ' ${i.unit}'}', slipRate(i.unitPrice), slipMoney(i.amount)],
           ],
           lines: [
-            SlipKv('Bill total', slipMoney(b.total), bold: true),
+            // Wapsi: upar poora bill, yahan wapsi minus aur net (baqaya net par).
+            if (b.returned.isNotEmpty) ...[
+              SlipKv('Bill', slipMoney(b.grossTotal)),
+              for (final r in b.returned)
+                SlipKv('Return: ${r.product} ${slipQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}', '- ${slipMoney(r.amount)}',
+                    argb: 0xFFC62828),
+              SlipKv('Net bill', slipMoney(b.total), bold: true),
+            ] else
+              SlipKv('Bill total', slipMoney(b.total), bold: true),
             if (b.paid > 0) SlipKv('Paid', slipMoney(b.paid)),
           ],
         ),

@@ -3,6 +3,7 @@ import 'customer_repository.dart';
 import 'party_reports_repository.dart';
 import 'rent_repository.dart';
 import '../services/permissions.dart';
+import '../utils/bill_returns.dart';
 
 /// "Aaj ke Bills" (Daily Bill): ek din ki saari alag alag sales ek customer ke ek bill ki tarah,
 /// saath mein us din ka pichla balance aur din ke baad ka balance.
@@ -29,17 +30,29 @@ class DayBillItem {
 class DayBill {
   final String invoice;
   final int time;
+
+  /// NET (wapsi ke baad) — isi par baqaya / Today's sale.
   final double total;
   final double paid;
+
+  /// Bill POORA jaisa becha tha (wapas maal samet) — lib/utils/bill_returns.dart.
   final List<DayBillItem> items;
+
+  /// Is bill se wapas hua maal (neeche minus dikhta hai).
+  final List<ReturnedLine> returned;
   const DayBill({
     required this.invoice,
     required this.time,
     required this.total,
     required this.paid,
     this.items = const [],
+    this.returned = const [],
   });
   double get due => total - paid;
+  double get returnedTotal => returned.fold<double>(0, (a, r) => a + r.amount);
+
+  /// Wapsi se pehle ka bill.
+  double get grossTotal => total + returnedTotal;
 }
 
 class DayPayment {
@@ -92,6 +105,7 @@ DailyParty? buildDailyParty({
   required int dayStart,
   required int dayEnd,
   Map<String, List<DayBillItem>> itemsByInvoice = const {},
+  Map<String, List<ReturnedLine>> returnedByInvoice = const {},
 }) {
   final lines = buildLedgerLines(bills: bills, payments: payments);
   var previous = opening;
@@ -114,6 +128,7 @@ DailyParty? buildDailyParty({
           time: b.createdAt,
           total: b.total,
           paid: b.paid,
+          returned: returnedByInvoice[b.id] ?? const [],
           items: (itemsByInvoice[b.id] ?? const []).isNotEmpty
               ? itemsByInvoice[b.id]!
               : (isRentInvoice(b.id)
@@ -162,7 +177,15 @@ String dailyBillText(DailyParty p, DateTime day, {String shopName = ''}) {
       sb.writeln('  ${i.product}');
       sb.writeln('     ${_qty(i.qty)}${i.unit.isEmpty ? '' : ' ${i.unit}'} x ${_n(i.unitPrice)} = ${_r(i.amount)}');
     }
-    sb.writeln('  Bill total: ${_r(b.total)}${b.paid > 0 ? '   Paid: ${_r(b.paid)}' : ''}');
+    if (b.returned.isNotEmpty) {
+      sb.writeln('  Bill: ${_r(b.grossTotal)}');
+      for (final r in b.returned) {
+        sb.writeln('  Return: ${r.product}  ${_qty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'} = -${_r(r.amount)}');
+      }
+      sb.writeln('  Net bill: ${_r(b.total)}${b.paid > 0 ? '   Paid: ${_r(b.paid)}' : ''}');
+    } else {
+      sb.writeln('  Bill total: ${_r(b.total)}${b.paid > 0 ? '   Paid: ${_r(b.paid)}' : ''}');
+    }
   }
   sb.writeln('--------------------------');
   sb.writeln('Today\'s sale: Rs ${_r(p.salesTotal)}');
@@ -209,20 +232,33 @@ class DailyBillsRepository {
 
     // Din ki sab sale items ek query mein.
     final itemRows = await db.rawQuery(
-      'SELECT si.invoice AS invoice, si.product AS product, si.qty AS qty, si.unit AS unit, '
+      'SELECT si.invoice AS invoice, si.barcode AS barcode, si.product AS product, si.qty AS qty, si.unit AS unit, '
       'si.unitPrice AS unitPrice, si.amount AS amount FROM sale_items si JOIN sales s ON s.invoice = si.invoice '
       "WHERE s.createdAt >= ? AND s.createdAt < ? AND s.status != 'returned' ORDER BY si.id ASC",
       [s, e],
     );
-    final itemsByInvoice = <String, List<DayBillItem>>{};
+    final linesByInvoice = <String, List<BillLine>>{};
     for (final m in itemRows) {
-      (itemsByInvoice[(m['invoice'] as String?) ?? ''] ??= []).add(DayBillItem(
+      (linesByInvoice[(m['invoice'] as String?) ?? ''] ??= []).add(BillLine(
+        barcode: (m['barcode'] as String?) ?? '',
         product: (m['product'] as String?) ?? '',
         qty: (m['qty'] as num?)?.toDouble() ?? 0.0,
         unit: (m['unit'] as String?) ?? '',
         unitPrice: (m['unitPrice'] as num?)?.toDouble() ?? 0.0,
         amount: (m['amount'] as num?)?.toDouble() ?? 0.0,
       ));
+    }
+    // Wapsi wale bill: poora bill (jaisa becha) + neeche wapsi.
+    final (returnsByInvoice, returnProducts) = await loadSaleReturns(db, linesByInvoice.keys);
+    final itemsByInvoice = <String, List<DayBillItem>>{};
+    final returnedByInvoice = <String, List<ReturnedLine>>{};
+    for (final e in linesByInvoice.entries) {
+      final (full, back) = withReturnsShown(e.value, returnsByInvoice[e.key] ?? const [], products: returnProducts);
+      itemsByInvoice[e.key] = [
+        for (final l in full)
+          DayBillItem(product: l.product, qty: l.qty, unit: l.unit, unitPrice: l.unitPrice, amount: l.amount),
+      ];
+      if (back.isNotEmpty) returnedByInvoice[e.key] = back;
     }
 
     final customers = await CustomerRepository.instance.listAll();
@@ -240,6 +276,7 @@ class DailyBillsRepository {
         dayStart: s,
         dayEnd: e,
         itemsByInvoice: itemsByInvoice,
+        returnedByInvoice: returnedByInvoice,
       );
       if (p != null) out.add(p);
     }
