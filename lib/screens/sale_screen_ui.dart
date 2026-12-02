@@ -248,7 +248,11 @@ extension _SaleUi on _SaleScreenState {
         child: child,
       );
 
-  Widget _buildCustomerCard() {
+  /// Customer card ko GlobalKey — customer likhte waqt card screen ke upar aa jaye (neeche Sale Type +
+  /// Add Item nazar aayen).
+  Widget _buildCustomerCard() => KeyedSubtree(key: _customerCardKey, child: _buildCustomerCardBody());
+
+  Widget _buildCustomerCardBody() {
     return _softCard(
       radius: 18,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

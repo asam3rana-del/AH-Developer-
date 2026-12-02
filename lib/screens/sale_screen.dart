@@ -164,6 +164,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       });
     }
     _customerFocus.addListener(() {
+      // Customer likhna shuru: card upar, taake Add Item bhi nazar aaye.
+      if (_customerFocus.hasFocus) _revealCustomerAndItem();
       // Customer picked/typed AFTER the item: re-check their usual rate.
       if (!_customerFocus.hasFocus) _suggestCustomerRate();
     });
@@ -194,6 +196,30 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
 
   final GlobalKey _saleTypeKey = GlobalKey();
   final GlobalKey _itemEntryKey = GlobalKey();
+  final GlobalKey _customerCardKey = GlobalKey();
+
+  /// Customer likhte waqt / chunne ke baad: Customer card screen ke top par — neeche Sale Type aur
+  /// Add Item poore nazar aayen (pehle keyboard Add Item ko chhupa deta tha). Keyboard ke baad dobara.
+  void _revealCustomerAndItem() {
+    for (final ms in const [80, 380]) {
+      Future.delayed(Duration(milliseconds: ms), () {
+        if (!mounted) return;
+        // Is beech user item / qty par chala gaya to wahan ka apna scroll chale.
+        if (_itemFocus.hasFocus || _qtyFocus.hasFocus || _priceFocus.hasFocus) return;
+        final ctx = _customerCardKey.currentContext;
+        if (ctx == null) return;
+        final box = ctx.findRenderObject();
+        if (box is! RenderBox || !box.hasSize || Scrollable.maybeOf(ctx) == null) return;
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: 0.0,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+        );
+      });
+    }
+  }
 
   /// Item / Qty / Rate par focus aate hi Add Item card khud scroll ho kar poora dikhe (rate bhi nazar aaye
   /// aur edit ho sake), keyboard ke upar. Keyboard aur card ka size badalne mein waqt lagta hai, is liye
@@ -223,6 +249,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   /// Kotlin goToSaleTypeFromCustomer(): Customer ke baad Sale Type ka dropdown khud khul jaye,
   /// phir chunne par seedha Item Name par cursor + keyboard.
   void _goToSaleTypeFromCustomer() {
+    // (Customer card likhte waqt hi upar aa chuka — yahan scroll nahi, warna khula dropdown apni jagah se hat jata.)
     FocusManager.instance.primaryFocus?.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

@@ -464,10 +464,15 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
                   Text(s.isReturned ? Loc.t('Returned', 'واپس') : _methodLabel(s.paymentMethod),
                       style: TextStyle(fontSize: 11, color: _p.textMuted)),
+                  // Wapsi wala bill: asal bill − wapsi = net, aur us net par BAQAYA (paid ke baad) saaf likha.
                   if (!s.isReturned && s.partialReturned > 0)
                     Text(
-                        '${Loc.t('Returned', 'واپس')} ${_rs(s.partialReturned)} · ${Loc.t('Net', 'نیٹ')} ${_rs(s.total)}',
+                        '${Loc.t('Bill', 'بل')} ${_rs(s.total + s.partialReturned)} − ${Loc.t('Returned', 'واپس')} ${_rs(s.partialReturned)}'
+                        ' = ${Loc.t('Net', 'نیٹ')} ${_rs(s.total)}',
                         style: TextStyle(fontSize: 10.5, color: _p.red, fontWeight: FontWeight.w600)),
+                  if (!s.isReturned && s.partialReturned > 0 && s.total - s.paid > 0.5)
+                    Text('${Loc.t('Due', 'بقایا')}: ${_rs(s.total - s.paid)}',
+                        style: TextStyle(fontSize: 11, color: _p.red, fontWeight: FontWeight.bold)),
                 ]),
               ),
               Padding(
@@ -551,8 +556,14 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         Divider(height: 8, thickness: 1.5, color: _p.border),
         sumRow('${Loc.t('Items', 'آئٹمز')}: ${items.length}', _rs(itemsTotal)),
         if (discount > 0.5) sumRow(Loc.t('Discount', 'رعایت'), '- ${_rs(discount)}'),
-        sumRow(Loc.t('Total', 'کل'), _rs(s.total), bold: true, color: s.isReturned ? _p.red : _p.teal),
-        if (!s.isReturned && s.partialReturned > 0.009) sumRow(Loc.t('Returned', 'واپس'), '- ${_rs(s.partialReturned)}', color: _p.red),
+        // Wapsi ho to pehle asal bill, phir wapsi minus, phir net (jis par baqaya banta hai) — pehle "Total" net tha
+        // aur us ke neeche "- wapsi" likha aata tha, jaise wapsi baqaye se kati hi na ho.
+        if (!s.isReturned && s.partialReturned > 0.009) ...[
+          sumRow(Loc.t('Bill (before return)', 'بل (واپسی سے پہلے)'), _rs(s.total + s.partialReturned)),
+          sumRow(Loc.t('Returned', 'واپس'), '- ${_rs(s.partialReturned)}', color: _p.red),
+          sumRow(Loc.t('Net bill', 'نیٹ بل'), _rs(s.total), bold: true, color: _p.teal),
+        ] else
+          sumRow(Loc.t('Total', 'کل'), _rs(s.total), bold: true, color: s.isReturned ? _p.red : _p.teal),
         if (!s.isReturned && s.paid > 0.009) sumRow(Loc.t('Paid', 'ادا شدہ'), _rs(s.paid)),
         if (!s.isReturned && due > 0.5) sumRow(Loc.t('Due', 'باقی'), _rs(due), bold: true, color: _p.red),
       ]),
