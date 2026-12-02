@@ -215,8 +215,13 @@ class _DayBookScreenState extends State<DayBookScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.calendar_today, size: 15, color: p.teal),
                   const SizedBox(width: 10),
-                  Text(DateFormat('dd MMM yyyy, EEEE').format(_day),
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
+                  // Tang phone par lamba din ka naam bahar na nikle (smoke test: 4.8px overflow).
+                  Flexible(
+                    child: Text(DateFormat('dd MMM yyyy, EEEE').format(_day),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
+                  ),
                   Text('  \u203A', style: TextStyle(fontSize: 13, color: p.teal)),
                 ]),
               ),
