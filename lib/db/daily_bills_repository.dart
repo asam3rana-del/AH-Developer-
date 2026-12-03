@@ -233,7 +233,7 @@ class DailyBillsRepository {
     // Din ki sab sale items ek query mein.
     final itemRows = await db.rawQuery(
       'SELECT si.invoice AS invoice, si.barcode AS barcode, si.product AS product, si.qty AS qty, si.unit AS unit, '
-      'si.unitPrice AS unitPrice, si.amount AS amount FROM sale_items si JOIN sales s ON s.invoice = si.invoice '
+      'si.unitPrice AS unitPrice, si.amount AS amount, si.conversionFactor AS cf FROM sale_items si JOIN sales s ON s.invoice = si.invoice '
       "WHERE s.createdAt >= ? AND s.createdAt < ? AND s.status != 'returned' ORDER BY si.id ASC",
       [s, e],
     );
@@ -246,14 +246,15 @@ class DailyBillsRepository {
         unit: (m['unit'] as String?) ?? '',
         unitPrice: (m['unitPrice'] as num?)?.toDouble() ?? 0.0,
         amount: (m['amount'] as num?)?.toDouble() ?? 0.0,
+        factor: (m['cf'] as num?)?.toDouble() ?? 0.0,
       ));
     }
     // Wapsi wale bill: poora bill (jaisa becha) + neeche wapsi.
-    final (returnsByInvoice, returnProducts, productsFull) = await loadSaleReturns(db, linesByInvoice.keys);
+    final (returnsByInvoice, returnProducts, productsFull, backByInvoice) = await loadSaleReturns(db, linesByInvoice.keys);
     final itemsByInvoice = <String, List<DayBillItem>>{};
     final returnedByInvoice = <String, List<ReturnedLine>>{};
     for (final e in linesByInvoice.entries) {
-      final (full, back) = withReturnsShown(e.value, returnsByInvoice[e.key] ?? const [], products: returnProducts[e.key] ?? const {}, productsFull: productsFull);
+      final (full, back) = withReturnsShown(e.value, returnsByInvoice[e.key] ?? const [], products: returnProducts[e.key] ?? const {}, productsFull: productsFull, smallestBack: backByInvoice[e.key] ?? const {});
       itemsByInvoice[e.key] = [
         for (final l in full)
           DayBillItem(product: l.product, qty: l.qty, unit: l.unit, unitPrice: l.unitPrice, amount: l.amount),

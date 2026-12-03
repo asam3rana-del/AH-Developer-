@@ -90,7 +90,10 @@ class SectionLabel extends StatelessWidget {
   final String label;
   final Color accent;
 
-  const SectionLabel({super.key, required this.emoji, required this.label, required this.accent});
+  /// Daayen kone ka button (jaise Add Item mein "Scan").
+  final Widget? trailing;
+
+  const SectionLabel({super.key, required this.emoji, required this.label, required this.accent, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +112,7 @@ class SectionLabel extends StatelessWidget {
               letterSpacing: 0.4,
             ),
           ),
+          if (trailing != null) ...[const Spacer(), trailing!],
         ],
       ),
     );

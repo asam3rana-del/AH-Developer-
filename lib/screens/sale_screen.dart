@@ -554,6 +554,49 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     _focus(_qtyFocus);
   }
 
+  /// Add Item ka "Scan" button: lagatar scan — har barcode par item 1 qty (default unit, auto rate) bill mein.
+  /// Camera dobara khulta hai; wapas (back) dabane par band. Rate na ho / stock kam ho to wahin ruk jata hai.
+  Future<void> _scanAndAdd() async {
+    var added = 0;
+    while (true) {
+      if (!mounted) break;
+      final code = await BarcodeScan.scan(context);
+      if (code == null || code.trim().isEmpty || !mounted) break;
+      final p = findProductByScan(_products, code.trim());
+      if (p == null) {
+        _onScanned(code.trim()); // "item nahi mila" wala paigham
+        break;
+      }
+      _editingIndex = null;
+      if (_qtyIsAmountMode) setState(() => _qtyIsAmountMode = false);
+      _onProductPicked(p);
+      await _suggestCustomerRate();
+      if (!mounted) return;
+      final price = double.tryParse(_priceCtrl.text.trim()) ?? 0.0;
+      // Wahi item (same unit + rate) pehle se bill mein: nayi line ki jagah us ki qty +1.
+      final unit = _selectedUnit.isNotEmpty ? _selectedUnit : defaultUnitFor(p);
+      final same = _lines.indexWhere((l) =>
+          l.barcode == p.barcode && l.unit == unit && (l.unitPrice - price).abs() < 0.001);
+      _editingIndex = same >= 0 ? same : null;
+      _qtyCtrl.text = same >= 0 ? formatQty(_lines[same].qty + 1) : '1';
+      if (price <= 0) {
+        _editingIndex = null;
+        _toast(Loc.t('"${p.name}" has no rate — type the rate, then Add', '"${p.name}" کا ریٹ نہیں — ریٹ لکھ کر ایڈ کریں'));
+        _focus(_priceFocus);
+        break;
+      }
+      _addLine();
+      if (_itemCtrl.text.trim().isNotEmpty) {
+        _editingIndex = null;
+        break; // stock kam ya koi aur rukawat — line nahi judi, paigham _addLine de chuka
+      }
+      added++;
+    }
+    if (added > 0 && mounted) {
+      _toast(Loc.t('$added item(s) added by scan', '$added آئٹم اسکین سے بل میں شامل'));
+    }
+  }
+
   void _onProductPicked(Product p) {
     setState(() {
       _pickedProduct = p;

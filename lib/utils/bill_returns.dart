@@ -18,6 +18,7 @@ class BillLine {
     required this.unit,
     required this.unitPrice,
     required this.amount,
+    this.factor = 0,
   });
   final String barcode;
   final String product;
@@ -25,6 +26,9 @@ class BillLine {
   final String unit;
   final double unitPrice;
   final double amount;
+
+  /// 1 [unit] = kitni sab se chhoti (bill par jama conversionFactor; 0 = pata nahi).
+  final double factor;
 }
 
 class ReturnedLine {
@@ -66,14 +70,39 @@ bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
   return (double.parse((smallestQty / small.smallestPerUnit).toStringAsFixed(3)), small.unit);
 }
 
+/// Ek hi item bill mein do lines mein ho (jaise "1 ctn" aur "12 Bottle"), to wapsi kis line ki thi? `returns` mein
+/// line nahi likhi hoti. Stock wapsi (sab se chhoti units) / wapas qty = 1 line-unit mein kitni chhoti — jis line
+/// ka factor is se mile wahi. Na mile to pehli. [factors]: har candidate line ka factor (0 = pata nahi). PURE.
+int pickReturnLine(List<double> factors, double returnedQty, double smallestBack) {
+  if (factors.length < 2 || returnedQty <= 0 || smallestBack <= 0) return 0;
+  final per = smallestBack / returnedQty;
+  for (var i = 0; i < factors.length; i++) {
+    final f = factors[i];
+    if (f > 0 && (f - per).abs() < 0.0001 * (per < 1 ? 1 : per)) return i;
+  }
+  return 0;
+}
+
+/// Line ki unit ka factor: bill par jama ho to wahi, warna product ki ladder se.
+double lineFactor(Product? p, String unit, double stored) {
+  if (stored > 0) return stored;
+  if (p == null) return 0;
+  final key = unit.trim().toLowerCase();
+  for (final t in p.unitLadder()) {
+    if (t.unit.trim().toLowerCase() == key) return t.smallestPerUnit;
+  }
+  return 0;
+}
+
 /// [remaining]: bill ki maujooda lines; [returns]: us bill ki wapsi rows; [products]: barcode => (naam, unit)
-/// un lines ke liye jo poori wapas ho kar bill se mit gayin.
+/// un lines ke liye jo poori wapas ho kar bill se mit gayin; [smallestBack]: barcode => wapas stock (chhoti units).
 /// Wapis: (poora bill jaisa becha tha, wapas lines). Wapsi na ho to (remaining, []).
 (List<BillLine>, List<ReturnedLine>) withReturnsShown(
   List<BillLine> remaining,
   List<ReturnRow> returns, {
   Map<String, (String, String)> products = const {},
   Map<String, Product> productsFull = const {},
+  Map<String, double> smallestBack = const {},
 }) {
   if (returns.isEmpty) return (remaining, const []);
   final byCode = <String, (double, double)>{};
@@ -81,10 +110,28 @@ bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
     final p = byCode[r.barcode] ?? (0.0, 0.0);
     byCode[r.barcode] = (p.$1 + r.qty, p.$2 + r.amount);
   }
+  // Har wapas barcode kis line par jama ho (ek item ki do lines ho sakti hain).
+  final target = <int, String>{};
+  for (final e in byCode.entries) {
+    final idx = <int>[
+      for (var i = 0; i < remaining.length; i++)
+        if (remaining[i].barcode == e.key) i,
+    ];
+    if (idx.isEmpty) continue;
+    final p = productsFull[e.key];
+    final pick = pickReturnLine(
+      [for (final i in idx) lineFactor(p, remaining[i].unit, remaining[i].factor)],
+      e.value.$1,
+      smallestBack[e.key] ?? 0,
+    );
+    target[idx[pick]] = e.key;
+  }
   final full = <BillLine>[];
   final back = <ReturnedLine>[];
-  for (final l in remaining) {
-    final r = byCode.remove(l.barcode);
+  for (var i = 0; i < remaining.length; i++) {
+    final l = remaining[i];
+    final code = target[i];
+    final r = code == null ? null : byCode.remove(code);
     if (r == null) {
       full.add(l);
       continue;
@@ -96,9 +143,10 @@ bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
       unit: l.unit,
       unitPrice: l.unitPrice,
       amount: l.amount + r.$1 * l.unitPrice,
+      factor: l.factor,
     ));
     // Aadhi line chhoti unit mein wapas (ctn ki line, Bottle wapas) => "10 Bottle", "0.83 ctn" nahi.
-    final (dq, du) = niceReturnQty(productsFull[l.barcode], r.$1, l.unit);
+    final (dq, du) = niceReturnQty(productsFull[l.barcode], r.$1, l.unit, lineSmallest: l.factor);
     back.add(ReturnedLine(product: l.product, qty: dq, unit: du, amount: r.$2));
   }
   // Poori wapas ho kar bill se mit chuki lines.
@@ -133,7 +181,8 @@ String soldUnitFor(Product p, double returnedQty, double smallestBack) {
 }
 
 /// [invoices] ki sale wapsi rows + har bill ki mit chuki lines ke (naam, unit) — `invoice => barcode => (naam, unit)`.
-Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>, Map<String, Product>)> loadSaleReturns(
+Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>, Map<String, Product>, Map<String, Map<String, double>>)>
+    loadSaleReturns(
   DatabaseExecutor db,
   Iterable<String> invoices,
 ) async {
@@ -192,5 +241,10 @@ Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>
             : (products[c.key]!.name, soldUnitFor(products[c.key]!, c.value, back['${e.key}|${c.key}'] ?? 0)),
     };
   }
-  return (byInvoice, names, products);
+  final backByInvoice = <String, Map<String, double>>{};
+  for (final e in back.entries) {
+    final cut = e.key.lastIndexOf('|');
+    (backByInvoice[e.key.substring(0, cut)] ??= {})[e.key.substring(cut + 1)] = e.value;
+  }
+  return (byInvoice, names, products, backByInvoice);
 }

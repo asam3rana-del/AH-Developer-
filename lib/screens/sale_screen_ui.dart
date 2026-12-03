@@ -432,7 +432,23 @@ extension _SaleUi on _SaleScreenState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionLabel(emoji: '➕', label: 'Add Item', accent: ThemeManager.palette.amber),
+          SectionLabel(
+            emoji: '➕',
+            label: 'Add Item',
+            accent: ThemeManager.palette.amber,
+            // Barcode se seedha bill mein: har scan = 1 qty add, camera agle item ke liye khula rehta hai.
+            trailing: BarcodeScan.supported
+                ? FilledButton.tonalIcon(
+                    onPressed: _scanAndAdd,
+                    icon: const Icon(Icons.qr_code_scanner, size: 18),
+                    label: Text(Loc.t('Scan', 'اسکین')),
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  )
+                : null,
+          ),
           _fieldBox(
             child: LayoutBuilder(builder: (context, fieldBox) => RawAutocomplete<Product>(
               textEditingController: _itemCtrl,

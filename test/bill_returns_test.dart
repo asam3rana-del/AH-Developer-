@@ -42,4 +42,28 @@ void main() {
     expect(soldUnitFor(water, 1, 12), 'ctn'); // 1 ctn wapas => 12 chhoti
     expect(soldUnitFor(water, 3, 0), 'ctn'); // stock record na mile => primary
   });
+
+  test('ek item do lines mein (ctn + Bottle): Bottle wapsi Bottle wali line par jaye', () {
+    const water = Product(barcode: 'w', name: 'Natural water', unit: 'ctn', secondaryUnit: 'Bottle', secondaryUnitQty: 12);
+    // Bill: 3 ctn @ 450 aur 12 Bottle @ 40; 10 Bottle wapas => Bottle line mein 2 bachi.
+    final lines = [
+      BillLine(barcode: 'w', product: 'Natural water', qty: 3, unit: 'ctn', unitPrice: 450, amount: 1350, factor: 12),
+      BillLine(barcode: 'w', product: 'Natural water', qty: 2, unit: 'Bottle', unitPrice: 40, amount: 80, factor: 1),
+    ];
+    final (full, back) = withReturnsShown(lines, const [ReturnRow('w', 10, 400)],
+        productsFull: {'w': water}, smallestBack: {'w': 10});
+    expect(full[0].qty, 3); // ctn line waisi
+    expect(full[0].amount, 1350);
+    expect(full[1].qty, 12); // Bottle line poori
+    expect(full[1].amount, 480);
+    expect(back.single.qty, 10);
+    expect(back.single.unit, 'Bottle');
+  });
+
+  test('pickReturnLine: factor se line', () {
+    expect(pickReturnLine([12, 1], 10, 10), 1);
+    expect(pickReturnLine([12, 1], 0.5, 6), 0);
+    expect(pickReturnLine([12, 1], 10, 0), 0); // stock record nahi => pehli
+    expect(pickReturnLine([12], 10, 10), 0);
+  });
 }
