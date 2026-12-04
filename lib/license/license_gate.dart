@@ -86,8 +86,13 @@ class _LicenseGateState extends State<LicenseGate> {
       ),
       if (locked)
         Positioned.fill(
-          child: Navigator(
-            onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const LicenseScreen()),
+          // Ye Navigator MaterialApp ke andar (builder mein) hai: bina scope ke ye app ka HeroController
+          // "chheen" leta tha; License band / khulne par wo controller khali reh jata aur agli screen kholte hi
+          // crash: "Null check operator ... HeroController.didChangeTop". Apna (koi nahi) hero scope do.
+          child: HeroControllerScope.none(
+            child: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const LicenseScreen()),
+            ),
           ),
         ),
     ]);

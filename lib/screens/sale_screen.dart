@@ -559,6 +559,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   Future<void> _scanAndAdd() async {
     var added = 0;
     while (true) {
+      // Pichla camera band hone ki animation poori ho le, phir naya kholo (foran push = screen atak sakti hai).
+      if (added > 0) await Future<void>.delayed(const Duration(milliseconds: 350));
       if (!mounted) break;
       final code = await BarcodeScan.scan(context);
       if (code == null || code.trim().isEmpty || !mounted) break;
