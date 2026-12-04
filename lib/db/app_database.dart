@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 38;
+  static const _dbVersion = 40;
 
   Database? _db;
 
@@ -136,6 +136,7 @@ class AppDatabase {
         returnLog TEXT NOT NULL DEFAULT '',
         paySchedule TEXT NOT NULL DEFAULT '',
         qistPlan TEXT NOT NULL DEFAULT '',
+        subAccounts TEXT NOT NULL DEFAULT '',
         serverId TEXT,
         updatedAt INTEGER NOT NULL DEFAULT 0,
         dirty INTEGER NOT NULL DEFAULT 1
@@ -171,7 +172,8 @@ class AppDatabase {
         updatedAt INTEGER NOT NULL DEFAULT 0,
         dirty INTEGER NOT NULL DEFAULT 1,
         dueDate INTEGER NOT NULL DEFAULT 0,
-        customerServerId TEXT
+        customerServerId TEXT,
+        forWhom TEXT NOT NULL DEFAULT ''
       )
     ''');
 
@@ -589,6 +591,16 @@ class AppDatabase {
     if (oldVersion < 38) {
       // v38: return "undo" — return se pehle bill ka snapshot (galti se return wapas le aane ke liye). Local only.
       await db.execute(ReturnUndoRepository.createSql);
+    }
+    if (oldVersion < 39) {
+      // v39: "Kis ke liye" — customer (jaise cook / caterer) doosron ke naam par maal le jata hai; bill par us party
+      // ka naam, taake khate mein har party ka alag hisaab (kitna bika, kitna mila, kitna baqi). Sync hota hai.
+      await _addColumnIfMissing(db, 'sales', 'forWhom', "TEXT NOT NULL DEFAULT ''");
+    }
+    if (oldVersion < 40) {
+      // v40: naam-war khata sirf chand customers ka (cook / caterer): '' = band; JSON list = chalu + mehfooz naam
+      // (models/sub_accounts.dart). Sale mein sirf inhi customers par "kis ke liye" aata hai. Sync hota hai.
+      await _addColumnIfMissing(db, 'customers', 'subAccounts', "TEXT NOT NULL DEFAULT ''");
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test

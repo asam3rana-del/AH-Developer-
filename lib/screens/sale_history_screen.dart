@@ -346,7 +346,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         isPurchase: false,
         ref: sale.invoice,
         date: DateTime.fromMillisecondsSinceEpoch(sale.createdAt),
-        partyName: s.customerName,
+        partyName: s.forWhom.isEmpty ? s.customerName : '${s.customerName} (${Loc.t('for', 'برائے')} ${s.forWhom})',
         items: [
           for (final i in items) BillItem(name: i.product, qty: i.qty, unit: i.unit, rate: i.unitPrice, amount: i.amount),
         ],
@@ -366,7 +366,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         isPurchase: false,
         ref: sale.invoice,
         date: DateTime.fromMillisecondsSinceEpoch(sale.createdAt),
-        partyName: s.customerName,
+        partyName: s.forWhom.isEmpty ? s.customerName : '${s.customerName} (${Loc.t('for', 'برائے')} ${s.forWhom})',
         items: [
           for (final l in full) BillItem(name: l.product, qty: l.qty, unit: l.unit, rate: l.unitPrice, amount: l.amount),
         ],
@@ -529,6 +529,9 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
                   Text(s.isReturned ? Loc.t('Returned', 'واپس') : _methodLabel(s.paymentMethod),
                       style: TextStyle(fontSize: 11, color: _p.textMuted)),
+                  if (s.forWhom.isNotEmpty)
+                    Text('${Loc.t('For', 'برائے')}: ${s.forWhom}',
+                        style: TextStyle(fontSize: 12, color: _p.navyInk, fontWeight: FontWeight.w700)),
                   // Wapsi wala bill: asal bill − wapsi = net, aur us net par BAQAYA (paid ke baad) saaf likha.
                   if (!s.isReturned && s.partialReturned > 0)
                     Text(

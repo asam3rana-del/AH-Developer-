@@ -1018,6 +1018,15 @@ extension _PurchaseUi on _PurchaseScreenState {
                     ),
                   ],
                 ),
+              // Bill se zyada diya => purane khate mein (save par poochha jata hai).
+              if (!_isEdit && total > 0 && paid - total > 0.009)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                      Loc.t('Rs ${_fmtMoney(paid - total)} extra — can go to old balance',
+                          'Rs ${_fmtMoney(paid - total)} زیادہ — پرانے کھاتے میں جمع ہو سکتے ہیں'),
+                      style: const TextStyle(color: _kGreen, fontSize: 12, fontWeight: FontWeight.bold)),
+                ),
               // Kotlin paidWarningText: Paid khali + total > 0.
               if (total > 0 && !split && _paidCtrl.text.trim().isEmpty)
                 Padding(

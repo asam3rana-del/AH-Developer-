@@ -450,6 +450,8 @@ class SaleRepository {
     List<String>? stockWarnings,
     // Udhaar bill ki payment date (din ki shuruaat, millis). null = pehle wali (edit) ya 0 (naya) rakho.
     int? dueDateMillis,
+    // "Kis ke liye" (customer kisi aur ke naam par le gaya). null = edit par pehle wala, naye par ''.
+    String? forWhom,
   }) async {
     final isEdit = editInvoice != null;
     if (isEdit) _requireAdmin();
@@ -693,6 +695,7 @@ class SaleRepository {
         updatedAt: now,
         // Edit par dueDate reset na ho (Kotlin: "reset-to-0 dueDate on every edit" FIX).
         dueDate: dueDateMillis ?? original?.dueDate ?? 0,
+        forWhom: (forWhom ?? original?.forWhom ?? '').trim(),
       );
       if (original != null) {
         // True in-place UPDATE keyed by invoice (never delete + re-insert).

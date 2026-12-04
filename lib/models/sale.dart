@@ -17,6 +17,9 @@ class Sale {
   /// Payment reminder date (millis, start of day). 0 = koi date set nahi (Kotlin Sale.dueDate, DB v10).
   final int dueDate;
 
+  /// "Kis ke liye": customer kisi aur ke naam par maal le gaya (jaise cook — "Ahmed Shadi"). '' = khud ke liye. (DB v39)
+  final String forWhom;
+
   const Sale({
     required this.invoice,
     this.customerId,
@@ -32,6 +35,7 @@ class Sale {
     this.updatedAt = 0,
     this.dirty = true,
     this.dueDate = 0,
+    this.forWhom = '',
   });
 
   Map<String, Object?> toMap() => {
@@ -49,6 +53,7 @@ class Sale {
         'updatedAt': updatedAt,
         'dirty': dirty ? 1 : 0,
         'dueDate': dueDate,
+        'forWhom': forWhom,
       };
 
   factory Sale.fromMap(Map<String, Object?> m) => Sale(
@@ -66,6 +71,7 @@ class Sale {
         updatedAt: (m['updatedAt'] as num?)?.toInt() ?? 0,
         dirty: (m['dirty'] as int?) == 1,
         dueDate: (m['dueDate'] as num?)?.toInt() ?? 0,
+        forWhom: (m['forWhom'] as String?) ?? '',
       );
 }
 

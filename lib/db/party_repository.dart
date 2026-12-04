@@ -284,6 +284,7 @@ class PartyRepository {
     String? kind,
     int? returnDate,
     String? paySchedule,
+    String? subAccounts,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return SavePartyResult.nameRequired;
@@ -303,6 +304,7 @@ class PartyRepository {
       kind: kind ?? existing.kind,
       returnDate: returnDate ?? existing.returnDate,
       paySchedule: paySchedule ?? existing.paySchedule,
+      subAccounts: subAccounts ?? existing.subAccounts,
     ));
     return SavePartyResult.success;
   }
@@ -354,6 +356,16 @@ class PartyRepository {
     });
     await SupplierRepository.instance.refresh();
     return id;
+  }
+
+  /// Sirf naam-war khata (subAccounts) badlo — baqi row (balance waghera) ko haath nahi lagta.
+  Future<void> setCustomerSubAccounts(int id, String raw) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      await txn.update('customers', {'subAccounts': raw, 'updatedAt': _now(), 'dirty': 1}, where: 'id = ?', whereArgs: [id]);
+      await SyncQueueHelper.enqueueCustomer(txn, id);
+    });
+    await CustomerRepository.instance.refresh();
   }
 
   Future<void> updateCustomer(Customer customer) async {

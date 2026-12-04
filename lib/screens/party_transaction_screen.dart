@@ -30,6 +30,7 @@ import '../widgets/slip_share.dart';
 import '../widgets/role_guard.dart';
 import 'bill_preview_screen.dart';
 import 'edit_party_dialog.dart';
+import 'for_whom_screen.dart';
 import 'payments_screen.dart' show showPaymentDialog;
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
@@ -91,6 +92,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
   String _loanKind = '';
   double _loanOutstanding = 0.0;
   bool _loading = true;
+  bool _hasForWhom = false; // customer ke kuch bill "kis ke liye" wale (cook / caterer)
   int _loadSeq = 0; // Kotlin loadJob.cancel(): purani load ka late natija naya na bigaade.
 
   AppPalette get _p => ThemeManager.palette;
@@ -181,6 +183,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
     try {
       final d = await _repo.load(isCustomer: widget.isCustomer, partyId: widget.partyId);
       if (!mounted || seq != _loadSeq) return;
+      _hasForWhom = widget.isCustomer && d.sales.any((s) => s.status == 'active' && s.forWhom.isNotEmpty);
 
       final bills = <TxBill>[
         for (final s in d.sales) (total: s.total, paid: s.paid, status: s.status, createdAt: s.createdAt, dueDate: s.dueDate),
@@ -871,6 +874,25 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
                 children: [
                   _headerCard(p),
+                  if (_hasForWhom) ...[
+                    const SizedBox(height: 10),
+                    Material(
+                      color: p.cardWhite,
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.border)),
+                        leading: Icon(Icons.groups_outlined, color: p.navyInk),
+                        title: Text(Loc.t('Account by name', 'نام وار حساب'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(Loc.t('Whose goods, who paid, who is left', 'کس کا مال، کس نے دیا، کون باقی')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          await Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => ForWhomScreen(customerId: widget.partyId, customerName: _name, phone: _phone)));
+                          _load();
+                        },
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   if (_stats != null) ...[
                     _summaryCard(p, _stats!),

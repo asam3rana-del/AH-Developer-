@@ -8,6 +8,9 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../db/bill_cost_repair_repository.dart' show isSuspiciousLineCost;
 import '../db/cost_check_repository.dart';
 import '../db/customer_repository.dart';
+import '../db/party_repository.dart' show PartyRepository;
+import '../db/for_whom_repository.dart';
+import '../db/payment_repository.dart';
 import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
@@ -18,6 +21,7 @@ import 'payments_screen.dart' show showPaymentDialog;
 import '../models/party.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
+import '../models/sub_accounts.dart';
 import '../services/sale_draft.dart';
 import '../services/sale_hold_recall.dart';
 import '../services/credit_override_policy.dart';
@@ -74,6 +78,9 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   void _set(VoidCallback fn) => setState(fn);
 
   final _customerCtrl = TextEditingController();
+  // "Kis ke liye": customer kisi aur ke naam par le ja raha hai (jaise cook — "Ahmed Shadi").
+  final _forWhomCtrl = TextEditingController();
+  List<String> _forWhomNames = const [];
   List<PartyRow> _partyRows = const []; // customers ka live baqaya ("Payment lein" button ke liye)
   final _customerFocus = FocusNode();
   final _itemCtrl = TextEditingController();
@@ -107,6 +114,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   // Synchronous re-entry guard: _saving only turns true AFTER the duplicate-check query, so a quick
   // double tap / F9 + click could start two saves. Set before the first await.
   bool _saveEntered = false;
+  // Bill se zyada paisa (customer): true = purane khate mein jama, false = wapas diya (change). null = poocha nahi.
+  bool? _extraToAccount;
   final _scrollCtrl = ScrollController();
 
   /// "Rs" mode: the Quantity box holds a rupee amount and the quantity is
@@ -372,6 +381,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     _customerSub?.cancel();
     _scrollCtrl.dispose();
     _customerCtrl.dispose();
+    _forWhomCtrl.dispose();
     _customerFocus.dispose();
     _itemCtrl.dispose();
     _itemFocus.dispose();
@@ -501,6 +511,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
           ..addAll(original);
         _saleDate = DateTime.fromMillisecondsSinceEpoch(edit.sale.createdAt);
         _customerCtrl.text = edit.customerName;
+        _forWhomCtrl.text = edit.sale.forWhom;
         _isWholesale = edit.sale.saleType == 'wholesale';
         _isShopkeeper = edit.sale.saleType == 'shopkeeper';
         _discountCtrl.text = edit.sale.discount > 0 ? formatAmount(edit.sale.discount) : '';
@@ -738,7 +749,18 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
 
   /// Customer chunne ke baad: type set hai to Sale Type dropdown nahi khulta, seedha Item Name par;
   /// set nahi (ya walk-in) to purani tarah dropdown khulta hai.
+  /// Customer ke pichle bills wale "kis ke liye" naam (chips mein mehfooz naam ke saath).
+  Future<void> _loadForWhomNames() async {
+    final c = _customerCtrl.text.trim();
+    try {
+      final names = await ForWhomRepository.instance.namesFor(c);
+      if (!mounted || _customerCtrl.text.trim() != c) return;
+      setState(() => _forWhomNames = names);
+    } catch (_) {}
+  }
+
   void _afterCustomerChosen() {
+    unawaited(_loadForWhomNames());
     if (_applyCustomerRateType()) {
       FocusManager.instance.primaryFocus?.unfocus();
       _focus(_itemFocus);
@@ -983,6 +1005,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     setState(() {
       _lines.clear();
       _customerCtrl.clear();
+      _forWhomCtrl.clear();
+      _forWhomNames = const [];
       _discountCtrl.clear();
       _paidCtrl.clear();
       _dueDateMillis = 0;
@@ -1058,9 +1082,31 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       if (risk.risky && !await _confirmCreditRisk(_customerCtrl.text.trim(), risk)) return;
     }
 
+    // Naam-war khata wala customer (cook / caterer): bill bina "kis ke liye" save na ho — poochho.
+    if (!skipDuplicateCheck && !_isEdit && _forWhomCtrl.text.trim().isEmpty) {
+      final c = _selectedCustomer;
+      if (c != null && subAccountsOn(c.subAccounts)) {
+        final pick = await _askForWhom(c);
+        if (!mounted || pick == null) return;
+        _forWhomCtrl.text = pick; // '' = khud ke liye
+      }
+    }
+
+    // Bill se zyada diya (purana baqi bhi chukaya?): customer ho to poochho — khate mein jama ya wapas (change).
+    final rawPaid = effectivePaidInput(_splitPayments, double.tryParse(_paidCtrl.text.trim()) ?? 0.0);
+    final extra = rawPaid - totals.total;
+    final hasCustomer = _customerCtrl.text.trim().isNotEmpty;
+    if (!skipDuplicateCheck) _extraToAccount = null;
+    if (!_isEdit && hasCustomer && extra > 0.009 && _extraToAccount == null) {
+      final choice = await _askExtra(_customerCtrl.text.trim(), totals.total, rawPaid, extra);
+      if (!mounted || choice == null) return;
+      _extraToAccount = choice;
+    }
+
     // Snapshot for the bill preview — _clearAll() wipes the screen after save.
     final previewLines = List<SaleLine>.of(_lines);
     final previewCustomer = _customerCtrl.text.trim();
+    final previewForWhom = previewCustomer.isEmpty ? '' : _forWhomCtrl.text.trim();
     final previewDate = _saleDate;
     final previewMethod = _paymentLabel(totals.paid);
 
@@ -1081,6 +1127,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         stockWarnings: stockWarnings,
         // Sirf udhaar bill par date lagti hai; poora paid ho to 0.
         dueDateMillis: totals.due > 0.009 ? _effectiveDueMillis() : 0,
+        forWhom: _customerCtrl.text.trim().isEmpty ? '' : _forWhomCtrl.text.trim(),
       );
       if (!mounted) return;
       // Kotlin SaleSaveSuccess: har stock warning alag toast (save phir bhi ho chuka hai).
@@ -1092,16 +1139,44 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         Navigator.of(context).pop(true);
         return;
       }
+      // Zyada raqam purane khate mein (alag general payment: cash/bank mein aati hai, baqaya ghatta hai).
+      var extraNote = '';
+      if (_extraToAccount == true && extra > 0.009) {
+        try {
+          final name = previewCustomer.toLowerCase();
+          final c = (await CustomerRepository.instance.listAll())
+              .where((x) => x.name.trim().toLowerCase() == name && x.id != null)
+              .firstOrNull;
+          if (c != null) {
+            final method = (_splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod).toLowerCase();
+            await PaymentRepository.instance.save(
+              isCustomer: true,
+              partyId: c.id!,
+              partyName: c.name,
+              amount: extra,
+              method: method == 'bank' ? 'bank' : 'cash',
+              note: 'Purana baqaya (bill $invoice ke saath)',
+              dateMillis: previewDate.millisecondsSinceEpoch,
+            );
+            extraNote = Loc.t(' · Rs ${formatRound(extra)} to old balance', ' · Rs ${formatRound(extra)} پرانے کھاتے میں');
+          }
+        } catch (e) {
+          _toast(Loc.t('Bill saved, but extra Rs ${formatRound(extra)} not recorded: $e',
+              'بل محفوظ، مگر زائد Rs ${formatRound(extra)} درج نہیں ہوا: $e'));
+        }
+      }
+      _extraToAccount = null;
+      if (!mounted) return;
       // Saved: the draft must go NOW (not after the debounce) or a kill in
       // the next second would bring the already-saved bill back.
       await _clearDraft();
-      _toast('Sale saved: $invoice');
+      _toast('Sale saved: $invoice$extraNote');
       final shownTotals = totals;
       _clearAll();
       await _showBillPreview(
         invoice: invoice,
         date: previewDate,
-        customer: previewCustomer,
+        customer: previewForWhom.isEmpty ? previewCustomer : '$previewCustomer (${Loc.t('for', 'برائے')} $previewForWhom)',
         lines: previewLines,
         subtotal: shownTotals.subtotal,
         discount: shownTotals.discount,
@@ -1127,6 +1202,68 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  /// Naam-war khata wala customer: "kis ke liye?" — naam (ya '' = khud). null = ruk jao (bill save na ho).
+  Future<String?> _askForWhom(Customer c) async {
+    final names = mergeNames(subAccountNames(c.subAccounts), _forWhomNames);
+    final pick = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(Loc.t('${c.name}: for whom is this bill?', '${c.name}: یہ بل کس کے لیے ہے؟')),
+        children: [
+          for (final n in names)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, n),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(n, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              ),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, '\u0000new'),
+            child: Row(children: [
+              const Icon(Icons.add, size: 20),
+              const SizedBox(width: 6),
+              Text(Loc.t('New name', 'نیا نام'), style: const TextStyle(fontSize: 15)),
+            ]),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, ''),
+            child: Text(Loc.t('For ${c.name} self', '${c.name} خود کے لیے'), style: const TextStyle(fontSize: 15)),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(Loc.t('Cancel', 'منسوخ'), style: TextStyle(color: ThemeManager.palette.red)),
+          ),
+        ],
+      ),
+    );
+    if (pick != '\u0000new') return pick;
+    if (!mounted) return null;
+    await _addForWhomName(c);
+    final t = _forWhomCtrl.text.trim();
+    return t.isEmpty ? null : t;
+  }
+
+  /// Bill se zyada diya: true = purane khate (baqaye) mein jama, false = wapas diya (change), null = ruk jao.
+  Future<bool?> _askExtra(String customer, double total, double given, double extra) => showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(Loc.t('Rs ${formatRound(extra)} extra', 'Rs ${formatRound(extra)} زیادہ')),
+          content: Text(Loc.t(
+            '$customer gave Rs ${formatRound(given)}, bill is Rs ${formatRound(total)}.\nWhat about the extra Rs ${formatRound(extra)}?',
+            '$customer نے Rs ${formatRound(given)} دیے، بل Rs ${formatRound(total)} ہے۔\nزائد Rs ${formatRound(extra)} کا کیا کریں؟',
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Loc.t('Cancel', 'منسوخ'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Gave change back', 'واپس دے دیے'))),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(Loc.t('Add to old balance', 'پرانے کھاتے میں جمع')),
+            ),
+          ],
+        ),
+      );
 
   void _toast(String message) {
     if (!mounted) return;

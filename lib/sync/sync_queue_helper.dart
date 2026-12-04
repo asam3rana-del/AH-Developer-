@@ -191,6 +191,7 @@ class SyncQueueHelper {
         'returnLog': c['returnLog'] ?? '',
         'paySchedule': c['paySchedule'] ?? '',
         'qistPlan': c['qistPlan'] ?? '',
+        'subAccounts': c['subAccounts'] ?? '',
       });
 
   static Map<String, Object?> supplierPayload(Map<String, Object?> s) => _stamp({
@@ -470,6 +471,7 @@ class SyncQueueHelper {
       'createdAt': sale['createdAt'],
       'status': sale['status'],
       'dueDate': sale['dueDate'],
+      'forWhom': sale['forWhom'] ?? '',
       'itemCount': items.length,
       'items': itemMaps,
       // Purana delete (tombstone) wala billNo dobara use ho to bill zinda ho jaye, agle pull mein delete na ho.

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db/category_unit_repository.dart';
 import '../db/party_repository.dart';
+import '../db/payment_repository.dart';
 import '../db/product_repository.dart';
 import '../db/purchase_history_repository.dart' show PurchaseHistoryRepository;
 import '../db/purchase_repository.dart';
@@ -794,6 +795,29 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       if (!go || !mounted) return;
     }
 
+    // Bill se zyada diya (supplier ka purana bhi chukaya?): khate mein jama ya wapas mila.
+    final extra = paid - grandTotal;
+    var extraToAccount = false;
+    if (!_isEdit && extra > 0.009 && grandTotal > 0) {
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(Loc.t('Rs ${_fmtMoney(extra)} extra', 'Rs ${_fmtMoney(extra)} زیادہ')),
+          content: Text(Loc.t(
+            'You paid $party Rs ${_fmtMoney(paid)}, bill is Rs ${_fmtMoney(grandTotal)}.\nWhat about the extra Rs ${_fmtMoney(extra)}?',
+            '$party کو Rs ${_fmtMoney(paid)} دیے، بل Rs ${_fmtMoney(grandTotal)} ہے۔\nزائد Rs ${_fmtMoney(extra)} کا کیا کریں؟',
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Loc.t('Cancel', 'منسوخ'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Got change back', 'واپس مل گئے'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Pay old balance', 'پرانے کھاتے میں جمع'))),
+          ],
+        ),
+      );
+      if (choice == null || !mounted) return;
+      extraToAccount = choice;
+    }
+
     final snapshotLines = List<PurchaseLine>.of(_lines);
     final snapshotDate = _purchaseDate;
     final snapshotMethod = paymentMethodLabel(paid: paid, payments: _splitPayments, singleMethod: _paymentMethod);
@@ -816,8 +840,34 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       _entryTimer?.cancel();
       await PurchaseDraftStore.clear();
       await _clearEntryDraft();
+      // Zyada raqam supplier ke purane khate mein (alag general payment: cash/bank se nikalti hai, hamara dena ghatta hai).
+      var extraNote = '';
+      if (extraToAccount) {
+        try {
+          final key = party.toLowerCase();
+          final sup = (await SupplierRepository.instance.listAll())
+              .where((x) => x.name.trim().toLowerCase() == key && x.id != null)
+              .firstOrNull;
+          if (sup != null) {
+            final m = (_splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod).toLowerCase();
+            await PaymentRepository.instance.save(
+              isCustomer: false,
+              partyId: sup.id!,
+              partyName: sup.name,
+              amount: extra,
+              method: m == 'bank' ? 'bank' : 'cash',
+              note: 'Purana baqaya (bill $billNo ke saath)',
+              dateMillis: snapshotDate.millisecondsSinceEpoch,
+            );
+            extraNote = ' · Rs ${_fmtMoney(extra)} ${Loc.t('to old balance', 'پرانے کھاتے میں')}';
+          }
+        } catch (e) {
+          _toast(Loc.t('Bill saved, but extra Rs ${_fmtMoney(extra)} not recorded: $e',
+              'بل محفوظ، مگر زائد Rs ${_fmtMoney(extra)} درج نہیں ہوا: $e'));
+        }
+      }
       if (!mounted) return;
-      _toast(_isEdit ? 'Purchase updated: $billNo' : 'Purchase saved: $billNo');
+      _toast(_isEdit ? 'Purchase updated: $billNo' : 'Purchase saved: $billNo$extraNote');
 
       // Bill Preview (print / WhatsApp / share) pehle jaisa: edit ho ya naya bill, dono par dikhao.
       final previewResult = await _showBillPreview(

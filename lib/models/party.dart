@@ -39,6 +39,9 @@ class Customer {
 
   /// Qist plan (models/qist_plan.dart, JSON). '' = koi plan nahi. DB v37.
   final String qistPlan;
+
+  /// Naam-war khata (models/sub_accounts.dart): '' = band; JSON list = chalu + mehfooz naam. DB v40.
+  final String subAccounts;
   final String? serverId;
   final int updatedAt;
   final bool dirty;
@@ -59,6 +62,7 @@ class Customer {
     this.returnLog = '',
     this.paySchedule = '',
     this.qistPlan = '',
+    this.subAccounts = '',
     this.serverId,
     this.updatedAt = 0,
     this.dirty = true,
@@ -90,6 +94,7 @@ class Customer {
     String? returnLog,
     String? paySchedule,
     String? qistPlan,
+    String? subAccounts,
     int? updatedAt,
     bool? dirty,
   }) =>
@@ -109,6 +114,7 @@ class Customer {
         returnLog: returnLog ?? this.returnLog,
         paySchedule: paySchedule ?? this.paySchedule,
         qistPlan: qistPlan ?? this.qistPlan,
+        subAccounts: subAccounts ?? this.subAccounts,
         serverId: serverId,
         updatedAt: updatedAt ?? this.updatedAt,
         dirty: dirty ?? this.dirty,
@@ -132,6 +138,7 @@ class Customer {
         // Hamesha (khali bhi): "payment din hatao" ('' save) kaam kare.
         'paySchedule': paySchedule,
         'qistPlan': qistPlan,
+        'subAccounts': subAccounts,
         'serverId': serverId,
         'updatedAt': updatedAt,
         'dirty': dirty ? 1 : 0,
@@ -153,6 +160,7 @@ class Customer {
         returnLog: (m['returnLog'] as String?) ?? '',
         paySchedule: (m['paySchedule'] as String?) ?? '',
         qistPlan: (m['qistPlan'] as String?) ?? '',
+        subAccounts: (m['subAccounts'] as String?) ?? '',
         serverId: m['serverId'] as String?,
         updatedAt: (m['updatedAt'] as num?)?.toInt() ?? 0,
         dirty: (m['dirty'] as int?) == 1,

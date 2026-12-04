@@ -3,10 +3,12 @@ import 'package:intl/intl.dart';
 
 import '../db/customer_repository.dart';
 import '../db/party_repository.dart';
+import '../db/for_whom_repository.dart';
 import '../db/payment_repository.dart';
 import '../db/supplier_repository.dart';
 import '../models/misc_entities.dart';
 import '../services/session.dart';
+import '../services/whatsapp_sender.dart';
 import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
 
@@ -88,10 +90,23 @@ Future<bool> showPaymentDialog(
   required String partyName,
   Payment? existing,
   double due = 0,
+  String initialForWhom = '',
 }) async {
   final bills = await PaymentRepository.instance.billOptions(
       isCustomer: isCustomer, partyId: partyId, alsoInclude: existing?.billReference ?? '');
+  // "Kis ke liye": customer (cook / caterer) ne kis party ki raqam di — usi naam ke baqi bills par (purane pehle).
+  var forWhomRows = const <ForWhomRow>[];
+  if (isCustomer && existing == null) {
+    try {
+      forWhomRows = (await ForWhomRepository.instance.forCustomer(partyId)).where((r) => !r.clear).toList();
+    } catch (_) {}
+  }
   if (!context.mounted) return false;
+  var receiptFor = ''; // naam-war wasooli save hui => raseed ke liye
+  var receiptAmt = 0.0;
+  var forWhom = forWhomRows.any((r) => forWhomKey(r.name) == forWhomKey(initialForWhom))
+      ? forWhomRows.firstWhere((r) => forWhomKey(r.name) == forWhomKey(initialForWhom)).name
+      : '';
 
   final amountCtrl = TextEditingController(
     text: existing == null
@@ -145,6 +160,21 @@ Future<bool> showPaymentDialog(
                     newDateMillis: when,
                     newBillRef: billRef,
                   );
+                } else if (forWhom.isNotEmpty && !split) {
+                  final row = forWhomRows.firstWhere((r) => r.name == forWhom);
+                  final (shares, left) = allocateToBills(row.bills, amt);
+                  await PaymentRepository.instance.saveAllocated(
+                    isCustomer: true,
+                    partyId: partyId,
+                    partyName: partyName,
+                    shares: shares,
+                    generalAmount: left,
+                    method: method,
+                    note: note.isEmpty ? '${Loc.t('For', 'برائے')}: $forWhom' : '$note · ${Loc.t('For', 'برائے')}: $forWhom',
+                    dateMillis: when,
+                  );
+                  receiptFor = forWhom;
+                  receiptAmt = amt;
                 } else if (split) {
                   await PaymentRepository.instance.saveSplit(
                     isCustomer: isCustomer,
@@ -285,6 +315,47 @@ Future<bool> showPaymentDialog(
               onChanged: (v) => setS(() => method = v ?? 'cash'),
             ),
             ],
+            if (forWhomRows.isNotEmpty && !split) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: forWhom,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: Loc.t('Paid for whom?', 'کس کی طرف سے / کس کے لیے؟')),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(Loc.t('General (oldest dues first)', 'عام (پرانا بقایا پہلے)'))),
+                  for (final r in forWhomRows)
+                    DropdownMenuItem(
+                      value: r.name,
+                      child: Text('${r.name} — ${Loc.t('due', 'باقی')} Rs ${r.due.round()}', overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setS(() {
+                  forWhom = v ?? '';
+                  if (forWhom.isNotEmpty) billRef = '';
+                }),
+              ),
+              if (forWhom.isNotEmpty)
+                Builder(builder: (_) {
+                  final r = forWhomRows.firstWhere((x) => x.name == forWhom);
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(
+                          Loc.t('Goes to $forWhom\'s bills (oldest first). Extra = general.',
+                              'رقم $forWhom کے بلوں پر (پرانا پہلے)۔ زائد = عام۔'),
+                          style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => setS(() => amountCtrl.text = r.due.round().toString()),
+                        child: Text('Rs ${r.due.round()}'),
+                      ),
+                    ]),
+                  );
+                }),
+            ],
+            if (forWhom.isEmpty || split) ...[
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: billRef,
@@ -296,6 +367,7 @@ Future<bool> showPaymentDialog(
               ],
               onChanged: (v) => setS(() => billRef = v ?? ''),
             ),
+            ],
             const SizedBox(height: 8),
             TextField(controller: noteCtrl, decoration: InputDecoration(labelText: Loc.t('Note (optional)', 'نوٹ (اختیاری)'))),
           ]),
@@ -314,6 +386,10 @@ Future<bool> showPaymentDialog(
 
   // controllers jaan boojh kar dispose nahi: dialog band hone ki animation abhi unhein use kar rahi hoti hai
   // ("used after being disposed" crash — login_screen jaisa); GC khud saaf kar deta hai.
+  // Naam-war wasooli: cook ko raseed (kis naam ki kitni mili, ab kitna baqi) — poochh kar WhatsApp.
+  if (saved == true && receiptFor.isNotEmpty && context.mounted) {
+    await _offerForWhomReceipt(context, partyId: partyId, partyName: partyName, name: receiptFor, amount: receiptAmt);
+  }
   if (saved == true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(existing != null
@@ -322,6 +398,39 @@ Future<bool> showPaymentDialog(
     ));
   }
   return saved == true;
+}
+
+Future<void> _offerForWhomReceipt(
+  BuildContext context, {
+  required int partyId,
+  required String partyName,
+  required String name,
+  required double amount,
+}) async {
+  try {
+    final rows = await ForWhomRepository.instance.forCustomer(partyId);
+    final shop = await loadShopHeader();
+    final c = (await CustomerRepository.instance.listAll()).where((x) => x.id == partyId).firstOrNull;
+    final text = forWhomReceiptText(customer: partyName, name: name, received: amount, rowsAfter: rows, shop: shop.name);
+    if (!context.mounted) return;
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.t('Send receipt?', 'رسید بھیجیں؟')),
+        content: SingleChildScrollView(child: Text(text, style: const TextStyle(fontSize: 13))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Skip', 'رہنے دیں'))),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.send_rounded, size: 18),
+            label: Text(Loc.t('WhatsApp', 'واٹس ایپ')),
+          ),
+        ],
+      ),
+    );
+    if (send != true || !context.mounted) return;
+    await sendOnWhatsApp(context, phone: c?.phone ?? '', text: text);
+  } catch (_) {}
 }
 
 // ---------------------------------------------------------------------------

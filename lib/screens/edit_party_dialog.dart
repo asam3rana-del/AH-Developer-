@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../db/party_repository.dart';
 import '../models/party.dart';
 import '../models/pay_schedule.dart';
+import '../models/sub_accounts.dart';
 import '../services/session.dart';
 import '../utils/input_validation.dart';
 import '../utils/loc.dart';
@@ -46,6 +47,7 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
   var rateType = c.rateType;
   final dueDays = TextEditingController(text: c.dueDays > 0 ? c.dueDays.toString() : '');
   var paySchedule = payScheduleChoices.contains(c.paySchedule) ? c.paySchedule : '';
+  var subOn = subAccountsOn(c.subAccounts);
 
   var nameError = false;
   try {
@@ -113,6 +115,16 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
                   onChanged: (v) => setLocal(() => paySchedule = v ?? ''),
                 ),
               ],
+              const SizedBox(height: 6),
+              // Sirf cook / caterer jaise customer: sale mein "kis ke liye" (naam) aata hai, khata naam-war.
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: subOn,
+                onChanged: (v) => setLocal(() => subOn = v),
+                title: Text(Loc.t('Account by name', 'نام وار کھاتہ')),
+                subtitle: Text(Loc.t('Takes goods for other people (cook, caterer)', 'دوسروں کے نام پر مال لیتا ہے (کک، کیٹرر)'),
+                    style: const TextStyle(fontSize: 12)),
+              ),
             ]),
           ),
           actions: [
@@ -155,6 +167,7 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
       rateType: canEditStuck ? rateType : null, // cashier rate-type nahi badal sakta
       dueDays: canEditStuck ? (int.tryParse(dueDays.text.trim()) ?? 0).clamp(0, 365) : null,
       paySchedule: canEditStuck ? paySchedule : null, // cashier nahi badal sakta
+      subAccounts: setSubAccountsOn(c.subAccounts, subOn),
     );
     if (!context.mounted) return res == SavePartyResult.success;
     if (res == SavePartyResult.duplicateName) {

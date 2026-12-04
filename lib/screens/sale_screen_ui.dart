@@ -287,7 +287,8 @@ extension _SaleUi on _SaleScreenState {
                     fieldViewBuilder: (context, controller, focusNode, onSubmit) => TextField(
                       controller: controller,
                       focusNode: focusNode,
-                      onChanged: (_) => _set(() {}),
+                      // Customer badla => pichle customer ke "kis ke liye" naam hata do (chunne par naye aate hain).
+                      onChanged: (_) => _set(() => _forWhomNames = const []),
                       onEditingComplete: () {},
                       onSubmitted: (_) {
                         // Khali = walk-in (pehla customer na chunein); warna highlighted chunein.
@@ -311,30 +312,90 @@ extension _SaleUi on _SaleScreenState {
             ],
           ),
           _buildCustomerDue(),
+          _buildForWhom(),
         ],
       ),
     );
   }
 
-  /// Customer ka baqaya + "Payment lein" button (sirf jab uska baqaya baqi ho).
-  Widget _buildCustomerDue() {
-    final r = _currentCustomerRow();
-    if (r == null || r.closing <= 0.009) return const SizedBox.shrink();
+  /// Chuna hua customer (naam se).
+  Customer? get _selectedCustomer {
+    final n = _customerCtrl.text.trim().toLowerCase();
+    if (n.isEmpty) return null;
+    for (final c in _customers) {
+      if (c.name.trim().toLowerCase() == n) return c;
+    }
+    return null;
+  }
+
+  /// Naya naam likh kar customer ki list mein mehfooz karo aur chun lo.
+  Future<void> _addForWhomName(Customer c) async {
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.t('New name for ${c.name}', '${c.name} کے لیے نیا نام')),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(hintText: Loc.t('e.g. Ahmed wedding', 'جیسے احمد شادی')),
+          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Loc.t('Cancel', 'منسوخ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(Loc.t('Add', 'شامل کریں'))),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || !mounted || c.id == null) return;
+    try {
+      await PartyRepository.instance.setCustomerSubAccounts(c.id!, addSubAccount((_selectedCustomer ?? c).subAccounts, name));
+    } catch (e) {
+      _toast('$e');
+    }
+    if (!mounted) return;
+    _set(() => _forWhomCtrl.text = name.replaceAll(RegExp(r'\s+'), ' '));
+  }
+
+  /// "Kis ke liye": SIRF un customers par jin ka naam-war khata chalu hai (cook / caterer — customer edit mein
+  /// switch). Mehfooz naam chips mein; "+ Naya naam" se list mein judta hai. Aam customer par kuch nahi dikhta.
+  Widget _buildForWhom() {
+    final c = _selectedCustomer;
+    final on = c != null && subAccountsOn(c.subAccounts);
+    final current = _forWhomCtrl.text.trim();
+    if (!on && current.isEmpty) return const SizedBox.shrink();
     final pal = ThemeManager.palette;
+    final names = mergeNames(c == null ? const [] : subAccountNames(c.subAccounts), _forWhomNames);
+    final cur = current.toLowerCase();
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(children: [
-        Expanded(
-          child: Text(
-            '${Loc.t('Balance', 'بقایا')}: Rs ${formatRound(r.closing)}',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: pal.flatCoralFg),
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(Loc.t('For whom?', 'کس کے لیے؟'),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: pal.textMuted)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          ChoiceChip(
+            label: Text(Loc.t('Self', 'خود')),
+            selected: current.isEmpty,
+            onSelected: (_) => _set(_forWhomCtrl.clear),
           ),
-        ),
-        TextButton.icon(
-          onPressed: () => _receivePaymentFromCustomer(r),
-          icon: const Icon(Icons.south_west, size: 16),
-          label: Text(Loc.t('Receive Payment', 'ادائیگی لیں')),
-        ),
+          if (current.isNotEmpty && !names.any((n) => n.toLowerCase() == cur))
+            ChoiceChip(label: Text(current), selected: true, onSelected: (_) {}),
+          for (final n in names)
+            ChoiceChip(
+              label: Text(n),
+              selected: n.toLowerCase() == cur,
+              selectedColor: pal.navyInk.withOpacity(0.15),
+              onSelected: (_) => _set(() => _forWhomCtrl.text = n),
+            ),
+          if (on)
+            ActionChip(
+              avatar: const Icon(Icons.add, size: 18),
+              label: Text(Loc.t('New name', 'نیا نام')),
+              onPressed: () => _addForWhomName(c),
+            ),
+        ]),
       ]),
     );
   }
@@ -886,6 +947,23 @@ extension _SaleUi on _SaleScreenState {
               child: Text('⚠ Paid khali hai - Rs ${formatRound(totals.due)} Udhaar jayega',
                   style: TextStyle(color: ThemeManager.palette.red, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
+          // Bill se zyada diya: customer => purane khate mein (save par poochha jata hai); walk-in => wapas (change).
+          if (!_isEdit)
+            Builder(builder: (_) {
+              final given = effectivePaidInput(_splitPayments, double.tryParse(_paidCtrl.text.trim()) ?? 0.0);
+              final extra = given - totals.total;
+              if (extra <= 0.009 || totals.total <= 0) return const SizedBox.shrink();
+              final cust = _customerCtrl.text.trim().isNotEmpty;
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  cust
+                      ? Loc.t('Rs ${formatRound(extra)} extra — can go to old balance', 'Rs ${formatRound(extra)} زیادہ — پرانے کھاتے میں جمع ہو سکتے ہیں')
+                      : Loc.t('Give change: Rs ${formatRound(extra)}', 'واپس دیں: Rs ${formatRound(extra)}'),
+                  style: TextStyle(color: ThemeManager.palette.teal, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              );
+            }),
           if (totals.due > 0.009) _buildDueDateRow(),
           const SizedBox(height: 12),
           // Kotlin "DUE AMOUNT" card: hamesha dikhta hai; baqi ho to laal, warna hara.

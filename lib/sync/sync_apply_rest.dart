@@ -152,6 +152,8 @@ Future<void> applySales(DatabaseExecutor db, List<SyncDoc> rows, {required int F
         'dirty': 0,
         // Reminder date kisi bhi device par set ho sakti hai; server doc mein na ho to local barqarar.
         'dueDate': _i(row['dueDate']) ?? _i(existing?['dueDate']) ?? 0,
+        // "Kis ke liye" (v39). Purani app ka doc (field hi nahi) => local wala barqarar.
+        'forWhom': row.containsKey('forWhom') ? ((row['forWhom'] as String?) ?? '') : ((existing?['forWhom'] as String?) ?? ''),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

@@ -28,6 +28,9 @@ class SaleWithCustomer {
   /// Partial return ki raqam (active bill par `returns` table se). Poori return shuda bill par 0 (total hi return hai).
   final double partialReturned;
 
+  /// "Kis ke liye" (customer doosre ke naam par le gaya). '' = khud.
+  final String forWhom;
+
   const SaleWithCustomer({
     required this.invoice,
     required this.customerName,
@@ -37,6 +40,7 @@ class SaleWithCustomer {
     required this.createdAt,
     required this.status,
     this.partialReturned = 0,
+    this.forWhom = '',
   });
 
   bool get isReturned => status == 'returned';
@@ -92,7 +96,9 @@ SaleHistorySummary summarizeSales(List<SaleWithCustomer> sales) {
 List<SaleGroup> filterGroups(List<SaleGroup> groups, String query) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return groups;
-  return groups.where((g) => g.customerName.toLowerCase().contains(q)).toList();
+  return groups
+      .where((g) => g.customerName.toLowerCase().contains(q) || g.sales.any((s) => s.forWhom.toLowerCase().contains(q)))
+      .toList();
 }
 
 class SaleHistoryRepository {
@@ -105,7 +111,7 @@ class SaleHistoryRepository {
     final rows = await db.rawQuery('''
       SELECT invoice,
              COALESCE((SELECT name FROM customers WHERE customers.id = sales.customerId), 'Walk-in') AS customerName,
-             total, paid, paymentMethod, createdAt, status,
+             total, paid, paymentMethod, createdAt, status, forWhom,
              COALESCE((SELECT SUM(amount) FROM returns WHERE returns.reference = sales.invoice AND returns.type = 'sale'), 0) AS partialReturned
       FROM sales ORDER BY createdAt DESC
     ''');
@@ -119,6 +125,7 @@ class SaleHistoryRepository {
               createdAt: (r['createdAt'] as num).toInt(),
               status: (r['status'] as String?) ?? 'active',
               partialReturned: ((r['status'] as String?) ?? 'active') == 'returned' ? 0 : ((r['partialReturned'] as num?)?.toDouble() ?? 0),
+              forWhom: (r['forWhom'] as String?) ?? '',
             ))
         .toList();
   }
