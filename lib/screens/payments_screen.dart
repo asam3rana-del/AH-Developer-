@@ -346,6 +346,7 @@ class _RecordTab extends StatefulWidget {
 class _RecordTabState extends State<_RecordTab> {
   bool _isCustomer = true; // Received (customer) / Made (supplier)
   String _q = '';
+  _Show _show = _Show.due; // pehle sirf jin ka hisaab baqi hai
 
   // Balance LIVE ledger se (bills + payments), stored field se nahi — sync ke baad stored
   // balance drift kar sakta hai (Phase 6 screens bhi yahi karti hain). Opening/stuck shamil.
@@ -394,6 +395,7 @@ class _RecordTabState extends State<_RecordTab> {
                 _isCustomer = s.first;
                 _items = _isCustomer ? _liveCustomers() : _liveSuppliers();
                 _q = '';
+                _show = _Show.due;
               }),
             ),
           ),
@@ -432,17 +434,81 @@ class _RecordTabState extends State<_RecordTab> {
   Widget _list(List<_PartyItem> all, Color accent, {required bool loading}) {
     if (loading) return const Center(child: CircularProgressIndicator());
     final q = _q.trim().toLowerCase();
-    final items = all.where((p) => q.isEmpty || '${p.name} ${p.phone}'.toLowerCase().contains(q)).toList();
-    if (items.isEmpty) {
-      return Center(
-        child: Text(
-          all.isEmpty
-              ? (_isCustomer ? Loc.t('No customers yet', 'ابھی کوئی کسٹمر نہیں') : Loc.t('No suppliers yet', 'ابھی کوئی سپلائر نہیں'))
-              : Loc.t('No matching party', 'کوئی مماثل پارٹی نہیں'),
-          style: TextStyle(color: ThemeManager.palette.textMuted),
+    final dueList = sortPartiesByDue([for (final p in all) if (p.balance > 0.009) (p, p.balance, p.name)]);
+    final advList = sortPartiesByDue([for (final p in all) if (p.balance < -0.009) (p, -p.balance, p.name)]);
+    final clearList = sortPartiesByDue([for (final p in all) if (p.balance.abs() <= 0.009) (p, 0.0, p.name)]);
+    final dueTotal = dueList.fold<double>(0, (a, p) => a + p.balance);
+    // Tarteeb: baqaya (bara pehle) → advance → saaf. Talash poori list mein (filter se bahar wala bhi mil jaye).
+    final ordered = q.isNotEmpty
+        ? [...dueList, ...advList, ...clearList]
+        : switch (_show) {
+            _Show.due => dueList,
+            _Show.advance => advList,
+            _Show.all => [...dueList, ...advList, ...clearList],
+          };
+    final items = ordered.where((p) => q.isEmpty || '${p.name} ${p.phone}'.toLowerCase().contains(q)).toList();
+    final pal = ThemeManager.palette;
+    Widget chip(_Show v, String label, Color c) {
+      final sel = _show == v && q.isEmpty;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: ChoiceChip(
+          label: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: sel ? Colors.white : c)),
+          selected: sel,
+          selectedColor: c,
+          showCheckmark: false,
+          onSelected: (_) => setState(() => _show = v),
         ),
       );
     }
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (dueList.isNotEmpty)
+          Text(
+            _isCustomer
+                ? Loc.t('To collect: ${_rs(dueTotal)} from ${dueList.length}', 'لینا ہے: ${_rs(dueTotal)} — ${dueList.length} سے')
+                : Loc.t('To pay: ${_rs(dueTotal)} to ${dueList.length}', 'دینا ہے: ${_rs(dueTotal)} — ${dueList.length} کو'),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: pal.redDark),
+          ),
+        const SizedBox(height: 4),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            chip(_Show.due, '${_isCustomer ? Loc.t('Owe us', 'لینا ہے') : Loc.t('We owe', 'دینا ہے')} (${dueList.length})', pal.redDark),
+            if (advList.isNotEmpty) chip(_Show.advance, '${Loc.t('Advance', 'ایڈوانس')} (${advList.length})', pal.teal),
+            chip(_Show.all, '${Loc.t('All', 'سب')} (${all.length})', pal.textMuted),
+          ]),
+        ),
+      ]),
+    );
+    if (items.isEmpty) {
+      return Column(children: [
+        header,
+        Expanded(
+          child: Center(
+            child: Text(
+              all.isEmpty
+                  ? (_isCustomer ? Loc.t('No customers yet', 'ابھی کوئی کسٹمر نہیں') : Loc.t('No suppliers yet', 'ابھی کوئی سپلائر نہیں'))
+                  : q.isNotEmpty
+                      ? Loc.t('No matching party', 'کوئی مماثل پارٹی نہیں')
+                      : _show == _Show.due
+                          ? (_isCustomer ? Loc.t('Nobody owes you — all clear', 'کسی سے کچھ لینا نہیں — سب صاف') : Loc.t('You owe nobody', 'کسی کو کچھ دینا نہیں'))
+                          : Loc.t('Nothing here', 'یہاں کچھ نہیں'),
+              style: TextStyle(color: pal.textMuted),
+            ),
+          ),
+        ),
+      ]);
+    }
+    return Column(children: [
+      header,
+      Expanded(child: _rowsView(items, accent)),
+    ]);
+  }
+
+  Widget _rowsView(List<_PartyItem> items, Color accent) {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: items.length,
@@ -487,6 +553,17 @@ class _RecordTabState extends State<_RecordTab> {
       },
     );
   }
+}
+
+enum _Show { due, advance, all }
+
+/// Baqaya bara pehle; barabar ho to naam se. [rows]: (item, raqam, naam). PURE.
+List<T> sortPartiesByDue<T>(List<(T, double, String)> rows) {
+  final r = [...rows]..sort((a, b) {
+      final c = b.$2.compareTo(a.$2);
+      return c != 0 ? c : a.$3.toLowerCase().compareTo(b.$3.toLowerCase());
+    });
+  return [for (final x in r) x.$1];
 }
 
 // ---------------------------------------------------------------------------

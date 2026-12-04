@@ -23,6 +23,7 @@ import 'package:ah_developer_kiryana_store/screens/payments_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/reports_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/stock_report_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/collection_hub_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/wasooli_run_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/expiry_claim_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/label_print_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/purchase_screen.dart';
@@ -141,6 +142,7 @@ void main() {
   testWidgets('Expiry report', (t) => openScreen(t, const ExpiryReportScreen()));
   // WasooliScreen ka apna Scaffold nahi — app mein hamesha Collections (CollectionHubScreen) ke andar khulti hai.
   testWidgets('Wasooli (Collections)', (t) => openScreen(t, const CollectionHubScreen()));
+  testWidgets('Wasooli shuru karo (ek ek party)', (t) => openScreen(t, const WasooliRunScreen()));
   testWidgets('Day book', (t) => openScreen(t, const DayBookScreen()));
   testWidgets('Payments report', (t) => openScreen(t, const PaymentsScreen()));
   testWidgets('Amanat / Qarz', (t) => openScreen(t, const AmanatLoanScreen()));

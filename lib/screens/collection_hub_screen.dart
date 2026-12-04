@@ -8,11 +8,11 @@ import '../widgets/permission_guard.dart';
 import 'collection_ticker_screen.dart';
 import 'due_reminders_screen.dart';
 import 'receivables_screen.dart';
-import 'wasooli_queue_screen.dart';
 import 'wasooli_screen.dart';
 
-/// Wasooli — ab EK page ([WasooliScreen]): "Aaj kis se lena hai", har party ki ek tareekh, 3 rang, 3 button.
-/// Purani screens (Autopilot list, Sab bills, Kab se / Aging) upar ke menu mein.
+/// Wasooli — ab EK page ([WasooliScreen]): aaj ka kaam, "Wasooli shuru karo" (ek ek party), raat ki report.
+/// Baqi screens (Aging, Display board, Bill-war tareekhen) "Mazeed" menu mein. Purani Autopilot list hata di —
+/// "Wasooli shuru karo" wahi kaam karta hai.
 ///
 /// Dashboard / notification wale purane rastay chalte rahen: [initialFilter] ko naye filter mein badla jata hai;
 /// [initialTab] 2 = seedha "Kab se" (Aging).
@@ -44,25 +44,21 @@ class CollectionHubScreen extends StatelessWidget {
           title: Text(Loc.t('Collections', 'آج کس سے لینا ہے'),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
           actions: [
-            IconButton(
-              tooltip: Loc.t('Display board', 'ڈسپلے بورڈ'),
-              icon: const Icon(Icons.tv_rounded),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CollectionTickerScreen())),
-            ),
+            // Roz ka kaam isi page par (list + "Wasooli shuru karo"); baqi sab "Mazeed" mein.
             PopupMenuButton<int>(
               tooltip: Loc.t('More', 'مزید'),
               onSelected: (v) {
                 final Widget page = switch (v) {
-                  0 => const WasooliQueueScreen(),
-                  1 => const DueRemindersScreen(),
-                  _ => const ReceivablesScreen(),
+                  0 => const ReceivablesScreen(),
+                  1 => const CollectionTickerScreen(),
+                  _ => const DueRemindersScreen(),
                 };
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
               },
               itemBuilder: (_) => [
-                PopupMenuItem(value: 0, child: Text(Loc.t('Autopilot (old list)', 'آٹو پائلٹ (پرانی فہرست)'))),
-                PopupMenuItem(value: 1, child: Text(Loc.t('All bills (filters)', 'تمام بل (فلٹر)'))),
-                PopupMenuItem(value: 2, child: Text(Loc.t('Aging', 'کب سے باقی'))),
+                PopupMenuItem(value: 0, child: Text(Loc.t('Aging (how old)', 'کب سے باقی'))),
+                PopupMenuItem(value: 1, child: Text(Loc.t('Shop display board (TV)', 'دکان کا ڈسپلے بورڈ'))),
+                PopupMenuItem(value: 2, child: Text(Loc.t('Bill-wise due dates', 'بل وار تاریخیں'))),
               ],
             ),
           ],

@@ -9,7 +9,15 @@ class WasooliDay {
 
   /// Aaj customers se jitna mila.
   final double collectedToday;
-  const WasooliDay(this.rows, this.summary, this.collectedToday);
+
+  /// Aaj kis kis se kitna mila: partyId => (naam, raqam).
+  final Map<int, (String, double)> paidToday;
+  const WasooliDay(this.rows, this.summary, this.collectedToday, {this.paidToday = const {}});
+
+  /// Abhi baqi kaam (Late / Aaj, jin par aaj kuch nahi hua).
+  List<WasooliRow> get todo => wasooliTodo(rows, paidToday);
+
+  WasooliProgress get progress => wasooliProgress(rows, paidToday);
 }
 
 /// Wasooli ek-page ka data: sirf customers (Sales) ke baqi, har party ki ek "agli tareekh".
@@ -48,17 +56,25 @@ class WasooliRepository {
     final sorted = sortWasooli(rows);
 
     var collected = 0.0;
+    final paid = <int, (String, double)>{};
     try {
       final db = await AppDatabase.instance.database;
       final start = startOfDayMillis(now);
       final r = await db.rawQuery(
-        "SELECT COALESCE(SUM(amount), 0) AS s FROM payments "
-        "WHERE partyType = 'customer' AND amount > 0 AND method != 'adjustment' AND createdAt >= ? AND createdAt < ?",
+        "SELECT p.partyId AS id, COALESCE(c.name, '') AS name, COALESCE(SUM(p.amount), 0) AS s FROM payments p "
+        "LEFT JOIN customers c ON c.id = p.partyId "
+        "WHERE p.partyType = 'customer' AND p.amount > 0 AND p.method != 'adjustment' AND p.createdAt >= ? AND p.createdAt < ? "
+        "GROUP BY p.partyId",
         [start, start + 86400000],
       );
-      if (r.isNotEmpty) collected = ((r.first['s'] as num?) ?? 0).toDouble();
+      for (final m in r) {
+        final amt = ((m['s'] as num?) ?? 0).toDouble();
+        collected += amt;
+        final id = (m['id'] as num?)?.toInt();
+        if (id != null) paid[id] = ((m['name'] as String?) ?? '', amt);
+      }
     } catch (_) {}
-    return WasooliDay(sorted, summarizeWasooli(sorted), collected);
+    return WasooliDay(sorted, summarizeWasooli(sorted), collected, paidToday: paid);
   }
 
   /// Ek party ki taaza row (party screen par kaam ke baad).

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../db/due_followup_repository.dart';
 import '../models/due_followup.dart';
+import '../models/wasooli_plan.dart';
 import '../services/payment_info.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
@@ -27,6 +28,12 @@ class TodaysCollectionCard extends StatelessWidget {
 
   /// Tile / "+N more" dabane par Due Reminders usi filter ke sath khulti hai (null => [onOpen]).
   final void Function(FollowUpFilter f)? onOpenFilter;
+
+  /// Aaj kitna mila / aaj ke kaam mein se kitna ho gaya (null => patti nahi dikhti).
+  final WasooliProgress? progress;
+
+  /// "Wasooli shuru karo" (ek ek party). null => button nahi.
+  final VoidCallback? onStart;
   const TodaysCollectionCard({
     super.key,
     required this.focus,
@@ -35,6 +42,8 @@ class TodaysCollectionCard extends StatelessWidget {
     this.onReceive,
     this.onOpenReceivables,
     this.onOpenFilter,
+    this.progress,
+    this.onStart,
   });
 
   void _openFilter(FollowUpFilter f) => onOpenFilter != null ? onOpenFilter!(f) : onOpen();
@@ -181,6 +190,53 @@ class TodaysCollectionCard extends StatelessWidget {
     );
   }
 
+  /// Aaj mila + kaam ki patti + "Wasooli shuru karo".
+  Widget _progressBlock(WasooliProgress g) {
+    final left = g.left;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Text('${Loc.t('Received today', 'آج ملا')}: ${_rs(g.received)}',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: _p.flatTealFg)),
+          ),
+          if (g.total > 0)
+            Text(Loc.t('${g.done}/${g.total} done', '${g.total} میں سے ${g.done}'),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textMuted)),
+        ]),
+        if (g.total > 0) ...[
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: g.fraction,
+              minHeight: 8,
+              backgroundColor: _p.border.withOpacity(0.6),
+              valueColor: AlwaysStoppedAnimation(_p.flatTealFg),
+            ),
+          ),
+        ],
+        if (onStart != null && left > 0) ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 46,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: _p.navy,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: onStart,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(Loc.t('Start collection ($left left · ${_rs(g.leftAmount)})', 'وصولی شروع کریں ($left باقی · ${_rs(g.leftAmount)})'),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final f = focus;
@@ -215,6 +271,7 @@ class TodaysCollectionCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 10),
+          if (progress != null) _progressBlock(progress!),
           if (f.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),

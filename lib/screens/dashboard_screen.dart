@@ -29,7 +29,10 @@ import 'backup_export_screen.dart';
 import 'daily_bills_screen.dart';
 import 'day_book_screen.dart';
 import 'daily_report_screen.dart';
+import '../db/wasooli_repository.dart';
+import '../models/wasooli_plan.dart' show WasooliProgress;
 import 'collection_hub_screen.dart';
+import 'wasooli_run_screen.dart';
 import '../db/collection_autopilot_repository.dart';
 import '../services/collection_actions.dart';
 import 'item_search_screen.dart';
@@ -101,6 +104,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   double _toGive = 0;
   int _autopilotTodo = 0; // Wasooli Autopilot: aaj yaad dilana baqi
   CollectionFocus? _focus; // "Aaj ki Wasooli" card (sirf jin ke paas due_reminders access hai)
+  WasooliProgress? _wasooli; // card par aaj mila + kaam ki patti
   int _pending = 0;
   String _shopName = '';
   bool _syncing = false;
@@ -199,8 +203,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     CollectionFocus? focus;
     int autopilotTodo = 0;
     // Wasooli card ka masla baqi dashboard ko na rokay: alag try, error toast nahi.
+    WasooliProgress? wasooli;
     try {
       if (Permissions.can('due_reminders')) focus = await DueFollowUpRepository.instance.todaysFocus();
+    } catch (_) {}
+    try {
+      if (Permissions.can('due_reminders')) wasooli = (await WasooliRepository.instance.load()).progress;
     } catch (_) {}
     try {
       if (Permissions.can('due_reminders')) {
@@ -231,6 +239,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (pending != null) _pending = pending;
       if (shop != null) _shopName = shop;
       _focus = focus;
+      _wasooli = wasooli;
       _autopilotTodo = autopilotTodo;
     });
     if (error != null) _toast(error);
@@ -510,7 +519,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (Permissions.can('due_reminders'))
         _Action('Collection', 'وصولی', 'Remind today + all pending dues', 'آج کی یاد دہانی اور تمام بقایا', Icons.bolt_rounded,
             p.flatAmberBg, p.flatAmberFg,
-            open: () => const CollectionHubScreen(), badge: _autopilotTodo > 0 ? _autopilotTodo : (_focus?.overdueCount ?? 0)),
+            open: () => const CollectionHubScreen(), badge: _wasooli != null ? _wasooli!.left : (_autopilotTodo > 0 ? _autopilotTodo : (_focus?.overdueCount ?? 0))),
       // Receivables (aging) ab Collection ke andar 3rd tab ("Aging") — wasooli sab ek page par.
       _Action('Customers &\nSuppliers', 'گاہک اور\nسپلائر', 'Manage ledgers & dues', 'کھاتے اور بقایا', Icons.people_outline, p.flatPinkBg,
           p.flatPinkFg,
@@ -588,6 +597,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onOpen: () => _push(const CollectionHubScreen(initialFilter: FollowUpFilter.focus)),
                     onOpenFilter: (f) => _push(CollectionHubScreen(initialFilter: f)),
                     onChanged: _refresh,
+                    progress: _wasooli,
+                    onStart: () => _push(const WasooliRunScreen()),
                     onOpenReceivables: () => _push(const CollectionHubScreen(initialTab: 2)),
                     onReceive: (f) async {
                       final id = f.party.partyId;
@@ -676,6 +687,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           onOpen: () => _push(const CollectionHubScreen(initialFilter: FollowUpFilter.focus)),
                           onOpenFilter: (f) => _push(CollectionHubScreen(initialFilter: f)),
                           onChanged: _refresh,
+                          progress: _wasooli,
+                          onStart: () => _push(const WasooliRunScreen()),
                           onOpenReceivables: () => _push(const CollectionHubScreen(initialTab: 2)),
                           onReceive: (f) async {
                             final id = f.party.partyId;

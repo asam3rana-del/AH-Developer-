@@ -186,6 +186,7 @@ Future<bool> showRabtaSheet(
   BuildContext context, {
   required WasooliRow row,
   String method = FollowUpMethod.call,
+  bool startWithPromise = false,
 }) async {
   final partyId = row.party.partyId;
   if (partyId == null) return false;
@@ -194,7 +195,7 @@ Future<bool> showRabtaSheet(
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: _sheetShape,
-    builder: (ctx) => _RabtaSheet(row: row, method: method),
+    builder: (ctx) => _RabtaSheet(row: row, method: method, startWithPromise: startWithPromise),
   );
   if (choice == 'paid' && context.mounted) {
     return receiveFromParty(context, partyId: partyId, partyName: row.party.partyName, due: row.total);
@@ -205,14 +206,15 @@ Future<bool> showRabtaSheet(
 class _RabtaSheet extends StatefulWidget {
   final WasooliRow row;
   final String method;
-  const _RabtaSheet({required this.row, required this.method});
+  final bool startWithPromise;
+  const _RabtaSheet({required this.row, required this.method, this.startWithPromise = false});
 
   @override
   State<_RabtaSheet> createState() => _RabtaSheetState();
 }
 
 class _RabtaSheetState extends State<_RabtaSheet> {
-  String? _mode; // 'promise' | null
+  late String? _mode = widget.startWithPromise ? 'promise' : null; // 'promise' | null
   int? _date;
   final _amount = TextEditingController();
   bool _saving = false;

@@ -268,3 +268,81 @@ int quickPromiseDate(String which, {int? nowMillis}) {
       return (end.day == t.day ? DateTime(t.year, t.month + 2, 0) : end).millisecondsSinceEpoch;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Aaj ka kaam: kin parties par aaj kaam banta hai, kitno par ho gaya, aaj kitna mila.
+// ---------------------------------------------------------------------------
+
+/// Aaj ka kaam = Late ya Aaj wali party (Aage wali nahi — un ki tareekh nahi aayi).
+bool wasooliIsWork(WasooliRow r) => r.urgency != WasooliUrgency.later;
+
+/// Aaj is party par kaam ho chuka: rabta likha gaya (call / WhatsApp / wada / kal) ya paisa mila.
+bool wasooliDoneToday(WasooliRow r, Map<int, (String, double)> paidToday) {
+  final id = r.party.partyId;
+  return r.touchedToday || (id != null && (paidToday[id]?.$2 ?? 0) > 0.009);
+}
+
+/// Abhi baqi kaam (tarteeb wahi jo [rows] ki).
+List<WasooliRow> wasooliTodo(Iterable<WasooliRow> rows, Map<int, (String, double)> paidToday) =>
+    [for (final r in rows) if (wasooliIsWork(r) && !wasooliDoneToday(r, paidToday)) r];
+
+class WasooliProgress {
+  /// Aaj customers se mila (raqam, kitni parties).
+  final double received;
+  final int receivedParties;
+
+  /// Aaj ke kaam mein se kitno par ho gaya / kul.
+  final int done;
+  final int total;
+
+  /// Jin par abhi kaam baqi hai un ka kul baqaya.
+  final double leftAmount;
+  const WasooliProgress({
+    required this.received,
+    required this.receivedParties,
+    required this.done,
+    required this.total,
+    required this.leftAmount,
+  });
+
+  int get left => total - done;
+  double get fraction => total == 0 ? 1.0 : done / total;
+  static const empty = WasooliProgress(received: 0, receivedParties: 0, done: 0, total: 0, leftAmount: 0);
+}
+
+/// [paidToday]: partyId => (naam, aaj mila). Jo aaj poora ada kar ke list se nikal gaye wo bhi "ho gaya" mein.
+WasooliProgress wasooliProgress(Iterable<WasooliRow> rows, Map<int, (String, double)> paidToday) {
+  var done = 0, total = 0;
+  var left = 0.0;
+  final inList = <int>{};
+  for (final r in rows) {
+    final id = r.party.partyId;
+    if (id != null) inList.add(id);
+    final d = wasooliDoneToday(r, paidToday);
+    if (!wasooliIsWork(r) && !d) continue;
+    total++;
+    if (d) {
+      done++;
+    } else {
+      left += r.total;
+    }
+  }
+  var received = 0.0;
+  var receivedParties = 0;
+  for (final e in paidToday.entries) {
+    if (e.value.$2 <= 0.009) continue;
+    received += e.value.$2;
+    receivedParties++;
+    if (!inList.contains(e.key)) {
+      total++;
+      done++;
+    }
+  }
+  return WasooliProgress(
+    received: received,
+    receivedParties: receivedParties,
+    done: done,
+    total: total,
+    leftAmount: left,
+  );
+}

@@ -6,16 +6,20 @@ import '../db/wasooli_repository.dart';
 import '../models/due_followup.dart';
 import '../models/wasooli_plan.dart';
 import '../services/collection_actions.dart';
+import '../services/wasooli_actions.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/party_avatar.dart';
 import 'followup_sheets.dart' show showFollowUpTimeline;
+import 'wasooli_run_screen.dart';
 import 'wasooli_sheets.dart';
 
 /// Wasooli ek page: "Aaj kis se lena hai".
-///  * Upar: Aaj wasool / Late ka jor.
-///  * Filter: Sab | Late | Aaj | Is hafta.
-///  * Har party: naam, baqi, EK tareekh (laal Late / narangi Aaj / hara Aage), 3 button.
+///  * Upar: aaj kitna mila, aaj ke kaam mein se kitna ho gaya (patti), "Wasooli shuru karo" (ek ek party) aur
+///    raat ki report (WhatsApp).
+///  * Filter: Kaam baqi | Ho gaya | Sab (poore udhaar ka jaiza, tarteeb se).
+///  * Har party: naam, baqi, EK tareekh (laal Late / narangi Aaj / hara Aage), 5 button:
+///    Call · WhatsApp · Wada · Kal · Mila. Koi bhi kaam karo to party "Ho gaya" mein chali jati hai.
 /// Party par tap => [WasooliPartyScreen] (abhi ka wada numayan, purane wade kati hui line mein).
 
 const _lateFg = Color(0xFFB91C1C), _lateBg = Color(0xFFFDE8E8);
@@ -73,9 +77,11 @@ class WasooliScreen extends StatefulWidget {
   State<WasooliScreen> createState() => _WasooliScreenState();
 }
 
+enum _View { todo, done, all }
+
 class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserver {
   WasooliDay? _day;
-  late WasooliFilter _filter = widget.initialFilter;
+  _View _view = _View.todo;
   final _search = TextEditingController();
   String _q = '';
   String? _error;
@@ -142,6 +148,26 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
     await _load();
   }
 
+  Future<void> _promise(WasooliRow r) async {
+    await showRabtaSheet(context, row: r, method: FollowUpMethod.note, startWithPromise: true);
+    await _load();
+  }
+
+  Future<void> _kal(WasooliRow r) async {
+    try {
+      await wasooliKal(r);
+      _toast(Loc.t('${r.party.partyName}: tomorrow', '${r.party.partyName}: کل'));
+    } catch (e) {
+      _toast('$e');
+    }
+    await _load();
+  }
+
+  Future<void> _run() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WasooliRunScreen()));
+    await _load();
+  }
+
   Future<void> _open(WasooliRow r) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => WasooliPartyScreen(row: r)));
     await _load();
@@ -160,15 +186,22 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
         child: _error == null ? const CircularProgressIndicator() : Padding(padding: const EdgeInsets.all(24), child: Text(_error!)),
       );
     }
-    final rows = [
-      for (final r in day.rows)
-        if (wasooliMatches(_filter, r) && (_q.isEmpty || r.party.partyName.toLowerCase().contains(_q) || r.party.partyPhone.contains(_q)))
-          r,
-    ];
-    final s = day.summary;
-    final counts = {
-      for (final f in WasooliFilter.values) f: day.rows.where((r) => wasooliMatches(f, r)).length,
+    final paid = day.paidToday;
+    final prog = day.progress;
+    final todo = day.todo;
+    final doneRows = [for (final r in day.rows) if (wasooliDoneToday(r, paid)) r];
+    final inList = {for (final r in day.rows) r.party.partyId};
+    // Aaj poora ada kar ke list se nikal gaye.
+    final goneToday = [for (final e in paid.entries) if (!inList.contains(e.key) && e.value.$2 > 0.009) e];
+    bool match(WasooliRow r) => _q.isEmpty || r.party.partyName.toLowerCase().contains(_q) || r.party.partyPhone.contains(_q);
+    final base = switch (_view) {
+      _View.todo => todo,
+      _View.done => doneRows,
+      _View.all => day.rows,
     };
+    final rows = [for (final r in base) if (match(r)) r];
+    final gone = _view == _View.done ? [for (final e in goneToday) if (_q.isEmpty || e.value.$1.toLowerCase().contains(_q)) e] : const <MapEntry<int, (String, double)>>[];
+    final allTotal = day.rows.fold<double>(0, (a, r) => a + r.total);
     return RefreshIndicator(
       onRefresh: _load,
       child: CustomScrollView(
@@ -181,15 +214,74 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    Expanded(child: _tile(Loc.t('Collect today', 'آج وصول'), wasooliRs(s.todayTotal), Loc.t('${s.todayCount} parties', '${s.todayCount} پارٹی'), const Color(0xFFDBE2FF))),
+                    Expanded(
+                        child: _tile(Loc.t('Received today', 'آج ملا'), wasooliRs(prog.received),
+                            Loc.t('${prog.receivedParties} parties', '${prog.receivedParties} پارٹی'), const Color(0xFFBBF7D0))),
                     const SizedBox(width: 10),
-                    Expanded(child: _tile(Loc.t('Late', 'لیٹ'), wasooliRs(s.lateTotal), Loc.t('${s.lateCount} parties', '${s.lateCount} پارٹی'), const Color(0xFFFFD4D4))),
+                    Expanded(
+                        child: _tile(Loc.t('Work left', 'باقی کام'), wasooliRs(prog.leftAmount),
+                            Loc.t('${prog.left} parties', '${prog.left} پارٹی'), const Color(0xFFFFD4D4))),
                   ]),
-                  if (day.collectedToday > 0) ...[
-                    const SizedBox(height: 8),
-                    Text('${Loc.t('Received today', 'آج ملا')}: ${wasooliRs(day.collectedToday)}',
-                        style: const TextStyle(color: Color(0xFFBBF7D0), fontSize: 13, fontWeight: FontWeight.w700)),
-                  ],
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(
+                      child: Text(
+                        prog.total == 0
+                            ? Loc.t('No work for today', 'آج کوئی کام نہیں')
+                            : Loc.t("Today's work: ${prog.done} of ${prog.total} done", 'آج کا کام: ${prog.total} میں سے ${prog.done} ہو گئے'),
+                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text('${(prog.fraction * 100).round()}%', style: const TextStyle(color: Color(0xFFBBF7D0), fontWeight: FontWeight.w800)),
+                  ]),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: prog.fraction,
+                      minHeight: 8,
+                      backgroundColor: Colors.white.withOpacity(0.15),
+                      valueColor: const AlwaysStoppedAnimation(Color(0xFF4ADE80)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: p.navy,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                          onPressed: todo.isEmpty ? null : _run,
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: Text(
+                            todo.isEmpty
+                                ? Loc.t('All done for today', 'آج کا کام ختم')
+                                : Loc.t('Start collection (${todo.length})', 'وصولی شروع کریں (${todo.length})'),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white54),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () => sendWasooliReport(context, day: day),
+                        onLongPress: () => changeWasooliReportNumber(context),
+                        icon: const Icon(Icons.summarize_outlined, size: 18),
+                        label: Text(Loc.t('Report', 'رپورٹ')),
+                      ),
+                    ),
+                  ]),
                 ],
               ),
             ),
@@ -201,14 +293,24 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _filterChip(WasooliFilter.all, Loc.t('All', 'سب'), p.navy, counts),
-                  _filterChip(WasooliFilter.late, Loc.t('Late', 'لیٹ'), _lateFg, counts),
-                  _filterChip(WasooliFilter.today, Loc.t('Today', 'آج'), _todayFg, counts),
-                  _filterChip(WasooliFilter.week, Loc.t('This week', 'اس ہفتے'), const Color(0xFF374151), counts),
+                  _viewChip(_View.todo, Loc.t('Work left', 'کام باقی'), todo.length, _lateFg),
+                  _viewChip(_View.done, Loc.t('Done', 'ہو گیا'), doneRows.length + goneToday.length, _green),
+                  _viewChip(_View.all, Loc.t('All', 'سب'), day.rows.length, p.navy),
                 ],
               ),
             ),
           ),
+          if (_view == _View.all)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 6, 16, 0),
+                child: Text(
+                  Loc.t('Total receivable ${wasooliRs(allTotal)} · ${day.summary.lateCount} late (${wasooliRs(day.summary.lateTotal)})',
+                      'کل باقی ${wasooliRs(allTotal)} · ${day.summary.lateCount} لیٹ (${wasooliRs(day.summary.lateTotal)})'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted),
+                ),
+              ),
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
@@ -226,13 +328,17 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
               ),
             ),
           ),
-          if (rows.isEmpty)
+          if (rows.isEmpty && gone.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
-                  child: Text(Loc.t('No parties in this list', 'اس فہرست میں کوئی پارٹی نہیں'),
+                  child: Text(
+                      _view == _View.todo && _q.isEmpty
+                          ? Loc.t('Nothing left for today 🎉', 'آج کا کوئی کام باقی نہیں 🎉')
+                          : Loc.t('No parties in this list', 'اس فہرست میں کوئی پارٹی نہیں'),
+                      textAlign: TextAlign.center,
                       style: const TextStyle(color: _muted, fontSize: 15)),
                 ),
               ),
@@ -241,9 +347,9 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               sliver: SliverList.separated(
-                itemCount: rows.length,
+                itemCount: rows.length + gone.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _card(rows[i]),
+                itemBuilder: (_, i) => i < rows.length ? _card(rows[i], paid) : _goneTile(gone[i - rows.length].value),
               ),
             ),
         ],
@@ -267,23 +373,35 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
         ),
       );
 
-  Widget _filterChip(WasooliFilter f, String label, Color color, Map<WasooliFilter, int> counts) {
-    final on = _filter == f;
-    final n = counts[f] ?? 0;
+  Widget _viewChip(_View v, String label, int n, Color color) {
+    final on = _view == v;
     return ChoiceChip(
       selected: on,
       showCheckmark: false,
-      label: Text(f == WasooliFilter.all ? label : '$label $n'),
-      labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: on ? Colors.white : color),
+      label: Text('$label $n'),
+      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: on ? Colors.white : color),
       selectedColor: color,
       backgroundColor: Colors.white,
       side: BorderSide(color: on ? color : const Color(0xFFD1D5DB)),
       shape: const StadiumBorder(),
-      onSelected: (_) => setState(() => _filter = f),
+      onSelected: (_) => setState(() => _view = v),
     );
   }
 
-  Widget _card(WasooliRow r) {
+  /// Aaj poora ada kar ke list se nikal gayi party.
+  Widget _goneTile((String, double) e) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          const Icon(Icons.check_circle, color: _green),
+          const SizedBox(width: 10),
+          Expanded(child: Text(e.$1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+          Text('${Loc.t('Paid', 'ملا')} ${wasooliRs(e.$2)}',
+              style: const TextStyle(color: _green, fontWeight: FontWeight.w800)),
+        ]),
+      );
+
+  Widget _card(WasooliRow r, Map<int, (String, double)> paid) {
     final (fg, bg) = urgencyColors(r.urgency);
     return Material(
       color: Colors.white,
@@ -328,6 +446,9 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                       child: Text(Loc.t('broken ${r.brokenCount}x', '${r.brokenCount} دفعہ ٹوٹا'),
                           style: const TextStyle(color: Color(0xFF7C2D12), fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
+                  if ((paid[r.party.partyId]?.$2 ?? 0) > 0.009)
+                    Text('${Loc.t('Paid today', 'آج ملا')} ${wasooliRs(paid[r.party.partyId]!.$2)}',
+                        style: const TextStyle(fontSize: 12, color: _green, fontWeight: FontWeight.w700)),
                   if (r.touchedToday)
                     Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.check_circle, size: 15, color: _green),
@@ -338,13 +459,15 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
               ),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: _outline(Loc.t('Call', 'کال'), Icons.call_outlined, () => _call(r))),
-                const SizedBox(width: 8),
-                Expanded(child: _outline(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat_outlined, () => _whatsApp(r))),
-                const SizedBox(width: 8),
+                _act(Loc.t('Call', 'کال'), Icons.call_outlined, _blue, () => _call(r)),
+                _act(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat_outlined, const Color(0xFF15803D), () => _whatsApp(r)),
+                _act(Loc.t('Promise', 'وعدہ'), Icons.event_available_outlined, const Color(0xFF7C3AED), () => _promise(r)),
+                _act(Loc.t('Tomorrow', 'کل'), Icons.redo_rounded, _muted, () => _kal(r)),
+                const SizedBox(width: 4),
                 Expanded(
+                  flex: 5,
                   child: SizedBox(
-                    height: 44,
+                    height: 52,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: _green,
@@ -352,7 +475,9 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () => _paid(r),
-                      child: Text(Loc.t('Received', 'پیسے ملے'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: FittedBox(
+                        child: Text(Loc.t('Received', 'پیسے ملے'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
                     ),
                   ),
                 ),
@@ -364,18 +489,22 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
     );
   }
 
-  Widget _outline(String label, IconData icon, VoidCallback onTap) => SizedBox(
-        height: 44,
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF111827),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            side: const BorderSide(color: Color(0xFFD1D5DB)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  /// Chhota button: upar icon, neeche naam (5 button ek line mein phone par bhi aa jayen).
+  Widget _act(String label, IconData icon, Color color, VoidCallback onTap) => Expanded(
+        flex: 4,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: SizedBox(
+            height: 52,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 21, color: color),
+              const SizedBox(height: 2),
+              FittedBox(
+                child: Text(label, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: color)),
+              ),
+            ]),
           ),
-          onPressed: onTap,
-          icon: Icon(icon, size: 18),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       );
 }
