@@ -219,7 +219,10 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
           _big(Loc.t('Promise', 'وعدہ'), Icons.event_available, const Color(0xFF7C3AED),
               () => _do(() => showRabtaSheet(context, row: r, method: FollowUpMethod.note, startWithPromise: true))),
           const SizedBox(width: 10),
-          _big(Loc.t('Tomorrow', 'کل'), Icons.redo_rounded, const Color(0xFF4B5563), () => _do(() => wasooliKal(r))),
+          _big(Loc.t('Next date', 'اگلی تاریخ'), Icons.event_repeat_rounded, const Color(0xFF4B5563), () async {
+            final d = await pickNextDate(context, title: r.party.partyName);
+            if (d != null) await _do(() => wasooliNextDate(r, d));
+          }),
         ]),
         const SizedBox(height: 10),
         SizedBox(

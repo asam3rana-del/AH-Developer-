@@ -154,9 +154,12 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
   }
 
   Future<void> _kal(WasooliRow r) async {
+    final d = await pickNextDate(context, title: r.party.partyName);
+    if (d == null) return;
     try {
-      await wasooliKal(r);
-      _toast(Loc.t('${r.party.partyName}: tomorrow', '${r.party.partyName}: کل'));
+      await wasooliNextDate(r, d);
+      final t = DateTime.fromMillisecondsSinceEpoch(d);
+      _toast(Loc.t('${r.party.partyName}: next on ${t.day}/${t.month}', '${r.party.partyName}: اگلی تاریخ ${t.day}/${t.month}'));
     } catch (e) {
       _toast('$e');
     }
@@ -462,7 +465,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                 _act(Loc.t('Call', 'کال'), Icons.call_outlined, _blue, () => _call(r)),
                 _act(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat_outlined, const Color(0xFF15803D), () => _whatsApp(r)),
                 _act(Loc.t('Promise', 'وعدہ'), Icons.event_available_outlined, const Color(0xFF7C3AED), () => _promise(r)),
-                _act(Loc.t('Tomorrow', 'کل'), Icons.redo_rounded, _muted, () => _kal(r)),
+                _act(Loc.t('Next date', 'اگلی تاریخ'), Icons.event_repeat_rounded, _muted, () => _kal(r)),
                 const SizedBox(width: 4),
                 Expanded(
                   flex: 5,

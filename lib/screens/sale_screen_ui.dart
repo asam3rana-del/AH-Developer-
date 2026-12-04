@@ -318,6 +318,29 @@ extension _SaleUi on _SaleScreenState {
     );
   }
 
+  /// Customer ka baqaya + "Payment lein" button (sirf jab uska baqaya baqi ho).
+  Widget _buildCustomerDue() {
+    final r = _currentCustomerRow();
+    if (r == null || r.closing <= 0.009) return const SizedBox.shrink();
+    final pal = ThemeManager.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(children: [
+        Expanded(
+          child: Text(
+            '${Loc.t('Balance', 'بقایا')}: Rs ${formatRound(r.closing)}',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: pal.flatCoralFg),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _receivePaymentFromCustomer(r),
+          icon: const Icon(Icons.south_west, size: 16),
+          label: Text(Loc.t('Receive Payment', 'ادائیگی لیں')),
+        ),
+      ]),
+    );
+  }
+
   /// Chuna hua customer (naam se).
   Customer? get _selectedCustomer {
     final n = _customerCtrl.text.trim().toLowerCase();
