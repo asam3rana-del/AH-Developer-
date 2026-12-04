@@ -25,6 +25,7 @@ String buildSaleBillText({
   String paymentMethod = 'Cash',
   double? netBalance,
   int width = 32,
+  List<({String name, double qty, String unit, double amount})> returns = const [],
 }) {
   final b = StringBuffer();
   String center(String t) {
@@ -56,9 +57,20 @@ String buildSaleBillText({
   b.writeln('Total Items: ${lines.length}');
   b.writeln(row('Subtotal', subtotal.round().toString()));
   if (discount > 0.009) b.writeln(row('Discount', '-${discount.round()}'));
-  b.writeln(row('TOTAL', total.round().toString()));
+  var net = total;
+  if (returns.isEmpty) {
+    b.writeln(row('TOTAL', total.round().toString()));
+  } else {
+    // Poora bill upar; wapsi neeche minus, baqaya net par.
+    b.writeln(row('Bill', total.round().toString()));
+    for (final r in returns) {
+      b.writeln(row('Return: ${r.name} ${_qty(r.qty)} ${r.unit}', '-${r.amount.round()}'));
+      net -= r.amount;
+    }
+    b.writeln(row('NET BILL', net.round().toString()));
+  }
   b.writeln(row('Paid ($paymentMethod)', paid.round().toString()));
-  final due = total - paid;
+  final due = net - paid;
   if (due > 0.009) b.writeln(row('DUE', due.round().toString()));
   if (netBalance != null) {
     b.writeln(row('Prev Balance', (netBalance - due).round().toString()));

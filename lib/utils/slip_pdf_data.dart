@@ -342,7 +342,7 @@ SlipPdfData purchaseSlipData({
 
 /// Bill Preview ka PDF. [netBalance] sirf tab jab party mili ho (Prev/Net balance likhne ke liye).
 SlipPdfData billDocSlipData(BillDoc d, {double? netBalance}) {
-  final due = d.total - d.paid;
+  final due = d.balance;
   final party = d.partyName.trim();
   return SlipPdfData(
     title: d.isPurchase ? 'PURCHASE BILL' : 'SALE BILL',
@@ -365,7 +365,15 @@ SlipPdfData billDocSlipData(BillDoc d, {double? netBalance}) {
         lines: [
           SlipKv('Subtotal', slipMoney(d.subtotal)),
           if (d.discount > 0.009) SlipKv('Discount', '-${slipMoney(d.discount)}'),
-          SlipKv('Total', slipMoney(d.total), bold: true),
+          if (d.returns.isEmpty)
+            SlipKv('Total', slipMoney(d.total), bold: true)
+          else ...[
+            SlipKv('Bill', slipMoney(d.total), bold: true),
+            for (final r in d.returns)
+              SlipKv('Return: ${r.name} ${slipQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}', '- ${slipMoney(r.amount)}',
+                  argb: 0xFFC62828),
+            SlipKv('Net bill', slipMoney(d.netTotal), bold: true),
+          ],
           SlipKv('Paid', slipMoney(d.paid)),
           if (due > 0.009) SlipKv('Balance Due', slipMoney(due), bold: true, argb: 0xFFD64545),
           if (netBalance != null) ...[

@@ -11,6 +11,15 @@ class BillItem {
   const BillItem({required this.name, required this.qty, required this.unit, required this.rate, required this.amount});
 }
 
+/// Bill par wapas hua maal (bill poora dikhta hai, ye neeche minus).
+class BillReturn {
+  final String name;
+  final double qty;
+  final String unit;
+  final double amount;
+  const BillReturn({required this.name, required this.qty, required this.unit, required this.amount});
+}
+
 /// Bill Preview / Print / WhatsApp ka saara data ek jagah.
 /// Kotlin BillPreviewActivity ke intent extras ka Dart version.
 class BillDoc {
@@ -33,6 +42,9 @@ class BillDoc {
   final double paid;
   final String paymentMethod;
 
+  /// Wapsi (sale). Ho to [items] / [subtotal] / [total] POORA bill (jaisa becha) hain; net = total - wapsi.
+  final List<BillReturn> returns;
+
   const BillDoc({
     required this.isPurchase,
     required this.ref,
@@ -50,9 +62,15 @@ class BillDoc {
     this.partyPhone = '',
     this.partyId,
     this.paymentMethod = 'Cash',
+    this.returns = const [],
   });
 
-  double get balance => total - paid;
+  double get returnedTotal => returns.fold(0.0, (a, r) => a + r.amount);
+
+  /// Wapsi ke baad bill (baqaya isi par).
+  double get netTotal => total - returnedTotal;
+
+  double get balance => netTotal - paid;
 
   BillDoc copyWith({String? shopName, String? shopOwner, String? shopPhone, String? receiptFooter, String? partyPhone}) => BillDoc(
         isPurchase: isPurchase,
@@ -71,6 +89,7 @@ class BillDoc {
         partyPhone: partyPhone ?? this.partyPhone,
         partyId: partyId,
         paymentMethod: paymentMethod,
+        returns: returns,
       );
 
   /// Plain 32-column text (Copy / WhatsApp).
@@ -109,6 +128,7 @@ class BillDoc {
       paid: paid,
       paymentMethod: paymentMethod,
       netBalance: netBalance,
+      returns: [for (final r in returns) (name: r.name, qty: r.qty, unit: r.unit, amount: r.amount)],
     );
   }
 }

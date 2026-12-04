@@ -130,6 +130,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         partyPhone: d.partyPhone,
         partyId: id,
         paymentMethod: d.paymentMethod,
+        returns: d.returns,
       );
 
   Future<void> _sharePdf() async {
@@ -377,7 +378,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final d = _doc;
-    final due = d.total - d.paid;
+    final due = d.balance;
     // Purchase abhi save/update hui => Kotlin wali "Purchase Saved" screen.
     if (d.isPurchase && widget.justSaved) return _savedPurchase(d);
     final title = d.isPurchase ? Loc.t('Purchase Bill', 'خریداری بل') : Loc.t('Bill Preview', 'بل پری ویو');
@@ -431,7 +432,15 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
             _kv('Total Items', '${d.items.length}'),
             _kv('Subtotal', _m(d.subtotal)),
             if (d.discount > 0.009) _kv('Discount', '-${_m(d.discount)}'),
-            _kv('Total', _m(d.total), bold: true),
+            if (d.returns.isEmpty)
+              _kv('Total', _m(d.total), bold: true)
+            else ...[
+              // Poora bill, phir wapsi minus, phir net (baqaya net par).
+              _kv('Bill', _m(d.total), bold: true),
+              for (final r in d.returns)
+                _kv('Return: ${r.name} ${_q(r.qty)} ${r.unit}', '-${_m(r.amount)}', color: ThemeManager.palette.red),
+              _kv('Net bill', _m(d.netTotal), bold: true),
+            ],
             _kv('Paid (${d.paymentMethod})', _m(d.paid)),
             if (due > 0.009) _kv('Balance Due', _m(due), color: ThemeManager.palette.red),
             if (_partyId != null && _net != null) ...[

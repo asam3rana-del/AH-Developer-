@@ -331,10 +331,18 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
     final sale = await _repo.findSale(s.invoice);
     if (sale == null) return;
     final items = _items[s.invoice] ?? await _repo.itemsForInvoice(s.invoice);
+    // Wapsi wala bill: POORA bill (jaisa becha) chhapo, wapsi neeche minus, baqaya net par.
+    (List<BillLine>, List<ReturnedLine>)? ret;
+    if (!s.isReturned) {
+      try {
+        ret = await _repo.billWithReturns(s.invoice, items);
+      } catch (_) {}
+    }
     if (!mounted) return;
-    await BillPreviewScreen.open(
-      context,
-      BillDoc(
+    final back = ret?.$2 ?? const <ReturnedLine>[];
+    final BillDoc doc;
+    if (back.isEmpty) {
+      doc = BillDoc(
         isPurchase: false,
         ref: sale.invoice,
         date: DateTime.fromMillisecondsSinceEpoch(sale.createdAt),
@@ -347,8 +355,30 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         total: sale.total,
         paid: sale.paid,
         paymentMethod: _methodLabel(sale.paymentMethod),
-      ),
-    );
+      );
+    } else {
+      final full = ret!.$1;
+      final subtotal = full.fold<double>(0, (a, l) => a + l.amount);
+      final returned = back.fold<double>(0, (a, r) => a + r.amount);
+      final billBefore = sale.total + returned;
+      final disc = subtotal - billBefore;
+      doc = BillDoc(
+        isPurchase: false,
+        ref: sale.invoice,
+        date: DateTime.fromMillisecondsSinceEpoch(sale.createdAt),
+        partyName: s.customerName,
+        items: [
+          for (final l in full) BillItem(name: l.product, qty: l.qty, unit: l.unit, rate: l.unitPrice, amount: l.amount),
+        ],
+        subtotal: subtotal,
+        discount: disc > 0.009 ? disc : 0,
+        total: billBefore,
+        paid: sale.paid,
+        paymentMethod: _methodLabel(sale.paymentMethod),
+        returns: [for (final r in back) BillReturn(name: r.product, qty: r.qty, unit: r.unit, amount: r.amount)],
+      );
+    }
+    await BillPreviewScreen.open(context, doc);
   }
 
   String _methodLabel(String m) => m.isEmpty ? '' : m[0].toUpperCase() + m.substring(1);

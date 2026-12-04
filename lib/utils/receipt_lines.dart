@@ -82,13 +82,20 @@ List<ReceiptLine> receiptItems(BillDoc d) => [
 
 /// Totals + footer — sirf aakhri slip par.
 List<ReceiptLine> receiptFooter(BillDoc d, {double? netBalance}) {
-  final due = d.total - d.paid;
+  final due = d.balance;
   return [
     const RlDivider(),
     RlTwoCol('Total Items', '${d.items.length}'),
     RlTwoCol('Subtotal', _r(d.subtotal)),
     if (d.discount > 0.009) RlTwoCol('Discount', '-${_r(d.discount)}'),
-    RlTwoCol('TOTAL', _r(d.total), bold: true),
+    if (d.returns.isEmpty)
+      RlTwoCol('TOTAL', _r(d.total), bold: true)
+    else ...[
+      // Poora bill, phir wapsi minus, phir net (baqaya net par).
+      RlTwoCol('Bill', _r(d.total), bold: true),
+      for (final r in d.returns) RlTwoCol('Return: ${r.name} ${_q(r.qty)} ${r.unit}', '-${_r(r.amount)}'),
+      RlTwoCol('NET BILL', _r(d.netTotal), bold: true),
+    ],
     RlTwoCol('Paid (${d.paymentMethod})', _r(d.paid)),
     if (due > 0.009) RlTwoCol('DUE', _r(due), bold: true),
     if (netBalance != null && d.partyId != null) ...[
