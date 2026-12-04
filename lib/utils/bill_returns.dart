@@ -70,17 +70,34 @@ bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
   return (double.parse((smallestQty / small.smallestPerUnit).toStringAsFixed(3)), small.unit);
 }
 
-/// Ek hi item bill mein do lines mein ho (jaise "1 ctn" aur "12 Bottle"), to wapsi kis line ki thi? `returns` mein
-/// line nahi likhi hoti. Stock wapsi (sab se chhoti units) / wapas qty = 1 line-unit mein kitni chhoti — jis line
-/// ka factor is se mile wahi. Na mile to pehli. [factors]: har candidate line ka factor (0 = pata nahi). PURE.
-int pickReturnLine(List<double> factors, double returnedQty, double smallestBack) {
-  if (factors.length < 2 || returnedQty <= 0 || smallestBack <= 0) return 0;
-  final per = smallestBack / returnedQty;
-  for (var i = 0; i < factors.length; i++) {
-    final f = factors[i];
-    if (f > 0 && (f - per).abs() < 0.0001 * (per < 1 ? 1 : per)) return i;
+/// Ek hi item bill mein do lines mein ho (jaise "1 ctn @474" aur "12 Bottle @40"), to wapsi kis line ki thi?
+/// `returns` mein line nahi likhi hoti, magar raqam / qty = us line ka rate (discount ho to thoda kam). Jis line ka
+/// rate sab se qareeb ho wahi. Koi line rate mein door ho (wapsi wali line poori mit chuki) => null. PURE.
+int? pickReturnLine(List<double> unitPrices, double qty, double amount) {
+  if (unitPrices.isEmpty) return null;
+  if (qty <= 0) return 0;
+  final rate = amount / qty;
+  int? best;
+  var bestScore = double.infinity;
+  for (var i = 0; i < unitPrices.length; i++) {
+    final up = unitPrices[i];
+    if (up <= 0 || rate <= 0) {
+      if (up <= 0 && rate <= 0.0001 && bestScore > 0) {
+        best = i;
+        bestScore = 0;
+      }
+      continue;
+    }
+    final ratio = rate / up;
+    final score = ratio > 1 ? ratio : 1 / ratio;
+    if (score < bestScore) {
+      bestScore = score;
+      best = i;
+    }
   }
-  return 0;
+  // Discount / rounding 2.5 guna tak; is se door = ye line nahi (wapsi wali line mit chuki).
+  if (best == null || bestScore > 2.5) return unitPrices.length == 1 && rate <= 0 ? 0 : null;
+  return best;
 }
 
 /// Line ki unit ka factor: bill par jama ho to wahi, warna product ki ladder se.
@@ -95,43 +112,38 @@ double lineFactor(Product? p, String unit, double stored) {
 }
 
 /// [remaining]: bill ki maujooda lines; [returns]: us bill ki wapsi rows; [products]: barcode => (naam, unit)
-/// un lines ke liye jo poori wapas ho kar bill se mit gayin; [smallestBack]: barcode => wapas stock (chhoti units).
+/// un lines ke liye jo poori wapas ho kar bill se mit gayin.
 /// Wapis: (poora bill jaisa becha tha, wapas lines). Wapsi na ho to (remaining, []).
 (List<BillLine>, List<ReturnedLine>) withReturnsShown(
   List<BillLine> remaining,
   List<ReturnRow> returns, {
   Map<String, (String, String)> products = const {},
   Map<String, Product> productsFull = const {},
-  Map<String, double> smallestBack = const {},
 }) {
   if (returns.isEmpty) return (remaining, const []);
-  final byCode = <String, (double, double)>{};
+  // Har wapsi row ko us ki line par jama karo (ek item ki do lines ho sakti hain: ctn aur Bottle).
+  final perLine = <int, (double, double)>{};
+  final gone = <String, (double, double)>{}; // mit chuki lines: barcode => (qty, raqam)
   for (final r in returns) {
-    final p = byCode[r.barcode] ?? (0.0, 0.0);
-    byCode[r.barcode] = (p.$1 + r.qty, p.$2 + r.amount);
-  }
-  // Har wapas barcode kis line par jama ho (ek item ki do lines ho sakti hain).
-  final target = <int, String>{};
-  for (final e in byCode.entries) {
     final idx = <int>[
       for (var i = 0; i < remaining.length; i++)
-        if (remaining[i].barcode == e.key) i,
+        if (remaining[i].barcode == r.barcode) i,
     ];
-    if (idx.isEmpty) continue;
-    final p = productsFull[e.key];
-    final pick = pickReturnLine(
-      [for (final i in idx) lineFactor(p, remaining[i].unit, remaining[i].factor)],
-      e.value.$1,
-      smallestBack[e.key] ?? 0,
-    );
-    target[idx[pick]] = e.key;
+    final pick = pickReturnLine([for (final i in idx) remaining[i].unitPrice], r.qty, r.amount);
+    if (pick == null) {
+      final g = gone[r.barcode] ?? (0.0, 0.0);
+      gone[r.barcode] = (g.$1 + r.qty, g.$2 + r.amount);
+    } else {
+      final li = idx[pick];
+      final g = perLine[li] ?? (0.0, 0.0);
+      perLine[li] = (g.$1 + r.qty, g.$2 + r.amount);
+    }
   }
   final full = <BillLine>[];
   final back = <ReturnedLine>[];
   for (var i = 0; i < remaining.length; i++) {
     final l = remaining[i];
-    final code = target[i];
-    final r = code == null ? null : byCode.remove(code);
+    final r = perLine[i];
     if (r == null) {
       full.add(l);
       continue;
@@ -150,7 +162,7 @@ double lineFactor(Product? p, String unit, double stored) {
     back.add(ReturnedLine(product: l.product, qty: dq, unit: du, amount: r.$2));
   }
   // Poori wapas ho kar bill se mit chuki lines.
-  for (final e in byCode.entries) {
+  for (final e in gone.entries) {
     final (name, unit) = products[e.key] ?? (e.key, '');
     final (qty, amount) = e.value;
     full.add(BillLine(

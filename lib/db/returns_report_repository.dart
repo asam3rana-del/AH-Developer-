@@ -88,7 +88,7 @@ class ReturnsReportRepository {
     final out = <int, (double, String)>{};
     if (rows.isEmpty) return out;
     final refs = {for (final r in rows) (r['reference'] as String?) ?? ''}.toList();
-    final lines = <String, List<(String, double)>>{}; // "ref|barcode" => [(unit, factor)]
+    final lines = <String, List<(String, double, double)>>{}; // "ref|barcode" => [(unit, factor, rate)]
     final back = <String, double>{};
     final total = <String, double>{};
     final codes = <String>{};
@@ -98,10 +98,10 @@ class ReturnsReportRepository {
       final chunk = refs.sublist(i, i + 400 > refs.length ? refs.length : i + 400);
       final marks = List.filled(chunk.length, '?').join(',');
       for (final r in await db.rawQuery(
-          'SELECT $refCol AS ref, barcode, unit, conversionFactor AS cf FROM $itemsTable WHERE $refCol IN ($marks) ORDER BY id',
+          'SELECT $refCol AS ref, barcode, unit, conversionFactor AS cf, ${isSale ? 'unitPrice' : 'unitCost'} AS rate FROM $itemsTable WHERE $refCol IN ($marks) ORDER BY id',
           chunk)) {
         (lines['${r['ref']}|${r['barcode']}'] ??= [])
-            .add(((r['unit'] as String?) ?? '', (r['cf'] as num?)?.toDouble() ?? 0));
+            .add(((r['unit'] as String?) ?? '', (r['cf'] as num?)?.toDouble() ?? 0, (r['rate'] as num?)?.toDouble() ?? 0));
       }
       for (final r in await db.rawQuery(
           'SELECT reference, barcode, SUM(qty) AS q FROM returns WHERE type = ? AND reference IN ($marks) GROUP BY reference, barcode',
@@ -135,10 +135,11 @@ class ReturnsReportRepository {
       final qty = (r['qty'] as num?)?.toDouble() ?? 0;
       final p = products[code];
       final cands = lines[key] ?? const [];
-      if (cands.isNotEmpty) {
-        final factors = [for (final c in cands) lineFactor(p, c.$1, c.$2)];
-        final i = pickReturnLine(factors, total[key] ?? qty, back[key] ?? 0);
-        out[id] = niceReturnQty(p, qty, cands[i].$1, lineSmallest: factors[i]);
+      final amount = (r['amount'] as num?)?.toDouble() ?? 0;
+      final i = pickReturnLine([for (final c in cands) c.$3], qty, amount);
+      if (i != null) {
+        final f = lineFactor(p, cands[i].$1, cands[i].$2);
+        out[id] = niceReturnQty(p, qty, cands[i].$1, lineSmallest: f);
       } else if (p != null) {
         // Line poori wapas ho kar bill se mit chuki: unit stock wapsi se.
         out[id] = (qty, isSale ? soldUnitFor(p, total[key] ?? qty, back[key] ?? 0) : p.unit);

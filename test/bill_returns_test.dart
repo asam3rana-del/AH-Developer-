@@ -50,8 +50,7 @@ void main() {
       BillLine(barcode: 'w', product: 'Natural water', qty: 3, unit: 'ctn', unitPrice: 450, amount: 1350, factor: 12),
       BillLine(barcode: 'w', product: 'Natural water', qty: 2, unit: 'Bottle', unitPrice: 40, amount: 80, factor: 1),
     ];
-    final (full, back) = withReturnsShown(lines, const [ReturnRow('w', 10, 400)],
-        productsFull: {'w': water}, smallestBack: {'w': 10});
+    final (full, back) = withReturnsShown(lines, const [ReturnRow('w', 10, 400)], productsFull: {'w': water});
     expect(full[0].qty, 3); // ctn line waisi
     expect(full[0].amount, 1350);
     expect(full[1].qty, 12); // Bottle line poori
@@ -60,10 +59,22 @@ void main() {
     expect(back.single.unit, 'Bottle');
   });
 
-  test('pickReturnLine: factor se line', () {
-    expect(pickReturnLine([12, 1], 10, 10), 1);
-    expect(pickReturnLine([12, 1], 0.5, 6), 0);
-    expect(pickReturnLine([12, 1], 10, 0), 0); // stock record nahi => pehli
-    expect(pickReturnLine([12], 10, 10), 0);
+  test('pickReturnLine: rate se line', () {
+    expect(pickReturnLine([474, 40], 10, 400), 1); // 10 @40 => Bottle line
+    expect(pickReturnLine([474, 40], 1, 474), 0);
+    expect(pickReturnLine([474, 40], 10, 360), 1); // discount ke baad bhi
+    expect(pickReturnLine([474], 10, 400), isNull); // ctn line ki nahi => mit chuki line
+    expect(pickReturnLine([], 1, 10), isNull);
+  });
+
+  test('ctn line ki aadhi wapsi Bottle mein (0.833 ctn) => ctn line, "10 Bottle"', () {
+    const water = Product(barcode: 'w', name: 'Natural water', unit: 'ctn', secondaryUnit: 'Bottle', secondaryUnitQty: 12);
+    final lines = [
+      BillLine(barcode: 'w', product: 'Natural water', qty: 2 / 12, unit: 'ctn', unitPrice: 480, amount: 80, factor: 12),
+    ];
+    final (full, back) = withReturnsShown(lines, [ReturnRow('w', 10 / 12, 400)], productsFull: {'w': water});
+    expect(full.single.qty, closeTo(1, 1e-9));
+    expect(back.single.qty, 10);
+    expect(back.single.unit, 'Bottle');
   });
 }
