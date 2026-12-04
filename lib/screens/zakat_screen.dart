@@ -128,8 +128,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
     await _reload();
   }
 
-  Future<void> _recordPayment(ZakatYear y, double remaining) async {
-    final r = await _paymentDialog(y, remaining);
+  Future<void> _recordPayment(ZakatYear y, double remaining, {double? amount, String note = '', DateTime? date}) async {
+    final r = await _paymentDialog(y, remaining, amount: amount, note: note, initialDate: date);
     if (r == null) return;
     await ZakatRepository.instance.savePayment(
       year: y,
@@ -148,7 +148,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
     final label = zakatMonthLabel(y, row.month, urdu: Loc.isUrdu);
     final amountC = TextEditingController(text: row.payable.toStringAsFixed(0));
     final noteC = TextEditingController(text: row.note);
-    final ok = await showDialog<bool>(
+    final ok = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(Loc.t('Edit Month', 'ماہ میں ترمیم')),
@@ -166,20 +166,36 @@ class _ZakatScreenState extends State<ZakatScreen> {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Save', 'محفوظ کریں'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'save'), child: Text(Loc.t('Save', 'محفوظ کریں'))),
+          // Sirf "rakam mukarrar" karna ada karna nahi — yahan se seedha ada bhi.
+          FilledButton(onPressed: () => Navigator.pop(ctx, 'pay'), child: Text(Loc.t('Save & Pay', 'محفوظ کریں اور ادا کریں'))),
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != 'save' && ok != 'pay') return;
     final amt = double.tryParse(amountC.text.trim());
     if (amt == null || amt < 0) {
       _toast(Loc.t('Enter a valid amount', 'صحیح رقم لکھیں'));
       return;
     }
     await ZakatRepository.instance.saveMonthPlan(y, row.month, amt, noteC.text, row.plan);
-    if (mounted) _toast(Loc.t('Month updated', 'ماہ تازہ ہو گیا'));
-    await _reload();
+    if (ok == 'save') {
+      if (mounted) _toast(Loc.t('Month updated', 'ماہ تازہ ہو گیا'));
+      await _reload();
+      return;
+    }
+    // Ada: is mahine ki baqi raqam, tareekh isi mahine mein (aaj se aage nahi).
+    final ms = monthStartMillis(y.startDate, y.endDate, row.month);
+    final me = monthEndMillis(y.startDate, y.endDate, row.month);
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final at = nowMs >= ms && nowMs < me ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(ms < nowMs ? ms : nowMs);
+    final snap = _snap;
+    final remainingYear = snap == null ? 0.0 : ((y.totalPayable - snap.paid) < 0 ? 0.0 : y.totalPayable - snap.paid);
+    final due = amt - row.paid;
+    if (!mounted) return;
+    await _recordPayment(y, remainingYear, amount: due > 0 ? due : amt, note: noteC.text.trim(), date: at);
+    if (mounted) await _reload();
   }
 
   // ------------------------------------------------------------------ dialogs
@@ -255,12 +271,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
     );
   }
 
-  Future<({double amount, String method, String category, String note, DateTime date})?> _paymentDialog(ZakatYear y, double remaining) {
-    final amountC = TextEditingController();
-    final noteC = TextEditingController();
+  Future<({double amount, String method, String category, String note, DateTime date})?> _paymentDialog(ZakatYear y, double remaining,
+      {double? amount, String note = '', DateTime? initialDate}) {
+    final amountC = TextEditingController(text: amount != null && amount > 0 ? amount.toStringAsFixed(0) : '');
+    final noteC = TextEditingController(text: note);
     var method = 'cash';
     var category = '';
-    var date = DateTime.now();
+    var date = initialDate ?? DateTime.now();
     String? err;
     return showDialog<({double amount, String method, String category, String note, DateTime date})>(
       context: context,
@@ -495,15 +512,28 @@ class _ZakatScreenState extends State<ZakatScreen> {
           padding: const EdgeInsets.only(top: 4, bottom: 14),
           child: Text('${(pct * 100).toStringAsFixed(0)}% ${Loc.t('paid', 'ادا شدہ')}', style: TextStyle(fontSize: 11, color: p.textMuted)),
         ),
-        if (remaining > 0.0)
-          Row(children: [
-            Expanded(child: _pill(Loc.t('Record Payment', 'ادائیگی درج کریں'), p.flatPurpleFg, () => _guard(() => _recordPayment(y, remaining)))),
+        if (y.totalPayable <= 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+                Loc.t('Zakat amount is 0 — tap Edit and enter your assets (or Recalculate). You can still record payments.',
+                    'زکوٰۃ کی رقم 0 ہے — Edit دبا کر اثاثے لکھیں (یا دوبارہ حساب کریں)۔ ادائیگی پھر بھی درج ہو سکتی ہے۔'),
+                style: TextStyle(fontSize: 12, color: p.red)),
+          )
+        else if (remaining <= 0.0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text('\u2705 ${Loc.t('Fully paid for this year', 'اس سال کی مکمل ادائیگی ہو چکی ہے')}',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.teal)),
+          ),
+        // Ada karne ka button HAMESHA (zakat andaze se zyada bhi di ja sakti hai; raqam 0 ho to bhi).
+        Row(children: [
+          Expanded(child: _pill(Loc.t('Record Payment', 'ادائیگی درج کریں'), p.flatPurpleFg, () => _guard(() => _recordPayment(y, remaining)))),
+          if (remaining > 0.0) ...[
             const SizedBox(width: 10),
             Expanded(child: _pill(Loc.t('Pay Remaining in Full', 'باقی مکمل ادا کریں'), p.teal, () => _guard(() => _payRemainingInFull(y, remaining)))),
-          ])
-        else
-          Text('\u2705 ${Loc.t('Fully paid for this year', 'اس سال کی مکمل ادائیگی ہو چکی ہے')}',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.teal)),
+          ],
+        ]),
       ]),
     );
   }

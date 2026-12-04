@@ -167,6 +167,24 @@ class ZakatRepository {
     final payRows = await db.query('zakat_payments',
         where: 'zakatYearId = ?', whereArgs: [year.id], orderBy: 'paymentDate DESC, id DESC');
     final payments = payRows.map(ZakatPayment.fromMap).toList();
+    // Cash book / Kharcha se "Zakat" category mein diya gaya bhi ada shuda (Zakat screen wale apne mirror chhor kar,
+    // warna do dafa ginti). Yeh sirf dikhane ke liye — cash pehle hi us kharche se kat chuka hai.
+    final extRows = await db.query('expenses',
+        where: "category = 'Zakat' AND createdAt >= ? AND createdAt < ? "
+            "AND description NOT LIKE 'Zakat payment (%' AND description NOT LIKE 'زکوٰۃ کی ادائیگی (%'",
+        whereArgs: [year.startDate, year.endDate]);
+    for (final r in extRows) {
+      final d = ((r['description'] as String?) ?? '').trim();
+      payments.add(ZakatPayment(
+        zakatYearId: year.id!,
+        amount: (r['amount'] as num?)?.toDouble() ?? 0,
+        method: (r['method'] as String?) ?? 'cash',
+        note: d.isEmpty ? 'Kharcha (Zakat)' : 'Kharcha: $d',
+        paymentDate: (r['createdAt'] as num?)?.toInt() ?? 0,
+        createdAt: (r['createdAt'] as num?)?.toInt() ?? 0,
+      ));
+    }
+    payments.sort((a, b) => b.paymentDate.compareTo(a.paymentDate));
     final paid = payments.fold<double>(0, (a, p) => a + p.amount);
 
     final planRows = await db.query('zakat_month_plans', where: 'zakatYearId = ?', whereArgs: [year.id]);
