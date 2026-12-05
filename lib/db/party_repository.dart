@@ -306,6 +306,10 @@ class PartyRepository {
       paySchedule: paySchedule ?? existing.paySchedule,
       subAccounts: subAccounts ?? existing.subAccounts,
     ));
+    // Naam-war khata band kiya (toMap khali value nahi bhejta) — alag se saaf karo.
+    if (subAccounts != null && subAccounts.isEmpty && existing.subAccounts.isNotEmpty && existing.id != null) {
+      await setCustomerSubAccounts(existing.id!, '');
+    }
     return SavePartyResult.success;
   }
 

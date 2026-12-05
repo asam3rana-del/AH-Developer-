@@ -152,8 +152,12 @@ Future<void> applySales(DatabaseExecutor db, List<SyncDoc> rows, {required int F
         'dirty': 0,
         // Reminder date kisi bhi device par set ho sakti hai; server doc mein na ho to local barqarar.
         'dueDate': _i(row['dueDate']) ?? _i(existing?['dueDate']) ?? 0,
-        // "Kis ke liye" (v39). Purani app ka doc (field hi nahi) => local wala barqarar.
-        'forWhom': row.containsKey('forWhom') ? ((row['forWhom'] as String?) ?? '') : ((existing?['forWhom'] as String?) ?? ''),
+        // "Kis ke liye" (v39). Purani app ka doc (field hi nahi) => local wala barqarar. Na doc mein na local mein
+        // => column ka naam hi na lo (purane schema / test DB par bhi chale).
+        if (row.containsKey('forWhom'))
+          'forWhom': (row['forWhom'] as String?) ?? ''
+        else if (((existing?['forWhom'] as String?) ?? '').isNotEmpty)
+          'forWhom': existing!['forWhom'],
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

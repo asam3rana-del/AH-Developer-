@@ -138,7 +138,8 @@ class Customer {
         // Hamesha (khali bhi): "payment din hatao" ('' save) kaam kare.
         'paySchedule': paySchedule,
         'qistPlan': qistPlan,
-        'subAccounts': subAccounts,
+        // Khali ho to key nahi (purana schema); band karna PartyRepository.setCustomerSubAccounts se.
+        if (subAccounts.isNotEmpty) 'subAccounts': subAccounts,
         'serverId': serverId,
         'updatedAt': updatedAt,
         'dirty': dirty ? 1 : 0,

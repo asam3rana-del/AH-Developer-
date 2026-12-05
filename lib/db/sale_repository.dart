@@ -700,6 +700,10 @@ class SaleRepository {
       if (original != null) {
         // True in-place UPDATE keyed by invoice (never delete + re-insert).
         await txn.update('sales', sale.toMap(), where: 'invoice=?', whereArgs: [invoice]);
+        // Edit par "kis ke liye" hataya gaya (toMap khali naam nahi bhejta).
+        if (sale.forWhom.isEmpty && original.forWhom.isNotEmpty) {
+          await txn.update('sales', {'forWhom': ''}, where: 'invoice=?', whereArgs: [invoice]);
+        }
       } else {
         await txn.insert('sales', sale.toMap());
       }

@@ -53,7 +53,8 @@ class Sale {
         'updatedAt': updatedAt,
         'dirty': dirty ? 1 : 0,
         'dueDate': dueDate,
-        'forWhom': forWhom,
+        // Khali ho to key hi nahi (purane schema wale DB / tests par bhi insert chale). Naam hatana: SaleRepository.
+        if (forWhom.isNotEmpty) 'forWhom': forWhom,
       };
 
   factory Sale.fromMap(Map<String, Object?> m) => Sale(
