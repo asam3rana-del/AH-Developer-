@@ -92,8 +92,8 @@ jobs:
         run: |
           # pipefail: tee ke bawajood analyze ka error build roke.
           set -o pipefail
-          # Warnings abhi build nahi rokti (purani ~34 saaf ho rahi hain) — Summary mein list.
-          flutter analyze --no-fatal-infos --no-fatal-warnings | tee /tmp/analyze.txt
+          # 2026-12-02: 33 purani warnings saaf, Build #752 par sahi ginti = 0. Ab nayi warning build rokti hai (infos nahi).
+          flutter analyze --no-fatal-infos | tee /tmp/analyze.txt
 
       # Ginti + list Summary mein. (analyze line ke shuru mein spaces kam / zyada hote hain — `^ *`.)
       - name: Analyzer warnings (ginti)
@@ -120,10 +120,9 @@ jobs:
       - name: flutter test
         run: flutter test --reporter expanded --exclude-tags smoke
 
-      # Screens kholne wale smoke tests (test/smoke/). Abhi naye hain: fail hon to sirf warning, release nahi rukti.
-      # Kuch builds tak green rahein to `continue-on-error` hata kar inhein bhi gate bana dein.
+      # Screens kholne wale smoke tests (test/smoke/). Ab GATE hain: koi screen khulte hi crash ho to build rukti hai.
+      # (Overflow sirf [OVERFLOW] log hota hai — test font asal font se chaura hai.)
       - name: flutter test (smoke — screens khulti hain)
-        continue-on-error: true
         run: flutter test --reporter expanded --tags smoke
 
   build-ios:
