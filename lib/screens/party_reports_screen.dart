@@ -7,6 +7,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart' show formatQty;
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors PartyReportsActivity.kt.
 ///
@@ -50,7 +51,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
   Color get _teal => _p.flatTealFg;
   Color get _red => _p.red;
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

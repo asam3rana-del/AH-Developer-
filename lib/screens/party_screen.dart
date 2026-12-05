@@ -18,6 +18,7 @@ import '../utils/loc.dart';
 import '../widgets/party_avatar.dart';
 import 'edit_party_dialog.dart';
 import 'followup_sheets.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors PartyActivity.kt — "Customers & Suppliers": add / edit / delete, search, "Dues only",
 /// tap-for-history, call, plus the maintenance chips (Fix Balances, Merge Duplicates, Cleanup
@@ -110,7 +111,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
       ..showSnackBar(SnackBar(content: Text(msg), duration: Duration(seconds: seconds)));
   }
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   Color get _customerAccent => ThemeManager.palette.flatPinkFg;
   Color get _supplierAccent => ThemeManager.palette.flatCoralFg;

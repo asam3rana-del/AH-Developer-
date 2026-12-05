@@ -190,19 +190,6 @@ bool _countedInRecord(FollowUpState st, int today) {
 
 enum WasooliFilter { all, late, today, week }
 
-bool wasooliMatches(WasooliFilter f, WasooliRow r) {
-  switch (f) {
-    case WasooliFilter.all:
-      return true;
-    case WasooliFilter.late:
-      return r.urgency == WasooliUrgency.late;
-    case WasooliFilter.today:
-      return r.urgency == WasooliUrgency.today;
-    case WasooliFilter.week:
-      return r.urgency != WasooliUrgency.late && r.date < r.today + 7 * _dayMs;
-  }
-}
-
 /// Tarteeb: Late (zyada din pehle, phir zyada raqam), Aaj (zyada raqam), Aage (qareeb tareekh). Aaj jin se baat ho
 /// chuki wo apne hisse mein neeche.
 List<WasooliRow> sortWasooli(Iterable<WasooliRow> rows) {

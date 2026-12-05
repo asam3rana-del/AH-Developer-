@@ -13,6 +13,7 @@ import '../widgets/party_avatar.dart';
 import '../widgets/permission_guard.dart';
 import '../services/collection_actions.dart';
 import 'followup_sheets.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors DueRemindersActivity.kt.
 ///
@@ -75,7 +76,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
   Color get _red => _p.red;
   Color get _teal => _p.flatTealFg;
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

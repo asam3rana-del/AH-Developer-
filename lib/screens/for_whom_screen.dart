@@ -6,6 +6,7 @@ import '../services/whatsapp_sender.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'payments_screen.dart' show showPaymentDialog;
+import '../utils/money_format.dart';
 
 /// Customer (cook / caterer / thekedar) ka naam-war hisaab: kis party ke liye kitna maal gaya, kitna mila, kitna
 /// baqi. Har naam par "Wasooli" (usi naam ke bills par lagti hai) aur poora hisaab WhatsApp par.
@@ -41,7 +42,7 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
     }
   }
 
-  String _rs(double v) => 'Rs ${NumberFormat('#,##0').format(v.round())}';
+  String _rs(double v) => rsText(v);
 
   Future<void> _receive(ForWhomRow r) async {
     final ok = await showPaymentDialog(context,

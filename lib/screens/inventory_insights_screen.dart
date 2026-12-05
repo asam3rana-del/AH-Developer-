@@ -8,6 +8,7 @@ import '../models/stock_movement.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors InventoryInsightsActivity.kt — 4 reports ek tab switcher ke peeche:
 /// Reorder Suggestions, Damage / Loss, Profit Margin per Item, Fast / Slow Movers.
@@ -108,7 +109,7 @@ class _InsightsBodyState extends State<_InsightsBody> {
     _load();
   }
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   BoxDecoration _box(AppPalette p, double r) => BoxDecoration(
         color: p.cardWhite,

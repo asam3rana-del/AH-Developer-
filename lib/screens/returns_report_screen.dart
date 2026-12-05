@@ -10,6 +10,7 @@ import '../services/permissions.dart';
 import '../theme/theme_manager.dart';
 import '../utils/bill_text.dart';
 import '../utils/loc.dart';
+import '../utils/money_format.dart';
 
 /// Ek return event (ek bill ki ek dafa ki wapsi) ki lines.
 class _ReturnEvent {
@@ -80,7 +81,7 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
   int _seq = 0;
 
   AppPalette get _p => ThemeManager.palette;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

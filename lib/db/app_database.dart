@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 41;
+  static const _dbVersion = 42;
 
   Database? _db;
 
@@ -259,7 +259,9 @@ class AppDatabase {
         createdAt INTEGER NOT NULL,
         serverId TEXT,
         updatedAt INTEGER NOT NULL DEFAULT 0,
-        dirty INTEGER NOT NULL DEFAULT 1
+        dirty INTEGER NOT NULL DEFAULT 1,
+        unit TEXT NOT NULL DEFAULT '',
+        lineFactor REAL NOT NULL DEFAULT 0
       )
     ''');
 
@@ -610,6 +612,12 @@ class AppDatabase {
       for (final sql in _perfIndexesSql) {
         await db.execute(sql);
       }
+    }
+    if (oldVersion < 42) {
+      // v42: wapsi par bill line ki unit + factor (1 unit = kitni chhoti). Pehle sirf barcode tha, is liye ek item
+      // ki do lines (ctn / Bottle) mein wapsi ka andaza lagana parta tha. Purani rows '' / 0 => wahi andaza.
+      await _addColumnIfMissing(db, 'returns', 'unit', "TEXT NOT NULL DEFAULT ''");
+      await _addColumnIfMissing(db, 'returns', 'lineFactor', 'REAL NOT NULL DEFAULT 0');
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test

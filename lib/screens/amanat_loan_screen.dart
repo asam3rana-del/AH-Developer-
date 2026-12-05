@@ -10,6 +10,7 @@ import '../utils/loc.dart';
 import '../widgets/premium_header.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/contact_pick_button.dart';
+import '../utils/money_format.dart';
 
 /// Dashboard ki "Amanat / Loan" screen.
 ///
@@ -43,7 +44,7 @@ class _BodyState extends State<_Body> with WidgetsBindingObserver {
 
   AppPalette get _p => ThemeManager.palette;
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

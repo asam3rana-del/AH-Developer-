@@ -7,6 +7,7 @@ import 'app_database.dart';
 import 'party_dashboard_repository.dart';
 import 'reports_repository.dart' show ReportPeriod, reportRangeFor;
 import 'user_repository.dart';
+import '../utils/money_format.dart';
 
 /// Ports the data side of MainActivity.kt (dashboard).
 ///
@@ -18,7 +19,7 @@ import 'user_repository.dart';
 int dashboardColumns(double widthDp) => widthDp >= 900 ? 4 : (widthDp >= 600 ? 3 : 2);
 
 /// Kotlin "Rs %.2f" ya tap-to-hide par "Rs ••••••".
-String dashboardAmount(double v, {bool hidden = false}) => hidden ? 'Rs ••••••' : 'Rs ${v.round()}';
+String dashboardAmount(double v, {bool hidden = false}) => hidden ? 'Rs ••••••' : rsText(v);
 
 /// Live search: matchesQuery (name + searchTag), pehle [limit] (Kotlin take(6)). Khali query = kuch nahi.
 List<Product> dashboardSearch(List<Product> all, String query, {int limit = 6}) {

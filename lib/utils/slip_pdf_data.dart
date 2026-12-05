@@ -284,29 +284,6 @@ SlipPdfData statementSlipData({
   );
 }
 
-// ---------------------------------------------------------------- Party summary
-
-SlipPdfData partySummarySlipData({
-  required double toGet,
-  required double toGive,
-  String shopName = '',
-  String shopPhone = '',
-  DateTime? now,
-}) {
-  return SlipPdfData(
-    title: 'PARTY SUMMARY',
-    shopName: shopName,
-    shopPhone: shopPhone,
-    meta: [SlipKv('Date', slipDate(now ?? DateTime.now()))],
-    blocks: [
-      SlipBlock(lines: [
-        SlipKv("You'll Get", slipMoney(toGet), bold: true, argb: 0xFF0F9B8E),
-        SlipKv("You'll Give", slipMoney(toGive), bold: true, argb: 0xFFD64545),
-      ]),
-    ],
-  );
-}
-
 // ---------------------------------------------------------------- Purchase
 
 SlipPdfData purchaseSlipData({

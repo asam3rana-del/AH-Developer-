@@ -7,6 +7,7 @@ import '../db/shop_rent_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/contact_pick_button.dart';
+import '../utils/money_format.dart';
 
 /// Shop Rents — jo dukaneen hum kiraye par lete hain: har dukaan ka malik, mahana rent, advance, advance se rent
 /// katna, saal baad rent badalna, history aur mahine ki report. Admin/Manager (RoleGuard se kholein).
@@ -60,7 +61,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
       ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  String _rs(double v) => 'Rs ${NumberFormat('#,##0').format(v.round())}';
+  String _rs(double v) => rsText(v);
 
   /// Koi bhi kaam chalao: double-tap se bachao, ghalti dikhao, phir list taaza karo.
   Future<void> _run(Future<void> Function() job, {String? ok}) async {

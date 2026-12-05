@@ -116,4 +116,3 @@ Future<void> sendWasooliReport(BuildContext context, {WasooliDay? day, bool chan
 /// Report ka number badalna (lambi dabane par).
 Future<void> changeWasooliReportNumber(BuildContext context) => sendWasooliReport(context, changeNumber: true);
 
-String wasooliReportHint() => Loc.t('Send today\'s report on WhatsApp', 'آج کی رپورٹ واٹس ایپ پر');

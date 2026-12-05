@@ -10,6 +10,7 @@ import '../utils/expiry.dart';
 import '../utils/loc.dart';
 import '../services/permissions.dart';
 import 'expiry_claim_screen.dart';
+import '../utils/money_format.dart';
 
 /// Expiry report: jo maal expire ho chuka ya [expiryWarnDays] din mein hone wala hai (sirf jis ka stock hai).
 /// Pehle sab se pehle wala. Admin / Manager ko cost par qeemat bhi (kitna nuqsan ho sakta hai).
@@ -44,7 +45,7 @@ class _ExpiryReportScreenState extends State<ExpiryReportScreen> {
 
   double _value(Product p) => p.stock * costPerSmallestOf(p.cost, p.smallestUnitFactor());
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   String _when(ExpiryRow r) {
     if (r.daysLeft < 0) {

@@ -25,7 +25,7 @@ void main() {
   group('dashboardAmount', () {
     test('Rs %.2f', () {
       expect(dashboardAmount(0), 'Rs 0');
-      expect(dashboardAmount(1234.5), 'Rs 1235');
+      expect(dashboardAmount(1234.5), 'Rs 1,235');
     });
     test('tap-to-hide', () {
       expect(dashboardAmount(1234.5, hidden: true), 'Rs ••••••');

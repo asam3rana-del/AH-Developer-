@@ -1064,6 +1064,8 @@ class SaleRepository {
           qty: si.qty,
           amount: retAmount,
           createdAt: now,
+          unit: si.unit,
+          lineFactor: si.conversionFactor,
         );
         final retId = await txn.insert('returns', ret.toMap());
         await _enqueueSync(txn, 'return', retId.toString(), 'create', ret.toMap());
@@ -1204,6 +1206,8 @@ class SaleRepository {
           qty: qty,
           amount: retAmount,
           createdAt: now,
+          unit: si.unit,
+          lineFactor: si.conversionFactor,
         );
         final retId = await txn.insert('returns', ret.toMap());
         await _enqueueSync(txn, 'return', retId.toString(), 'create', ret.toMap());

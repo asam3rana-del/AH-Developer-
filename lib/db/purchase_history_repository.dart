@@ -454,7 +454,15 @@ class PurchaseHistoryRepository {
           await _enqueueProduct(txn, item.barcode);
         }
 
-        final ret = ReturnLine(reference: billNo, type: 'purchase', barcode: item.barcode, qty: qty, amount: amount, createdAt: now);
+        final ret = ReturnLine(
+            reference: billNo,
+            type: 'purchase',
+            barcode: item.barcode,
+            qty: qty,
+            amount: amount,
+            createdAt: now,
+            unit: item.unit,
+            lineFactor: item.conversionFactor);
         final retId = await txn.insert('returns', ret.toMap());
         await _enqueue(txn, 'return', '$retId', 'create', ret.toMap());
 

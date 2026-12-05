@@ -20,6 +20,7 @@ import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors ReportsActivity.kt.
 ///
@@ -61,7 +62,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
   bool _started = false;
 
   AppPalette get _p => ThemeManager.palette;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
   String _qty(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
   @override

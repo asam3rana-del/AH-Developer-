@@ -18,6 +18,7 @@ import '../utils/sale_cart.dart' show formatQty;
 import '../widgets/premium_header.dart';
 import '../widgets/slip_share.dart';
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// "Aaj ke Bills" — ek din ki saari alag alag (Quick Sale) sales har customer ke ek bill ki tarah,
 /// saath mein pichla balance aur aaj ka balance. Sales/stock/balance ko koi tabdeeli nahi: sirf dikhana,
@@ -144,7 +145,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
     }
   }
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
   Color _balColor(double v) => v < 0 ? _p.red : _p.flatTealFg;
 
   @override

@@ -6,6 +6,7 @@ import '../models/due_followup.dart';
 import '../models/wasooli_plan.dart';
 import '../services/collection_actions.dart';
 import '../utils/loc.dart';
+import '../utils/money_format.dart';
 
 /// Wasooli ki do chhoti sheets:
 ///  * [askBaqiKabDega] — payment ke baad: "Baqi Rs X kab dega?" (Kal / 3 din / 1 hafta / Mahine ke aakhir / koi aur).
@@ -16,16 +17,7 @@ const _blueInk = Color(0xFF1E3A8A);
 const _green = Color(0xFF15803D);
 const _red = Color(0xFFB91C1C);
 
-String wasooliRs(double v) {
-  final n = v.round().abs();
-  final s = n.toString();
-  final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
-    b.write(s[i]);
-  }
-  return 'Rs ${v < 0 ? '-' : ''}$b';
-}
+String wasooliRs(double v) => rsText(v);
 
 const _monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

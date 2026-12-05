@@ -26,9 +26,6 @@ String _two(int v) => v.toString().padLeft(2, '0');
 /// `2026-10`
 String billMonthKey(int year, int month) => '$year-${_two(month)}';
 
-/// DateTime se `YYYY-MM`.
-String billMonthOf(DateTime d) => billMonthKey(d.year, d.month);
-
 /// [year]/[month] ka agla mahina (month 12 ke baad agla saal).
 ({int year, int month}) billNextMonth(int year, int month) =>
     month == 12 ? (year: year + 1, month: 1) : (year: year, month: month + 1);

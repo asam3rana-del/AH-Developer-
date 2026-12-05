@@ -96,6 +96,10 @@ class ReturnLine {
   final double amount;
   final int createdAt;
 
+  /// Bill line ki unit aur factor (1 unit = kitni sab se chhoti) — [qty] isi unit mein. DB v42; purani rows ''/0.
+  final String unit;
+  final double lineFactor;
+
   const ReturnLine({
     this.id,
     required this.reference,
@@ -104,6 +108,8 @@ class ReturnLine {
     required this.qty,
     required this.amount,
     required this.createdAt,
+    this.unit = '',
+    this.lineFactor = 0,
   });
 
   Map<String, Object?> toMap() => {
@@ -114,6 +120,9 @@ class ReturnLine {
         'qty': qty,
         'amount': amount,
         'createdAt': createdAt,
+        // Khali / 0 ho to key nahi (purane schema wale DB par insert chale).
+        if (unit.isNotEmpty) 'unit': unit,
+        if (lineFactor > 0) 'lineFactor': lineFactor,
       };
 
   factory ReturnLine.fromMap(Map<String, Object?> m) => ReturnLine(
@@ -124,6 +133,8 @@ class ReturnLine {
         qty: (m['qty'] as num).toDouble(),
         amount: (m['amount'] as num).toDouble(),
         createdAt: (m['createdAt'] as num).toInt(),
+        unit: (m['unit'] as String?) ?? '',
+        lineFactor: (m['lineFactor'] as num?)?.toDouble() ?? 0,
       );
 }
 

@@ -11,6 +11,7 @@ import '../services/session.dart';
 import '../services/whatsapp_sender.dart';
 import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
+import '../utils/money_format.dart';
 
 /// Home-screen "Payments" tile (Kotlin: PartyDashboardActivity quickPayment +
 /// PartyTransactionActivity.showPaymentDialog + PaymentsReportActivity).
@@ -71,7 +72,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   }
 }
 
-String _rs(num v) => 'Rs ${v.round()}';
+String _rs(num v) => rsText(v);
 
 // ---------------------------------------------------------------------------
 // Payment dialog (Receive / Make / Edit)

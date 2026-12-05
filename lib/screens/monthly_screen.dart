@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors MonthlySalesPurchaseActivity.kt — "Sale vs Purchase — Month/Year".
 ///
@@ -51,7 +52,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
   int _seq = 0;
 
   AppPalette get _p => ThemeManager.palette;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

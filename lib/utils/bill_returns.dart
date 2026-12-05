@@ -42,10 +42,14 @@ class ReturnedLine {
 }
 
 class ReturnRow {
-  const ReturnRow(this.barcode, this.qty, this.amount);
+  const ReturnRow(this.barcode, this.qty, this.amount, {this.unit = '', this.factor = 0});
   final String barcode;
   final double qty;
   final double amount;
+
+  /// Bill line ki unit / factor jis se wapsi hui (DB v42). '' = purani row => rate se andaza.
+  final String unit;
+  final double factor;
 }
 
 bool _whole(double v) => (v - v.roundToDouble()).abs() < 1e-6;
@@ -122,19 +126,28 @@ double lineFactor(Product? p, String unit, double stored) {
 }) {
   if (returns.isEmpty) return (remaining, const []);
   // Har wapsi row ko us ki line par jama karo (ek item ki do lines ho sakti hain: ctn aur Bottle).
+  // Nayi rows par line ki unit likhi hoti hai => wahi line; purani rows => rate se andaza.
   final perLine = <int, (double, double)>{};
-  final gone = <String, (double, double)>{}; // mit chuki lines: barcode => (qty, raqam)
+  final gone = <String, (String, String, double, double, double)>{}; // mit chuki: key => (barcode, unit, qty, raqam, factor)
+  String key(String u) => u.trim().toLowerCase();
   for (final r in returns) {
-    final idx = <int>[
+    var idx = <int>[
       for (var i = 0; i < remaining.length; i++)
         if (remaining[i].barcode == r.barcode) i,
     ];
-    final pick = pickReturnLine([for (final i in idx) remaining[i].unitPrice], r.qty, r.amount);
-    if (pick == null) {
-      final g = gone[r.barcode] ?? (0.0, 0.0);
-      gone[r.barcode] = (g.$1 + r.qty, g.$2 + r.amount);
+    int? li;
+    if (r.unit.isNotEmpty) {
+      idx = [for (final i in idx) if (key(remaining[i].unit) == key(r.unit)) i];
+      if (idx.isNotEmpty) li = idx[pickReturnLine([for (final i in idx) remaining[i].unitPrice], r.qty, r.amount) ?? 0];
     } else {
-      final li = idx[pick];
+      final pick = pickReturnLine([for (final i in idx) remaining[i].unitPrice], r.qty, r.amount);
+      if (pick != null) li = idx[pick];
+    }
+    if (li == null) {
+      final k = '${r.barcode}|${key(r.unit)}';
+      final g = gone[k];
+      gone[k] = (r.barcode, r.unit, (g?.$3 ?? 0) + r.qty, (g?.$4 ?? 0) + r.amount, r.factor);
+    } else {
       final g = perLine[li] ?? (0.0, 0.0);
       perLine[li] = (g.$1 + r.qty, g.$2 + r.amount);
     }
@@ -162,18 +175,21 @@ double lineFactor(Product? p, String unit, double stored) {
     back.add(ReturnedLine(product: l.product, qty: dq, unit: du, amount: r.$2));
   }
   // Poori wapas ho kar bill se mit chuki lines.
-  for (final e in gone.entries) {
-    final (name, unit) = products[e.key] ?? (e.key, '');
-    final (qty, amount) = e.value;
+  for (final g in gone.values) {
+    final (code, rUnit, qty, amount, factor) = g;
+    final (name, guessUnit) = products[code] ?? (code, '');
+    final unit = rUnit.isNotEmpty ? rUnit : guessUnit;
     full.add(BillLine(
-      barcode: e.key,
+      barcode: code,
       product: name,
       qty: qty,
       unit: unit,
       unitPrice: qty > 0 ? amount / qty : amount,
       amount: amount,
+      factor: factor,
     ));
-    back.add(ReturnedLine(product: name, qty: qty, unit: unit, amount: amount));
+    final (dq, du) = rUnit.isNotEmpty ? niceReturnQty(productsFull[code], qty, unit, lineSmallest: factor) : (qty, unit);
+    back.add(ReturnedLine(product: name, qty: dq, unit: du, amount: amount));
   }
   return (full, back);
 }
@@ -206,7 +222,8 @@ Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>
     final chunk = list.sublist(i, i + 400 > list.length ? list.length : i + 400);
     final marks = List.filled(chunk.length, '?').join(',');
     final rows = await db.rawQuery(
-      "SELECT reference, barcode, qty, amount FROM returns WHERE type = 'sale' AND reference IN ($marks) ORDER BY id",
+      // SELECT *: v42 ke unit / lineFactor (purane schema par bhi chale).
+      "SELECT * FROM returns WHERE type = 'sale' AND reference IN ($marks) ORDER BY id",
       chunk,
     );
     for (final r in rows) {
@@ -216,6 +233,8 @@ Future<(Map<String, List<ReturnRow>>, Map<String, Map<String, (String, String)>>
         code,
         (r['qty'] as num?)?.toDouble() ?? 0,
         (r['amount'] as num?)?.toDouble() ?? 0,
+        unit: (r['unit'] as String?) ?? '',
+        factor: (r['lineFactor'] as num?)?.toDouble() ?? 0,
       ));
     }
     final mv = await db.rawQuery(

@@ -18,6 +18,7 @@ import '../utils/loc.dart';
 import '../widgets/return_qty_dialog.dart';
 import 'purchase_screen.dart';
 import '../widgets/permission_guard.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors PurchaseHistoryActivity.kt.
 ///
@@ -65,7 +66,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
 
   AppPalette get _p => ThemeManager.palette;
   Color get _green => const Color(0xFF1E9E6B);
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
   String _qty(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
   @override

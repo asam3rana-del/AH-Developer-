@@ -11,6 +11,7 @@ import '../models/product.dart';
 import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors StockReportActivity.kt.
 ///
@@ -42,7 +43,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
 
   AppPalette get _p => ThemeManager.palette;
   bool get _showCost => Session.isAdminOrManager;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {

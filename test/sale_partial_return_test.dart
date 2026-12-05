@@ -93,6 +93,9 @@ void main() {
     final itemId = n((await db.query('sale_items', where: 'invoice=?', whereArgs: [invoice])).single, 'id').toInt();
 
     await SaleRepository.instance.returnSaleItems(invoice, {itemId: 1});
+    // v42: wapsi row par bill line ki unit.
+    final retRow = (await db.query('returns', where: 'reference = ?', whereArgs: [invoice])).single;
+    expect(retRow['unit'], 'pcs');
 
     final sale = (await db.query('sales', where: 'invoice=?', whereArgs: [invoice])).single;
     expect(sale['status'], 'active');

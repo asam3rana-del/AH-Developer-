@@ -27,6 +27,7 @@ import 'sale_screen.dart';
 import 'settings_screen.dart';
 import '../services/permissions.dart';
 import '../services/extra_tools.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors PartyDashboardActivity.kt (+ PartyQuickAddMenu.kt ka "+" menu, chhota hissa).
 ///
@@ -167,7 +168,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
 
   // ------------------------------------------------------------------ helpers
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   void _toast(String msg) {
     if (!mounted) return;

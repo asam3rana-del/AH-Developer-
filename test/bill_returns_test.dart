@@ -77,4 +77,34 @@ void main() {
     expect(back.single.qty, 10);
     expect(back.single.unit, 'Bottle');
   });
+
+  test('v42: wapsi par unit likhi => wahi line (rate kuch bhi ho)', () {
+    const water = Product(barcode: 'w', name: 'Natural water', unit: 'ctn', secondaryUnit: 'Bottle', secondaryUnitQty: 12);
+    final lines = [
+      BillLine(barcode: 'w', product: 'Natural water', qty: 3, unit: 'ctn', unitPrice: 40, amount: 120, factor: 12),
+      BillLine(barcode: 'w', product: 'Natural water', qty: 2, unit: 'Bottle', unitPrice: 40, amount: 80, factor: 1),
+    ];
+    // Rate dono ka 40 — andaza ghalat ho sakta tha; unit se pakka.
+    final (full, back) = withReturnsShown(lines, const [ReturnRow('w', 10, 400, unit: 'Bottle', factor: 1)],
+        productsFull: {'w': water});
+    expect(full[0].qty, 3);
+    expect(full[1].qty, 12);
+    expect(back.single.unit, 'Bottle');
+  });
+
+  test('v42: poori line mit chuki, unit row se', () {
+    const water = Product(barcode: 'w', name: 'Natural water', unit: 'ctn', secondaryUnit: 'Bottle', secondaryUnitQty: 12);
+    final (full, back) = withReturnsShown(
+      [BillLine(barcode: 'w', product: 'Natural water', qty: 1, unit: 'ctn', unitPrice: 474, amount: 474, factor: 12)],
+      const [ReturnRow('w', 6, 240, unit: 'Bottle', factor: 1)],
+      products: {'w': ('Natural water', 'ctn')},
+      productsFull: {'w': water},
+    );
+    expect(full, hasLength(2));
+    expect(full[0].qty, 1); // ctn line ko nahi chhua
+    expect(full[1].unit, 'Bottle');
+    expect(full[1].qty, 6);
+    expect(back.single.qty, 6);
+    expect(back.single.unit, 'Bottle');
+  });
 }

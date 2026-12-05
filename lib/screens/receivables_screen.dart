@@ -9,6 +9,7 @@ import '../utils/loc.dart';
 import '../widgets/party_avatar.dart';
 import '../widgets/permission_guard.dart';
 import '../widgets/premium_header.dart';
+import '../utils/money_format.dart';
 
 /// Receivables: customers se kitna lena hai, aur wo paisa KITNE DIN SE phansa hai.
 ///
@@ -73,7 +74,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
     }
   }
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   String _bucketLabel(AgingBucket b) {
     switch (b) {

@@ -8,6 +8,7 @@ import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/input_validation.dart';
 import '../utils/loc.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors CashRegisterActivity.kt — daily till: OPEN with an opening
 /// cash/bank balance (carried forward from the last CLOSED register), watch
@@ -48,7 +49,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
     super.dispose();
   }
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   Future<void> _refresh() async {
     final today = await CashRegisterRepository.instance.loadToday();

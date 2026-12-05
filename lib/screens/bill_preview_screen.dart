@@ -17,6 +17,7 @@ import '../utils/slip_pdf_data.dart';
 import '../utils/slip_text.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
+import '../utils/money_format.dart';
 
 /// Kotlin BillPreviewActivity: bill ka receipt-jaisa preview + PRINT (Bluetooth), WhatsApp par bhejein,
 /// DONE, aur (naye bill ke baad) "+ NAYI SALE / PURCHASE BILL".
@@ -179,7 +180,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     }
   }
 
-  String _m(double v) => 'Rs ${v.round()}';
+  String _m(double v) => rsText(v);
   String _q(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
   Widget _kv(String k, String v, {bool bold = false, Color? color}) => Padding(

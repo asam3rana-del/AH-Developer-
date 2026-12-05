@@ -20,6 +20,7 @@ import 'bill_preview_screen.dart';
 import '../utils/loc.dart';
 import '../widgets/return_qty_dialog.dart';
 import 'sale_screen.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors SaleHistoryActivity.kt.
 ///
@@ -57,7 +58,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
 
   AppPalette get _p => ThemeManager.palette;
   bool get _admin => Session.isAdmin;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
   String _qty(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
   @override

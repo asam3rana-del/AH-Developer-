@@ -555,6 +555,9 @@ Future<void> applyReturns(DatabaseExecutor db, List<SyncDoc> rows, {required int
       'serverId': serverId,
       'updatedAt': _i(row['updatedAt']) ?? createdAt,
       'dirty': 0,
+      // v42 (purane doc mein nahi hota).
+      if ((_s(row['unit']) ?? '').isNotEmpty) 'unit': _s(row['unit']),
+      if ((_d(row['lineFactor']) ?? 0) > 0) 'lineFactor': _d(row['lineFactor']),
     });
   }
 }

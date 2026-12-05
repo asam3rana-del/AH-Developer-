@@ -263,6 +263,9 @@ class SyncQueueHelper {
         'qty': r['qty'],
         'amount': r['amount'],
         'createdAt': r['createdAt'],
+        // v42: bill line ki unit / factor (purani row ya purana schema => nahi bhejte).
+        if (((r['unit'] as String?) ?? '').isNotEmpty) 'unit': r['unit'],
+        if (((r['lineFactor'] as num?) ?? 0) > 0) 'lineFactor': r['lineFactor'],
       });
 
   static Map<String, Object?> shellCustomerPayload(Map<String, Object?> c) => _stamp({

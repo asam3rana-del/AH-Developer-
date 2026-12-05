@@ -51,7 +51,7 @@ class ReturnsReportRepository {
     final db = await AppDatabase.instance.database;
     final isSale = type == 'sale';
     final rows = await db.rawQuery('''
-      SELECT r.id AS id, r.reference AS reference, r.barcode AS barcode, r.qty AS qty, r.amount AS amount, r.createdAt AS createdAt,
+      SELECT r.id AS id, r.reference AS reference, r.barcode AS barcode, r.qty AS qty, r.unit AS rUnit, r.lineFactor AS rFactor, r.amount AS amount, r.createdAt AS createdAt,
              COALESCE((SELECT name FROM products WHERE barcode = r.barcode), r.barcode) AS itemName,
              ${isSale ? "COALESCE((SELECT c.name FROM sales s JOIN customers c ON c.id = s.customerId WHERE s.invoice = r.reference), 'Walk-in')" : "COALESCE((SELECT sp.name FROM purchases p JOIN suppliers sp ON sp.id = p.supplierId WHERE p.billNo = r.reference), 'Cash Purchase')"} AS partyName,
              COALESCE((SELECT ${isSale ? 'unit FROM sale_items WHERE invoice' : 'unit FROM purchase_items WHERE billNo'} = r.reference AND barcode = r.barcode LIMIT 1), '') AS unit,
@@ -134,6 +134,12 @@ class ReturnsReportRepository {
       final key = '${r['reference']}|$code';
       final qty = (r['qty'] as num?)?.toDouble() ?? 0;
       final p = products[code];
+      // v42: wapsi par line ki unit likhi hai => seedha wahi (andaze ki zaroorat nahi).
+      final rUnit = (r['rUnit'] as String?) ?? '';
+      if (rUnit.isNotEmpty) {
+        out[id] = niceReturnQty(p, qty, rUnit, lineSmallest: (r['rFactor'] as num?)?.toDouble() ?? 0);
+        continue;
+      }
       final cands = lines[key] ?? const [];
       final amount = (r['amount'] as num?)?.toDouble() ?? 0;
       final i = pickReturnLine([for (final c in cands) c.$3], qty, amount);

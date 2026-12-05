@@ -257,18 +257,6 @@ String whatsAppDigits(String phone) {
   return digits;
 }
 
-/// Party ke kul baqi (Party Dashboard jaisa): us party ki sab non-advance rows (bills + previous balance) ka jod.
-/// Walk-in (partyId null) ka total nahi banta.
-Map<int, double> partyDueTotals(Iterable<DueBill> bills) {
-  final out = <int, double>{};
-  for (final b in bills) {
-    final id = b.partyId;
-    if (id == null || b.isAdvance) continue;
-    out[id] = (out[id] ?? 0.0) + b.due;
-  }
-  return out;
-}
-
 /// Ek party ke SAARE baqi bills ek jagah (Due Reminders mein ek card, har bill ka alag nahi).
 /// Walk-in / Cash Purchase (partyId null) ka har bill apna alag group rehta hai (koi ek party nahi).
 class DueParty {

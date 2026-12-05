@@ -35,6 +35,7 @@ import 'payments_screen.dart' show showPaymentDialog;
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
 import '../widgets/contact_pick_button.dart';
+import '../utils/money_format.dart';
 
 /// Mirrors PartyTransactionActivity.kt.
 ///
@@ -117,7 +118,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
 
   // ---------------------------------------------------------------- helpers
 
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   void _toast(String msg) {
     if (!mounted) return;
@@ -1356,7 +1357,7 @@ class _BilledItemsDialogState extends State<_BilledItemsDialog> {
   Map<String, String> _names = const {};
 
   AppPalette get _p => ThemeManager.palette;
-  String _rs(double v) => 'Rs ${v.round()}';
+  String _rs(double v) => rsText(v);
 
   @override
   void initState() {
