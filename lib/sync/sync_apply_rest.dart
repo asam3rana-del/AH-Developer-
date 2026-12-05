@@ -347,6 +347,21 @@ Future<void> applyPayments(DatabaseExecutor db, List<SyncDoc> rows, {required in
     final serverId = _s(row['serverId']);
     if (serverId == null) continue;
     if (row['_deleted'] == true) {
+      // Sale jaisa: is device ka edit abhi upload nahi hua aur doosre device se delete aa gaya => chupke se mat
+      // mitao (raqam ka hisaab gum hota) — local copy rakho, conflict audit likho; dukandar khud dekh le.
+      if (await q.pendingCountForEntity('payment', serverId) > 0) {
+        final local = await _findBy(db, 'payments', 'serverId', serverId);
+        if (local != null) {
+          await _conflict(
+            db,
+            'payment:$serverId',
+            'A delete for this payment (${_s(local['reference']) ?? ''}, Rs ${_f2(_dbl(local['amount']))}) arrived from '
+            'another device while your unsynced edit was still pending — kept your local copy. Check it and delete '
+            'it yourself if the delete was correct.',
+          );
+        }
+        continue;
+      }
       await db.delete('payments', where: 'serverId = ?', whereArgs: [serverId]);
       continue;
     }
@@ -608,6 +623,7 @@ Future<void> applyStockMovements(DatabaseExecutor db, List<SyncDoc> rows,
       'serverId': serverId,
       'updatedAt': updatedAt,
       'dirty': 0,
+      if ((_d(row['factor']) ?? 0) > 0) 'factor': _d(row['factor']),
     });
   }
 }
@@ -745,6 +761,15 @@ Future<void> applyWorkers(DatabaseExecutor db, List<SyncDoc> rows, {required int
     if (row['_deleted'] == true) {
       final local = await _findBy(db, 'workers', 'serverId', serverId);
       if (local == null) continue;
+      if (await q.pendingCountForEntity('worker', serverId) > 0) {
+        await _conflict(
+          db,
+          'worker:$serverId',
+          'Worker "${_s(local['name']) ?? ''}" was deleted on another device while your unsynced edit was still '
+          'pending — kept the worker here. Delete again yourself if the delete was correct.',
+        );
+        continue;
+      }
       final wid = local['id'];
       final money = (Sqflite.firstIntValue(
                   await db.rawQuery('SELECT COUNT(*) FROM worker_advances WHERE workerId = ?', [wid])) ??
@@ -1052,6 +1077,16 @@ Future<void> applyUtilityBills(DatabaseExecutor db, List<SyncDoc> rows, {require
     if (row['_deleted'] == true) {
       final local = await _findBy(db, 'utility_bills', 'serverId', serverId);
       if (local == null) continue;
+      // Is device ka edit pending => bill aur uski payment history mat mitao; conflict audit.
+      if (await q.pendingCountForEntity('utility_bill', serverId) > 0) {
+        await _conflict(
+          db,
+          'utility_bill:$serverId',
+          'Bill "${_s(local['name']) ?? ''}" was deleted on another device while your unsynced edit was still '
+          'pending — kept it here with its payment history. Delete it yourself if the delete was correct.',
+        );
+        continue;
+      }
       await db.delete('utility_bill_payments', where: 'billId = ?', whereArgs: [local['id']]);
       await db.delete('utility_bills', where: 'id = ?', whereArgs: [local['id']]);
       continue;

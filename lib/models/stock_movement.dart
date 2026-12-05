@@ -18,6 +18,9 @@ class StockMovement {
   final int updatedAt;
   final bool dirty;
 
+  /// v43: likhte waqt product ka smallestUnitFactor; 0 = purani row (maloom nahi).
+  final double factor;
+
   const StockMovement({
     this.id,
     required this.barcode,
@@ -31,6 +34,7 @@ class StockMovement {
     this.serverId,
     this.updatedAt = 0,
     this.dirty = true,
+    this.factor = 0,
   });
 
   Map<String, Object?> toMap() => {
@@ -46,6 +50,8 @@ class StockMovement {
         'serverId': serverId,
         'updatedAt': updatedAt,
         'dirty': dirty ? 1 : 0,
+        // Sirf jab maloom ho — purane schema / tests (column nahi) wese hi chalte rahein.
+        if (factor > 0) 'factor': factor,
       };
 
   factory StockMovement.fromMap(Map<String, Object?> m) => StockMovement(
@@ -61,6 +67,7 @@ class StockMovement {
         serverId: m['serverId'] as String?,
         updatedAt: ((m['updatedAt'] as num?) ?? 0).toInt(),
         dirty: ((m['dirty'] as num?) ?? 1) != 0,
+        factor: ((m['factor'] as num?) ?? 0).toDouble(),
       );
 }
 

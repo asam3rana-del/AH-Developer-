@@ -426,6 +426,7 @@ class SyncQueueHelper {
         'reference': m['reference'],
         'note': m['note'],
         'createdAt': m['createdAt'],
+        if (m['factor'] is num && (m['factor'] as num) > 0) 'factor': m['factor'],
       });
 
   static Map<String, Object?> cashRegisterPayload(Map<String, Object?> r) => _stamp({

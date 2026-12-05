@@ -45,6 +45,14 @@ fi
 echo "android.suppressUnsupportedCompileSdk=$TARGET_SDK" >> android/gradle.properties
 # Barcode scan (mobile_scanner): ML model APK mein nahi — Google Play services se (APK chhota rehta hai).
 grep -q 'mobile_scanner.useUnbundled' android/gradle.properties || echo "dev.steenbakker.mobile_scanner.useUnbundled=true" >> android/gradle.properties
+# Maven Central / Gradle plugin portal kabhi kabhi pal bhar ko jawab nahi dete ("Could not GET ...",
+# "Repository ... is disabled due to earlier error") — poori build fail. Zyada intezar + dobara koshish.
+grep -q 'internal.repository.max.retries' android/gradle.properties || cat >> android/gradle.properties <<'PROPS'
+systemProp.org.gradle.internal.http.connectionTimeout=120000
+systemProp.org.gradle.internal.http.socketTimeout=120000
+systemProp.org.gradle.internal.repository.max.retries=8
+systemProp.org.gradle.internal.repository.initial.backoff=2000
+PROPS
 
 # Phase 12 (Print & Scan): Bluetooth printer + camera permissions. `flutter create` manifest mein
 # yeh nahi hoti; sirf tab jodo jab pehle se na hon.

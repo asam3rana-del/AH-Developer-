@@ -41,6 +41,7 @@ void main() {
 
   // version -> what that migration step added (removed when rewinding to a version below it)
   final steps = <_Step>[
+    _Step(43, columns: {'stock_movements': ['factor']}),
     _Step(42, columns: {'returns': ['unit', 'lineFactor']}),
     _Step(41), // sirf index (IF NOT EXISTS) — rewind ki zaroorat nahi
     _Step(40, columns: {'customers': ['subAccounts']}),

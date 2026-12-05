@@ -18,6 +18,7 @@ import 'returns_report_screen.dart';
 import 'stock_audit_screen.dart';
 import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
+import 'stock_taking_screen.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
@@ -196,6 +197,11 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Stock Audit', 'اسٹاک آڈٹ'),
                   Loc.t("Find products where stock doesn't match its own history", 'وہ پروڈکٹس جن کا اسٹاک اپنی تاریخ سے میچ نہیں کرتا'),
                   p.red, () => _open(const StockAuditScreen())),
+            // Stock milan: dukan mein gin kar likhein, farq dikhe, theek karein (Items > Stock Taking wali hi screen).
+            if (_can('stock_taking'))
+              _row(p, Loc.t('Stock Count (Milan)', 'اسٹاک ملان'),
+                  Loc.t('Count the shop, see the difference, fix stock', 'دکان میں گنیں، فرق دیکھیں، اسٹاک درست کریں'),
+                  p.flatTealFg, () => _open(const StockTakingScreen())),
             if (_can('stock_report'))
               _row(p, Loc.t('Expiry Report', 'ایکسپائری رپورٹ'),
                   Loc.t('Stock that has expired or expires in 30 days', 'جو مال ایکسپائر ہو چکا یا 30 دن میں ہوگا'),

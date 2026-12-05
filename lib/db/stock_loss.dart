@@ -10,6 +10,7 @@ import 'expiry_claim_repository.dart';
 ///          - Expiry Claim ki wapsi (supplier se wapas mila maal ki lagat + mile paise)
 ///
 /// Lagat = us waqt ki cost (ledger row ki `cost`, primary unit) x qty (smallest unit) / smallestUnitFactor.
+/// Factor bhi us waqt ka (v43 `stock_movements.factor`); purani rows (0) par maujooda product ka factor.
 /// Claim ek mahine mein aur wapsi agle mein ho to agle mahine ka nuqsan manfi (yaani wapsi = faida) — sahi hisaab.
 /// Recount wali "Correction" (+/-) shamil NAHI — wo ginti ki ghalti theek karti hai, nuqsan nahi.
 class StockLossSummary {
@@ -29,11 +30,12 @@ class StockLossSummary {
 StockLossSummary buildStockLoss(Iterable<StockMovement> rows, double Function(String barcode) factorOf) {
   var damage = 0.0;
   var recovered = 0.0;
+  double f(StockMovement r) => r.factor > 0 ? r.factor : factorOf(r.barcode);
   for (final r in rows) {
     if (r.type == MovementType.damage) {
-      damage += movementValue(r.qty, r.cost, factorOf(r.barcode));
+      damage += movementValue(r.qty, r.cost, f(r));
     } else if (r.reference.startsWith(claimSettleRefPrefix)) {
-      if (r.qty > 0) recovered += movementValue(r.qty, r.cost, factorOf(r.barcode));
+      if (r.qty > 0) recovered += movementValue(r.qty, r.cost, f(r));
       final (cash, _) = parseSettleNote(r.note);
       recovered += cash;
     }
@@ -53,7 +55,8 @@ Future<StockLossSummary> loadStockLoss(DatabaseExecutor db, {int? start, int? en
       .map(StockMovement.fromMap)
       .toList();
   if (rows.isEmpty) return const StockLossSummary(0, 0);
-  final codes = rows.map((r) => r.barcode).toSet().toList();
+  // Sirf purani rows (factor 0) ke liye product ka maujooda factor chahiye.
+  final codes = rows.where((r) => r.factor <= 0).map((r) => r.barcode).toSet().toList();
   final factors = <String, double>{};
   for (var i = 0; i < codes.length; i += 500) {
     final chunk = codes.sublist(i, i + 500 > codes.length ? codes.length : i + 500);

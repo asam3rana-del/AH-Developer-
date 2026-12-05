@@ -46,6 +46,7 @@ class StockLedger {
       note: note,
       createdAt: ts,
       updatedAt: ts,
+      factor: p?.smallestUnitFactor() ?? 0,
     );
     final id = await ex.insert('stock_movements', row.toMap());
     // serverId-preferred entity id (`stock_movement:<DeviceTag>-<id>`) + Android payload shape.

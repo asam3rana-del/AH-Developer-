@@ -29,6 +29,22 @@ void main() {
     expect(carton.recovered, 60);
   });
 
+  test('v43: movement ka apna factor (us waqt ki packing) maujooda factor par bhari', () {
+    // Damage ke waqt carton = 12 tha; ab packing 24 ho gayi. Purana nuqsan 120 hi rahe (240 / 60 nahi).
+    final s = buildStockLoss([
+      StockMovement(barcode: 'b', type: MovementType.damage, qty: -12, cost: 120, createdAt: 1, factor: 12),
+      _mv(MovementType.damage, -24, cost: 120), // purani row (factor 0) => maujooda 24 => 120
+    ], (b) => 24);
+    expect(s.damage, 120 + 120);
+  });
+
+  test('StockMovement factor: toMap sirf jab > 0, fromMap wapas', () {
+    const m = StockMovement(barcode: 'b', type: 'DAMAGE', qty: -1, createdAt: 1, factor: 12);
+    expect(m.toMap()['factor'], 12);
+    expect(StockMovement.fromMap(m.toMap()).factor, 12);
+    expect(_mv(MovementType.damage, -1).toMap().containsKey('factor'), isFalse);
+  });
+
   test('net profit se stock nuqsan katta hai', () {
     final pl = buildProfitLoss(sales: 1000, cogs: 700, expenses: 100, otherIncome: 50, stockLoss: 80);
     expect(pl.grossProfit, 300);

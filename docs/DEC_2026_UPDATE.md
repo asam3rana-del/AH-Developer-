@@ -91,8 +91,8 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   upload/download-artifact v7 (sab workflows). "Node.js 20 is deprecated" warning khatam.
 - **iOS build** ab sirf "Run workflow" mein **build_ios** tick par (Mac ke minute mehnge; push / import par nahi).
 - **Smoke tests** (`test/smoke/`, tag `smoke`, `dart_test.yaml`): Sale, Purchase, Expiry Claim, Stickers aur
-  Din/Hafta/Mahina report asal DB par khulti hain. Build mein alag qadam, `continue-on-error` — fail ho to warning,
-  release nahi rukti. Kuch builds green rahein to gate bana dein.
+  Din/Hafta/Mahina report asal DB par khulti hain. Pehle alag na rokne wala qadam tha; ab
+  **gate** hai (`continue-on-error` hata diya) — smoke fail => build / release ruk jati hai.
 
 ## Mazeed tests (2026-12-01 raat)
 - **Update download** ka asal kaam `lib/services/resumable_download.dart` mein alag (UI se azad); `AppUpdate`
@@ -102,7 +102,7 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
 - **Smoke** (`test/smoke/screens_smoke_test.dart`) ab 20 screens / sizes: Sale + Purchase chhote phone (360dp)
   aur tablet par bhi; Items, Reports, Parties, Customer ka khata, Cash, Expense, Stock / Low stock / Expiry
   report, Wasooli, Day book, Payments, Amanat.
-- Dono abhi `smoke` tag mein (build ka alag, na rokne wala qadam). Kuch builds green => gate.
+- Dono `smoke` tag mein — ab build ka **gate** (fail => build rukti hai).
 
 ## Baqi assessment items (2026-12-01 raat)
 - **Error log** (`lib/services/error_log.dart`): jo ghaltiyan pehle chupke se nigli jati thin ab darj — khud-ba-khud
@@ -110,7 +110,7 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   backup copy. "App crashed" dialog nahi; Dashboard khulne par Cloud Sync ho to developer ko (crash_reports).
   Settings (Admin) > About ke neeche **Error log** — dekhein / WhatsApp / saaf.
 - **CI**: `flutter analyze` ka output save; Summary mein "Analyzer: N warnings" + list (build nahi rukta). Saaf hone
-  ke baad `--no-fatal-warnings` hatana. (`set -o pipefail` — analyze ka error ab bhi build rokta hai.)
+  ke baad `--no-fatal-warnings` hata diya — ab warning bhi build rokti hai (infos theek). (`set -o pipefail` — analyze ka error ab bhi build rokta hai.)
 - **Kam stock => order list**: Low Stock / Stock report > "Order list (WhatsApp)" (Admin / Manager). Har item us
   supplier ke paas jis se aakhri dafa liya; mashwara qty = reorder level ka dugna − stock; supplier ka phone ho to
   seedha WhatsApp, warna Share / Copy. `lib/db/reorder_list_repository.dart`.
@@ -118,3 +118,25 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   ka data ho (backup restore) ON, baqi OFF. Ek dafa faisla, phir Settings se jaise chahein.
 - **Abhi nahi (jaan boojh kar)**: `sqlite3_flutter_libs` ka naya tareeqa (database ki bunyaad — alag, test ke saath);
   batch-wise expiry (DB badalta hai — alag kaam).
+
+## 2026-12-05 tak naye kaam
+- **Returns bill par**: pura asal bill, neeche return lines, phir baqaya. Return ki unit / factor ab return ke
+  saath save (DB v42 `returns.unit`, `lineFactor`) — "10 ctn" wali ghalti khatam. Print / PDF / WhatsApp sab mein.
+- **Barcode**: Sale / Purchase mein lagatar scan (wohi item => qty +1); Add Item mein barcode scan.
+- **Zyada raqam purane hisaab mein**: Sale / Purchase par bill se zyada di gayi raqam poochh kar party ke purane
+  baqaye mein general payment (usi transaction mein, reference `INV-old`).
+- **Naam-war khata** (DB v39 `sales.forWhom`, v40 `customers.subAccounts`): sirf jin customers par ON ho (cook /
+  caterer); har bill par "kis ke liye" naam; payment naam-war bill par lagti hai; naam-war statement / receipt.
+- **Wasooli**: aaj ki list (baqi / ho gayi / sab), progress, "Shuru karein" ek-ek party, agli tareekh date picker,
+  shaam ki report WhatsApp.
+- **Payments**: party list baqaye ke hisaab se; "Lene hain / Dene hain" alag filter.
+- **Zakat**: Zakat category ke kharche bhi "paid so far" mein.
+- **Raqam** har jagah "Rs 1,210" (`lib/utils/money_format.dart`).
+- **Speed**: DB v41 — 10 index (sales / payments / stock_movements / sync_queue wagaira).
+- **Sync hifazat**: doosre device se DELETE aaye aur yahan edit abhi upload na hua ho => payment, bijli bill aur
+  mazdoor ab chupke se nahi mitte; local copy rehti hai + Audit mein `sync_conflict` (sale / purchase jaisa).
+- **Stock milan**: pehle se maujood "Stock Taking" (Items) ab Reports mein bhi ("Stock Count (Milan)") — gin kar
+  likhein, farq aur raqam ka asar dikhe, save par `STOCK_TAKE` ledger + audit.
+- **Stock nuqsan report**: har damage / adjustment par us waqt ka unit factor save (DB v43
+  `stock_movements.factor`) — baad mein packing badle to purani report nahi badalti.
+- **Privacy policy**: bill scan (OCR) hata diya gaya tha — ab sirf barcode scan aur party photo likha.

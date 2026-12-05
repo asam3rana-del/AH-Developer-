@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 42;
+  static const _dbVersion = 43;
 
   Database? _db;
 
@@ -432,6 +432,9 @@ class AppDatabase {
       for (final sql in _stockMovementsSql) {
         await db.execute(sql);
       }
+      // Table pehle se (Kotlin import) ho to CREATE IF NOT EXISTS naya column nahi deta; StockLedger.log
+      // factor likhta hai (v43) — is liye yahin bhi. Idempotent.
+      await _addColumnIfMissing(db, 'stock_movements', 'factor', 'REAL NOT NULL DEFAULT 0');
       await StockLedger.backfillOpening(db);
     }
     if (oldVersion < 12) {
@@ -618,6 +621,12 @@ class AppDatabase {
       // ki do lines (ctn / Bottle) mein wapsi ka andaza lagana parta tha. Purani rows '' / 0 => wahi andaza.
       await _addColumnIfMissing(db, 'returns', 'unit', "TEXT NOT NULL DEFAULT ''");
       await _addColumnIfMissing(db, 'returns', 'lineFactor', 'REAL NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 43) {
+      // v43: movement ke waqt item ka smallestUnitFactor (1 primary unit = kitni chhoti). Stock nuqsan report
+      // isi se lagat nikalti hai — baad mein packing (ctn = 12 → 24) badle to purana nuqsan nahi badalta.
+      // Purani rows 0 => maujooda factor (pehle jaisa).
+      await _addColumnIfMissing(db, 'stock_movements', 'factor', 'REAL NOT NULL DEFAULT 0');
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test
@@ -836,7 +845,8 @@ class AppDatabase {
         createdAt INTEGER NOT NULL,
         serverId TEXT,
         updatedAt INTEGER NOT NULL DEFAULT 0,
-        dirty INTEGER NOT NULL DEFAULT 1
+        dirty INTEGER NOT NULL DEFAULT 1,
+        factor REAL NOT NULL DEFAULT 0
       )
     ''',
     'CREATE INDEX IF NOT EXISTS index_stock_movements_barcode ON stock_movements (barcode)',
