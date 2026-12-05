@@ -10,7 +10,6 @@ import '../db/cost_check_repository.dart';
 import '../db/customer_repository.dart';
 import '../db/party_repository.dart' show PartyRepository;
 import '../db/for_whom_repository.dart';
-import '../db/payment_repository.dart';
 import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
@@ -1128,6 +1127,8 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         // Sirf udhaar bill par date lagti hai; poora paid ho to 0.
         dueDateMillis: totals.due > 0.009 ? _effectiveDueMillis() : 0,
         forWhom: _customerCtrl.text.trim().isEmpty ? '' : _forWhomCtrl.text.trim(),
+        extraToAccount: _extraToAccount == true && extra > 0.009 ? extra : 0,
+        extraMethod: _splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod,
       );
       if (!mounted) return;
       // Kotlin SaleSaveSuccess: har stock warning alag toast (save phir bhi ho chuka hai).
@@ -1139,32 +1140,10 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         Navigator.of(context).pop(true);
         return;
       }
-      // Zyada raqam purane khate mein (alag general payment: cash/bank mein aati hai, baqaya ghatta hai).
-      var extraNote = '';
-      if (_extraToAccount == true && extra > 0.009) {
-        try {
-          final name = previewCustomer.toLowerCase();
-          final c = (await CustomerRepository.instance.listAll())
-              .where((x) => x.name.trim().toLowerCase() == name && x.id != null)
-              .firstOrNull;
-          if (c != null) {
-            final method = (_splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod).toLowerCase();
-            await PaymentRepository.instance.save(
-              isCustomer: true,
-              partyId: c.id!,
-              partyName: c.name,
-              amount: extra,
-              method: method == 'bank' ? 'bank' : 'cash',
-              note: 'Purana baqaya (bill $invoice ke saath)',
-              dateMillis: previewDate.millisecondsSinceEpoch,
-            );
-            extraNote = Loc.t(' · Rs ${formatRound(extra)} to old balance', ' · Rs ${formatRound(extra)} پرانے کھاتے میں');
-          }
-        } catch (e) {
-          _toast(Loc.t('Bill saved, but extra Rs ${formatRound(extra)} not recorded: $e',
-              'بل محفوظ، مگر زائد Rs ${formatRound(extra)} درج نہیں ہوا: $e'));
-        }
-      }
+      // Zaid raqam bill ke saath hi (SaleRepository, ek transaction) purane khate mein ja chuki.
+      final extraNote = _extraToAccount == true && extra > 0.009
+          ? Loc.t(' · Rs ${formatRound(extra)} to old balance', ' · Rs ${formatRound(extra)} پرانے کھاتے میں')
+          : '';
       _extraToAccount = null;
       if (!mounted) return;
       // Saved: the draft must go NOW (not after the debounce) or a kill in

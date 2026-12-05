@@ -206,7 +206,7 @@ class _QueueBodyState extends State<_QueueBody> with WidgetsBindingObserver {
     final frac = planned == 0 ? 1.0 : doneN / planned;
     final collected = _day.collectedToday;
     return _card(
-      border: q.isClear ? _p.flatTealFg.withOpacity(0.5) : null,
+      border: q.isClear ? _p.flatTealFg.withValues(alpha: 0.5) : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           planned == 0

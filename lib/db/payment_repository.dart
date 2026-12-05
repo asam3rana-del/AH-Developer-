@@ -338,6 +338,35 @@ class PaymentRepository {
     await _refreshParties();
   }
 
+  /// Kisi aur transaction (sale / purchase save) ke ANDAR general payment (bill se na juri): payment row,
+  /// party balance, cash row — sab usi transaction mein, taake bill save ho aur payment na ho aisa na ho sake.
+  /// Bill save ke saath "purane khate mein" zaid raqam ke liye.
+  Future<void> insertGeneralInTxn(
+    DatabaseExecutor txn, {
+    required bool isCustomer,
+    required int partyId,
+    required String partyName,
+    required double amount,
+    required String method,
+    required String note,
+    required int dateMillis,
+    required String reference,
+  }) async {
+    if (!amount.isFinite || amount <= 0.009) return;
+    await _insertPayment(txn,
+        isCustomer: isCustomer,
+        partyType: isCustomer ? 'customer' : 'supplier',
+        partyId: partyId,
+        partyName: partyName,
+        amount: amount,
+        method: method,
+        note: note,
+        billRef: '',
+        dateMillis: dateMillis,
+        reference: reference);
+    if (isCustomer) await _renewDueDates(txn, partyId);
+  }
+
   /// Ek payment row + party balance + cash row + (agar linked) bill ka `paid`.
   Future<void> _insertPayment(
     DatabaseExecutor txn, {

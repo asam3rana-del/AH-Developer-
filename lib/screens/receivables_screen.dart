@@ -193,7 +193,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.10) : Colors.transparent,
+          color: selected ? color.withValues(alpha: 0.10) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: selected ? color : Colors.transparent, width: 1.2),
         ),
@@ -212,7 +212,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
             child: LinearProgressIndicator(
               value: frac,
               minHeight: 8,
-              backgroundColor: _p.border.withOpacity(0.5),
+              backgroundColor: _p.border.withValues(alpha: 0.5),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),

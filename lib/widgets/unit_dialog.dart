@@ -313,7 +313,7 @@ Future<UnitSelection?> showUnitDialog(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
                     decoration: BoxDecoration(
                       color: ThemeManager.palette.cardWhite,
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, -2))],
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, -2))],
                     ),
                     child: Row(
                       children: [

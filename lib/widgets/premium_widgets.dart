@@ -26,7 +26,7 @@ class PremiumCard extends StatelessWidget {
         border: Border.all(color: ThemeManager.palette.border, width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -75,7 +75,7 @@ class BadgeIcon extends StatelessWidget {
           colors: [color, AppColors.fadeDark(color)],
         ),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.35), blurRadius: 6, offset: const Offset(0, 2)),
+          BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 6, offset: const Offset(0, 2)),
         ],
       ),
       child: Text(emoji, style: const TextStyle(fontSize: 14)),
@@ -263,7 +263,7 @@ class GradientButton extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(radius),
             boxShadow: [
-              BoxShadow(color: start.withOpacity(0.35), blurRadius: 6, offset: const Offset(0, 2)),
+              BoxShadow(color: start.withValues(alpha: 0.35), blurRadius: 6, offset: const Offset(0, 2)),
             ],
           ),
           child: Row(

@@ -8,12 +8,12 @@ import 'package:ah_developer_kiryana_store/db/app_database.dart';
 
 /// Database migration tests (improvement plan, P0 #4).
 ///
-/// Method: a fresh install (v40, via AppDatabase._onCreate) is the reference. For each start version N we
+/// Method: a fresh install (v41, via AppDatabase._onCreate) is the reference. For each start version N we
 ///   1. seed business data into the fresh DB and record its full schema + rows,
 ///   2. close it and "rewind" the file to look like schema vN (drop everything added by migrations > N,
 ///      PRAGMA user_version = N),
 ///   3. re-open through AppDatabase, which runs the real _onUpgrade,
-///   4. require: user_version == 40, integrity_check ok, no FK violations, schema identical to a fresh
+///   4. require: user_version == 41, integrity_check ok, no FK violations, schema identical to a fresh
 ///      install, and every seeded row unchanged.
 ///
 /// Limits (be honest): rewinding is derived from the migration code, not from real old database files, so
@@ -40,6 +40,7 @@ void main() {
 
   // ---- what each migration step added (version -> things to remove when rewinding below it) ----
   final steps = <_Step>[
+    _Step(41), // sirf index (IF NOT EXISTS) — rewind ki zaroorat nahi
     _Step(40, columns: {'customers': ['subAccounts']}),
     _Step(39, columns: {'sales': ['forWhom']}),
     _Step(38, tables: ['return_undo']),
@@ -171,7 +172,7 @@ void main() {
   test('fresh install: schema version, integrity, default seed rows', () async {
     final db = await AppDatabase.instance.database;
     await expectHealthy(db);
-    expect(AppDatabase.schemaVersion, 40);
+    expect(AppDatabase.schemaVersion, 41);
     expect((await db.query('categories')).map((r) => r['name']), contains('General'));
     expect((await db.query('units')).map((r) => r['name']), contains('pcs'));
   });

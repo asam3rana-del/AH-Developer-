@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db/category_unit_repository.dart';
 import '../db/party_repository.dart';
-import '../db/payment_repository.dart';
 import '../db/product_repository.dart';
 import '../db/purchase_history_repository.dart' show PurchaseHistoryRepository;
 import '../db/purchase_repository.dart';
@@ -833,6 +832,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
         editBillNo: widget.editBillNo,
         supplierInvoiceNo: invoiceNo,
         payments: _splitPayments,
+        extraToAccount: extraToAccount && extra > 0.009 ? extra : 0,
+        extraMethod: _splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod,
       );
       // Save ho gaya: pending draft timers band, aur jab tak naya bill shuru na ho draft dobara na likho.
       _draftSuppressed = true;
@@ -840,32 +841,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       _entryTimer?.cancel();
       await PurchaseDraftStore.clear();
       await _clearEntryDraft();
-      // Zyada raqam supplier ke purane khate mein (alag general payment: cash/bank se nikalti hai, hamara dena ghatta hai).
-      var extraNote = '';
-      if (extraToAccount) {
-        try {
-          final key = party.toLowerCase();
-          final sup = (await SupplierRepository.instance.listAll())
-              .where((x) => x.name.trim().toLowerCase() == key && x.id != null)
-              .firstOrNull;
-          if (sup != null) {
-            final m = (_splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod).toLowerCase();
-            await PaymentRepository.instance.save(
-              isCustomer: false,
-              partyId: sup.id!,
-              partyName: sup.name,
-              amount: extra,
-              method: m == 'bank' ? 'bank' : 'cash',
-              note: 'Purana baqaya (bill $billNo ke saath)',
-              dateMillis: snapshotDate.millisecondsSinceEpoch,
-            );
-            extraNote = ' · Rs ${_fmtMoney(extra)} ${Loc.t('to old balance', 'پرانے کھاتے میں')}';
-          }
-        } catch (e) {
-          _toast(Loc.t('Bill saved, but extra Rs ${_fmtMoney(extra)} not recorded: $e',
-              'بل محفوظ، مگر زائد Rs ${_fmtMoney(extra)} درج نہیں ہوا: $e'));
-        }
-      }
+      // Zaid raqam bill ke saath hi (PurchaseRepository, ek transaction) purane khate mein ja chuki.
+      final extraNote = extraToAccount ? ' · Rs ${_fmtMoney(extra)} ${Loc.t('to old balance', 'پرانے کھاتے میں')}' : '';
       if (!mounted) return;
       _toast(_isEdit ? 'Purchase updated: $billNo' : 'Purchase saved: $billNo$extraNote');
 
@@ -1011,7 +988,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                  color: ThemeManager.palette.teal.withOpacity(0.15), borderRadius: BorderRadius.circular(10)),
+                                  color: ThemeManager.palette.teal.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
                               child: Text(Loc.t('CHEAPEST', 'سب سے سستا'),
                                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: ThemeManager.palette.teal)),
                             ),

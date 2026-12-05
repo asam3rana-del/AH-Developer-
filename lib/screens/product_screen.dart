@@ -952,7 +952,7 @@ class _ProductScreenState extends State<ProductScreen> {
             color: ThemeManager.palette.cardWhite,
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: ThemeManager.palette.border, width: 1.2),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 1))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 1))],
           ),
           child: Row(
             children: [
@@ -1026,7 +1026,7 @@ class _ProductScreenState extends State<ProductScreen> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
         color: ThemeManager.palette.cardWhite,
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, -3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -3))],
       ),
       child: SafeArea(
         top: false,
@@ -1067,7 +1067,7 @@ class _ProductCard extends StatelessWidget {
         color: isJustSaved ? ThemeManager.palette.savedHighlightBg : ThemeManager.palette.cardWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: isJustSaved ? ThemeManager.palette.teal : ThemeManager.palette.border, width: 1.2),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

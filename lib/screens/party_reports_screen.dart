@@ -618,7 +618,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
   Widget _iconCircle(IconData icon, Color accent, double size) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: accent.withOpacity(0.12), shape: BoxShape.circle),
+        decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), shape: BoxShape.circle),
         child: Icon(icon, size: size * 0.5, color: accent),
       );
 

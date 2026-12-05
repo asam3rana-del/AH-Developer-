@@ -243,7 +243,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                     child: LinearProgressIndicator(
                       value: prog.fraction,
                       minHeight: 8,
-                      backgroundColor: Colors.white.withOpacity(0.15),
+                      backgroundColor: Colors.white.withValues(alpha: 0.15),
                       valueColor: const AlwaysStoppedAnimation(Color(0xFF4ADE80)),
                     ),
                   ),
@@ -362,7 +362,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
 
   Widget _tile(String label, String value, String sub, Color tint) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -58,7 +58,7 @@ Future<void> showPartyMenuSheet(
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
             child: Row(children: [
-              CircleAvatar(radius: 22, backgroundColor: p.navy.withOpacity(0.13), child: Icon(icon, color: p.navy)),
+              CircleAvatar(radius: 22, backgroundColor: p.navy.withValues(alpha: 0.13), child: Icon(icon, color: p.navy)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -81,7 +81,7 @@ Future<void> showPartyMenuSheet(
                   leading: CircleAvatar(
                     radius: 20,
                     // Kotlin tintBg: accent ka ~13% (#22 alpha) — dark mode mein bhi muted.
-                    backgroundColor: it.color.withOpacity(0.13),
+                    backgroundColor: it.color.withValues(alpha: 0.13),
                     child: Icon(it.icon, color: it.color, size: 20),
                   ),
                   title: Text(it.title, style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),

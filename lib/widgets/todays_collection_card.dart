@@ -212,7 +212,7 @@ class TodaysCollectionCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: g.fraction,
               minHeight: 8,
-              backgroundColor: _p.border.withOpacity(0.6),
+              backgroundColor: _p.border.withValues(alpha: 0.6),
               valueColor: AlwaysStoppedAnimation(_p.flatTealFg),
             ),
           ),
@@ -246,7 +246,7 @@ class TodaysCollectionCard extends StatelessWidget {
       color: _p.cardWhite,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: hot ? _p.red.withOpacity(0.5) : _p.border, width: hot ? 1.4 : 1),
+        side: BorderSide(color: hot ? _p.red.withValues(alpha: 0.5) : _p.border, width: hot ? 1.4 : 1),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
@@ -258,7 +258,7 @@ class TodaysCollectionCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: accent.withOpacity(0.14), shape: BoxShape.circle),
+                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), shape: BoxShape.circle),
                 child: Icon(f.isEmpty ? Icons.check_circle_outline : Icons.payments_outlined, size: 19, color: accent),
               ),
               const SizedBox(width: 12),

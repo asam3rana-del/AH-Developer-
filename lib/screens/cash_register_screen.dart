@@ -252,7 +252,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
   BoxDecoration _cardDeco(AppPalette p, double r) => BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(r),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
       );
 
   Widget _card(AppPalette p, List<Widget> children) => Container(
@@ -316,7 +316,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: outlined ? ThemeManager.palette.cardWhite : color,
             foregroundColor: textColor ?? Colors.white,
-            disabledBackgroundColor: color.withOpacity(0.5),
+            disabledBackgroundColor: color.withValues(alpha: 0.5),
             disabledForegroundColor: Colors.white70,
             elevation: 0,
             shape: RoundedRectangleBorder(

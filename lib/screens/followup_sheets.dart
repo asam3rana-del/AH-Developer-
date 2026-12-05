@@ -459,7 +459,7 @@ class _TimelineSheetState extends State<_TimelineSheet> {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: accent.withOpacity(0.14), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), shape: BoxShape.circle),
             child: Icon(followUpMethodIcon(e.method), size: 16, color: accent),
           ),
           const SizedBox(width: 12),

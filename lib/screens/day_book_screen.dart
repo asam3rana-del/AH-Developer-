@@ -244,7 +244,7 @@ class _DayBookScreenState extends State<DayBookScreen> {
   BoxDecoration _cardDeco(AppPalette p, double radius) => BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))],
       );
 
   Widget _statCard(AppPalette p, IconData icon, String label, double value, Color accent) {
@@ -312,7 +312,7 @@ class _DayBookScreenState extends State<DayBookScreen> {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: color.withOpacity(0.14), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
           child: Icon(_icon(e.kind), color: color, size: 18),
         ),
         const SizedBox(width: 16),

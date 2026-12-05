@@ -81,7 +81,7 @@ class _OptionsListState<T extends Object> extends State<_OptionsList<T>> {
         return ListTile(
           dense: true,
           selected: highlighted,
-          tileColor: highlighted ? Theme.of(context).colorScheme.primary.withOpacity(0.12) : null,
+          tileColor: highlighted ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12) : null,
           title: Text(widget.label(o)),
           onTap: () => widget.onSelected(o),
         );

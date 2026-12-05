@@ -117,7 +117,7 @@ class _CashScreenState extends State<CashScreen> {
                 Row(children: [
                   _totalCard(p, Icons.trending_up, Loc.t('Today Cash In', 'آج کیش ان'), _totals.cashIn, p.flatTealFg, p.flatTealBg),
                   const SizedBox(width: 12),
-                  _totalCard(p, Icons.trending_down, Loc.t('Today Cash Out', 'آج کیش آؤٹ'), _totals.cashOut, p.red, p.red.withOpacity(0.14)),
+                  _totalCard(p, Icons.trending_down, Loc.t('Today Cash Out', 'آج کیش آؤٹ'), _totals.cashOut, p.red, p.red.withValues(alpha: 0.14)),
                 ]),
                 const SizedBox(height: 20),
                 _form(p),
@@ -175,7 +175,7 @@ class _CashScreenState extends State<CashScreen> {
   BoxDecoration _cardDeco(AppPalette p, double r) => BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(r),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
       );
 
   Widget _totalCard(AppPalette p, IconData icon, String label, double value, Color accent, Color tint) {
@@ -317,7 +317,7 @@ class _CashScreenState extends State<CashScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: color.withOpacity(0.5),
+          disabledBackgroundColor: color.withValues(alpha: 0.5),
           disabledForegroundColor: Colors.white70,
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -339,7 +339,7 @@ class _CashScreenState extends State<CashScreen> {
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(color: color.withOpacity(0.14), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
             child: Icon(isIn ? Icons.trending_up : Icons.trending_down, size: 15, color: color),
           ),
           const SizedBox(width: 12),

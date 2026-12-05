@@ -376,7 +376,16 @@ class PartyRepository {
     if (customer.id == null) throw ArgumentError('updateCustomer: id missing');
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
+      // Hisaab wale khane (baqaya, amanat entries, qist, server id) yahan KABHI nahi likhe jaate: edit dialog ki
+      // copy purani ho sakti hai (beech mein sale / sync) — likhte to baqaya purane figure par chala jata.
+      // Ye khane sirf apne apne ledger rasto se badalte hain.
       final row = customer.toMap()
+        ..remove('id')
+        ..remove('balance')
+        ..remove('returnEntries')
+        ..remove('returnLog')
+        ..remove('qistPlan')
+        ..remove('serverId')
         ..['updatedAt'] = _now()
         ..['dirty'] = 1;
       if (!Session.isAdminOrManager) {
@@ -394,7 +403,11 @@ class PartyRepository {
     if (supplier.id == null) throw ArgumentError('updateSupplier: id missing');
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
+      // Baqaya / server id kabhi nahi (purani copy se ledger bigar na jaye) — upar updateCustomer dekhein.
       final row = supplier.toMap()
+        ..remove('id')
+        ..remove('balance')
+        ..remove('serverId')
         ..['updatedAt'] = _now()
         ..['dirty'] = 1;
       await txn.update('suppliers', row, where: 'id = ?', whereArgs: [supplier.id]);

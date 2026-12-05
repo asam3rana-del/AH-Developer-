@@ -26,7 +26,7 @@ String _err(Object e) {
 BoxDecoration _card(AppPalette p, [double r = 16]) => BoxDecoration(
       color: p.cardWhite,
       borderRadius: BorderRadius.circular(r),
-      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
     );
 
 InputDecoration _deco(AppPalette p, String hint) => InputDecoration(
@@ -192,7 +192,7 @@ class _WorkersScreenState extends State<WorkersScreen> {
           decoration: _card(p),
           child: Row(children: [
             CircleAvatar(
-              backgroundColor: p.teal.withOpacity(0.15),
+              backgroundColor: p.teal.withValues(alpha: 0.15),
               child: Text(w.name.isEmpty ? '?' : String.fromCharCode(w.name.runes.first).toUpperCase(),
                   style: TextStyle(color: p.teal, fontWeight: FontWeight.bold)),
             ),
@@ -764,7 +764,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
     final c = _statusColor(p, status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: c.withOpacity(0.14), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
       child: Text('$label: ${_plain(v)}', style: TextStyle(color: c, fontWeight: FontWeight.bold, fontSize: 12.5)),
     );
   }
@@ -777,7 +777,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
       onTap: locked ? null : () => _cycle(day),
       child: Container(
         decoration: BoxDecoration(
-          color: s == null ? Colors.transparent : c.withOpacity(0.18),
+          color: s == null ? Colors.transparent : c.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: c),
         ),

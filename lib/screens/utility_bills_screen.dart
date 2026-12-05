@@ -26,7 +26,7 @@ String _err(Object e) {
 BoxDecoration _card(AppPalette p, [double r = 16]) => BoxDecoration(
       color: p.cardWhite,
       borderRadius: BorderRadius.circular(r),
-      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
     );
 
 InputDecoration _deco(AppPalette p, String hint) => InputDecoration(
@@ -284,7 +284,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
           padding: const EdgeInsets.all(14),
           child: Row(children: [
             CircleAvatar(
-              backgroundColor: chip.color.withOpacity(0.12),
+              backgroundColor: chip.color.withValues(alpha: 0.12),
               child: Icon(_kindIcon(b.kind), color: chip.color),
             ),
             const SizedBox(width: 12),
@@ -297,7 +297,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
                 Row(children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: chip.color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: chip.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
                     child: Text(chip.text, style: TextStyle(color: chip.color, fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ),
                   if (!b.reminder) ...[

@@ -758,7 +758,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: accent.withOpacity(0.14), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), shape: BoxShape.circle),
             child: Icon(icon, size: 20, color: accent),
           ),
           const SizedBox(width: 16),
@@ -880,7 +880,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               if (st.promiseBroken) ...[
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: _red.withOpacity(0.14), borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: _red.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(8)),
                   child: Text(Loc.t('PROMISE BROKEN', 'وعدہ ٹوٹا'),
                       style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: _red)),
                 ),

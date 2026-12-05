@@ -15,7 +15,7 @@ extension _PurchaseUi on _PurchaseScreenState {
           color: ThemeManager.palette.cardWhite,
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: ThemeManager.palette.border),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 2))],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
         ),
         child: child,
       );
@@ -111,7 +111,7 @@ extension _PurchaseUi on _PurchaseScreenState {
       decoration: BoxDecoration(
         color: _kBlue,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(26)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.18), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Row(
         children: [
@@ -295,7 +295,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               color: ThemeManager.palette.cardWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: ThemeManager.palette.border),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 1))],
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, 1))],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -909,7 +909,7 @@ extension _PurchaseUi on _PurchaseScreenState {
             color: ThemeManager.palette.cardWhite,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: ThemeManager.palette.border),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
           ),
           child: Row(children: [
             Expanded(

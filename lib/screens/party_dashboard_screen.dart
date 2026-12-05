@@ -185,7 +185,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
   BoxDecoration _cardDeco(AppPalette p) => BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
       );
 
   // ------------------------------------------------------------------ actions
@@ -261,7 +261,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Row(children: [
-                CircleAvatar(radius: 22, backgroundColor: p.navy.withOpacity(0.12), child: Icon(icon, color: p.navy)),
+                CircleAvatar(radius: 22, backgroundColor: p.navy.withValues(alpha: 0.12), child: Icon(icon, color: p.navy)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -282,7 +282,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
                     leading: CircleAvatar(
-                        radius: 20, backgroundColor: it.color.withOpacity(0.14), child: Icon(it.icon, color: it.color, size: 20)),
+                        radius: 20, backgroundColor: it.color.withValues(alpha: 0.14), child: Icon(it.icon, color: it.color, size: 20)),
                     title: Text(it.title, style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),
                     subtitle: Text(it.subtitle, style: TextStyle(fontSize: 12, color: p.textMuted)),
                     trailing: Icon(Icons.chevron_right, color: p.textMuted),
@@ -609,7 +609,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         decoration: _cardDeco(p).copyWith(
-          color: active ? accent.withOpacity(0.10) : p.cardWhite,
+          color: active ? accent.withValues(alpha: 0.10) : p.cardWhite,
           border: active ? Border.all(color: accent, width: 1.5) : null,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -728,7 +728,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: _filter == PartyFilter.all ? p.cardWhite : _red.withOpacity(0.12),
+                color: _filter == PartyFilter.all ? p.cardWhite : _red.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
                 border: Border.all(color: _filter == PartyFilter.all ? p.border : _red),
               ),
@@ -897,7 +897,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(color: accent.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
                   child: Text(typeLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: accent)),
                 ),
                 const SizedBox(height: 4),
@@ -934,7 +934,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration:
-                        BoxDecoration(color: p.textMuted.withOpacity(0.14), borderRadius: BorderRadius.circular(20)),
+                        BoxDecoration(color: p.textMuted.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
                     child: Text(pr.category,
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: p.textMuted)),
                   ),
@@ -1017,7 +1017,7 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
       decoration: BoxDecoration(
         color: p.cardWhite,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 14, offset: const Offset(0, -2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 14, offset: const Offset(0, -2))],
       ),
       child: Row(children: [
         if (Session.isAdmin) ...[

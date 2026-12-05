@@ -255,7 +255,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: color,
-              side: BorderSide(color: color.withOpacity(0.5), width: 1.5),
+              side: BorderSide(color: color.withValues(alpha: 0.5), width: 1.5),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               backgroundColor: Colors.white,
             ),

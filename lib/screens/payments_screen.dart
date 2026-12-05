@@ -646,7 +646,7 @@ class _RecordTabState extends State<_RecordTab> {
               border: Border.all(color: ThemeManager.palette.border),
             ),
             child: Row(children: [
-              CircleAvatar(backgroundColor: accent.withOpacity(0.15), child: Icon(_isCustomer ? Icons.person : Icons.local_shipping, color: accent)),
+              CircleAvatar(backgroundColor: accent.withValues(alpha: 0.15), child: Icon(_isCustomer ? Icons.person : Icons.local_shipping, color: accent)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -905,7 +905,7 @@ class _HistoryTabState extends State<_HistoryTab> {
                 child: Row(children: [
                   CircleAvatar(
                     radius: 19,
-                    backgroundColor: (r.isCustomer ? ThemeManager.palette.teal : ThemeManager.palette.redDark).withOpacity(0.13),
+                    backgroundColor: (r.isCustomer ? ThemeManager.palette.teal : ThemeManager.palette.redDark).withValues(alpha: 0.13),
                     child: Icon(r.isCustomer ? Icons.trending_up : Icons.trending_down, size: 18, color: r.isCustomer ? ThemeManager.palette.teal : ThemeManager.palette.redDark),
                   ),
                   const SizedBox(width: 12),

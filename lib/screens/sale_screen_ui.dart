@@ -9,7 +9,7 @@ extension _SaleUi on _SaleScreenState {
           color: ThemeManager.palette.cardWhite,
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: ThemeManager.palette.border),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 3, offset: const Offset(0, 1))],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 3, offset: const Offset(0, 1))],
         ),
         child: child,
       );
@@ -33,7 +33,7 @@ extension _SaleUi on _SaleScreenState {
       decoration: BoxDecoration(
         color: pal.navy,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 8, offset: const Offset(0, 3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 3))],
       ),
       child: Row(
         children: [
@@ -409,7 +409,7 @@ extension _SaleUi on _SaleScreenState {
             ChoiceChip(
               label: Text(n),
               selected: n.toLowerCase() == cur,
-              selectedColor: pal.navyInk.withOpacity(0.15),
+              selectedColor: pal.navyInk.withValues(alpha: 0.15),
               onSelected: (_) => _set(() => _forWhomCtrl.text = n),
             ),
           if (on)
@@ -847,7 +847,7 @@ extension _SaleUi on _SaleScreenState {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: beingEdited ? ThemeManager.palette.amber.withOpacity(0.12) : ThemeManager.palette.fieldFill,
+        color: beingEdited ? ThemeManager.palette.amber.withValues(alpha: 0.12) : ThemeManager.palette.fieldFill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: beingEdited ? ThemeManager.palette.amber : ThemeManager.palette.border),
       ),
@@ -1023,7 +1023,7 @@ extension _SaleUi on _SaleScreenState {
   Widget _buildSaveBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      decoration: BoxDecoration(color: ThemeManager.palette.cardWhite, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, -3))]),
+      decoration: BoxDecoration(color: ThemeManager.palette.cardWhite, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -3))]),
       child: SafeArea(
         top: false,
         child: SizedBox(

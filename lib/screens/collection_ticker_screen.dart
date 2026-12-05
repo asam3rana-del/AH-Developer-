@@ -100,7 +100,7 @@ class _TickerBodyState extends State<_TickerBody> {
         color: c,
         fontWeight: w,
         letterSpacing: 1.5,
-        shadows: [Shadow(color: c.withOpacity(0.75), blurRadius: 12)],
+        shadows: [Shadow(color: c.withValues(alpha: 0.75), blurRadius: 12)],
       );
 
   @override
@@ -176,7 +176,7 @@ class _TickerBodyState extends State<_TickerBody> {
     return Container(
       height: 64,
       decoration: BoxDecoration(
-        border: Border.all(color: _ledAmber.withOpacity(0.6), width: 2),
+        border: Border.all(color: _ledAmber.withValues(alpha: 0.6), width: 2),
         borderRadius: BorderRadius.circular(10),
       ),
       child: _Marquee(text: text, style: _led(30, _ledAmber), pixelsPerSecond: 90),

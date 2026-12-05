@@ -46,7 +46,7 @@ class _PartyAvatarState extends State<PartyAvatar> {
         final id = widget.partyId;
         final path = (_ready && id != null) ? _store.pathFor(widget.isCustomer, id) : null;
         final initial = widget.name.trim().isEmpty ? '?' : widget.name.trim().characters.first.toUpperCase();
-        final bg = Theme.of(context).colorScheme.primary.withOpacity(0.12);
+        final bg = Theme.of(context).colorScheme.primary.withValues(alpha: 0.12);
         return CircleAvatar(
           radius: widget.radius,
           backgroundColor: bg,

@@ -14,6 +14,7 @@ import '../utils/split_payment.dart';
 import '../utils/stock_touch_policy.dart';
 import 'app_database.dart';
 import 'cost_backfill.dart';
+import 'payment_repository.dart';
 import 'party_transaction_repository.dart' show addPurchaseLineCost, purchaseItemSmallestQty, reversePurchaseLineCost;
 import 'product_repository.dart';
 import 'sale_repository.dart' show subtractLinkedPaid;
@@ -346,6 +347,9 @@ class PurchaseRepository {
     String? editBillNo,
     String supplierInvoiceNo = '',
     List<PayEntry> payments = const [],
+    // Bill se zyada diya aur "purane khate mein" chuna: general payment ISI transaction mein (sirf naya bill).
+    double extraToAccount = 0,
+    String extraMethod = 'cash',
   }) async {
     final isEdit = editBillNo != null;
     if (isEdit) _requireAdmin();
@@ -639,6 +643,19 @@ class PurchaseRepository {
         );
         final cashId = await txn.insert('cash_transactions', cashTx.toMap());
         await _enqueue(txn, 'cash_transaction', '$cashId', 'create', cashTx.toMap());
+      }
+
+      // Zaid raqam supplier ke purane khate mein — bill ke saath hi.
+      if (!isEdit && extraToAccount > 0.009) {
+        await PaymentRepository.instance.insertGeneralInTxn(txn,
+            isCustomer: false,
+            partyId: sid,
+            partyName: supplierName.trim(),
+            amount: extraToAccount,
+            method: extraMethod.toLowerCase() == 'bank' ? 'bank' : 'cash',
+            note: 'Purana baqaya (bill $billNo ke saath)',
+            dateMillis: purchaseDateMillis,
+            reference: '$billNo-old');
       }
 
       if (original != null) {

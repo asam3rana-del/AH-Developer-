@@ -166,7 +166,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
   BoxDecoration _card(AppPalette p, double r) => BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(r),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
       );
 
   Widget _stat(AppPalette p, String label, String value, Color color) {
@@ -294,7 +294,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
       icon: Icon(icon, size: 16, color: color),
       label: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12.5)),
       style: OutlinedButton.styleFrom(
-        side: BorderSide(color: color.withOpacity(0.5)),
+        side: BorderSide(color: color.withValues(alpha: 0.5)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );

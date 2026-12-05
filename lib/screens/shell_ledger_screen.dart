@@ -306,11 +306,11 @@ class _ShellLedgerScreenState extends State<ShellLedgerScreen> {
           decoration: BoxDecoration(
             color: p.cardWhite,
             borderRadius: BorderRadius.circular(22),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              CircleAvatar(radius: 18, backgroundColor: color.withOpacity(0.14), child: Icon(icon, size: 18, color: color)),
+              CircleAvatar(radius: 18, backgroundColor: color.withValues(alpha: 0.14), child: Icon(icon, size: 18, color: color)),
               const SizedBox(width: 8),
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: p.textMuted))),
             ]),
@@ -417,10 +417,10 @@ class _ShellLedgerScreenState extends State<ShellLedgerScreen> {
                             decoration: BoxDecoration(
                               color: p.cardWhite,
                               borderRadius: BorderRadius.circular(16),
-                              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+                              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
                             ),
                             child: Row(children: [
-                              CircleAvatar(radius: 19, backgroundColor: p.navy.withOpacity(0.1), child: Icon(Icons.person, size: 17, color: p.navy)),
+                              CircleAvatar(radius: 19, backgroundColor: p.navy.withValues(alpha: 0.1), child: Icon(Icons.person, size: 17, color: p.navy)),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

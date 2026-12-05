@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 40;
+  static const _dbVersion = 41;
 
   Database? _db;
 
@@ -362,6 +362,9 @@ class AppDatabase {
     // Seed defaults — mirrors the Kotlin app's first-run defaults.
     batch.execute(_recycleBinSql);
     batch.execute(ReturnUndoRepository.createSql);
+    for (final sql in _perfIndexesSql) {
+      batch.execute(sql);
+    }
 
     batch.insert('categories', {'name': 'General'});
     batch.insert('units', {'name': 'pcs'});
@@ -602,6 +605,12 @@ class AppDatabase {
       // (models/sub_accounts.dart). Sale mein sirf inhi customers par "kis ke liye" aata hai. Sync hota hai.
       await _addColumnIfMissing(db, 'customers', 'subAccounts', "TEXT NOT NULL DEFAULT ''");
     }
+    if (oldVersion < 41) {
+      // v41: raftaar — bill kholna, khata, wasooli, wapsi ab poori table nahi parhte. Sirf index; data waisa hi.
+      for (final sql in _perfIndexesSql) {
+        await db.execute(sql);
+      }
+    }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test
     // (test/db_migration_fixtures_test.dart, legacy_v1.db). Idempotent: does nothing when the column exists.
@@ -823,6 +832,20 @@ class AppDatabase {
       )
     ''',
     'CREATE INDEX IF NOT EXISTS index_stock_movements_barcode ON stock_movements (barcode)',
+  ];
+
+  /// v41: aam talash ke index (sirf raftaar; data / natije wahi). Naye install aur upgrade dono par.
+  static const _perfIndexesSql = <String>[
+    'CREATE INDEX IF NOT EXISTS index_sale_items_invoice ON sale_items (invoice)',
+    'CREATE INDEX IF NOT EXISTS index_purchase_items_billNo ON purchase_items (billNo)',
+    'CREATE INDEX IF NOT EXISTS index_sales_customer ON sales (customerId, createdAt)',
+    'CREATE INDEX IF NOT EXISTS index_sales_createdAt ON sales (createdAt)',
+    'CREATE INDEX IF NOT EXISTS index_purchases_supplier ON purchases (supplierId, createdAt)',
+    'CREATE INDEX IF NOT EXISTS index_payments_party ON payments (partyType, partyId, createdAt)',
+    'CREATE INDEX IF NOT EXISTS index_payments_createdAt ON payments (createdAt)',
+    'CREATE INDEX IF NOT EXISTS index_returns_reference ON returns (reference)',
+    'CREATE INDEX IF NOT EXISTS index_stock_movements_reference ON stock_movements (reference)',
+    'CREATE INDEX IF NOT EXISTS index_cash_transactions_createdAt ON cash_transactions (createdAt)',
   ];
 
   static const _shellTablesSql = <String>[

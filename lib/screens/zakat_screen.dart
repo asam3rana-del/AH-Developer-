@@ -425,7 +425,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: stroke ?? p.border),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, 2))],
       );
 
   Widget _pill(String label, Color color, VoidCallback onTap) => Material(

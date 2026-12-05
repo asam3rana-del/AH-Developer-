@@ -18,6 +18,7 @@ import 'app_database.dart';
 import 'cost_backfill.dart';
 import 'customer_repository.dart';
 import 'party_repository.dart' show PartyRepository, partyClosing;
+import 'payment_repository.dart';
 import 'product_repository.dart';
 import 'return_undo_repository.dart';
 import 'recycle_bin_repository.dart';
@@ -452,6 +453,10 @@ class SaleRepository {
     int? dueDateMillis,
     // "Kis ke liye" (customer kisi aur ke naam par le gaya). null = edit par pehle wala, naye par ''.
     String? forWhom,
+    // Bill se zyada diya aur "purane khate mein jama" chuna: is raqam ki general wasooli ISI transaction mein
+    // (sirf naya bill + customer). [extraMethod]: cash / bank.
+    double extraToAccount = 0,
+    String extraMethod = 'cash',
   }) async {
     final isEdit = editInvoice != null;
     if (isEdit) _requireAdmin();
@@ -835,6 +840,19 @@ class SaleRepository {
           final cashTxId = await txn.insert('cash_transactions', cashTx.toMap());
           await _enqueueSync(txn, 'cash_transaction', cashTxId.toString(), 'create', cashTx.toMap());
         }
+      }
+
+      // Zaid raqam purane khate mein — bill ke saath hi (adhi save kabhi nahi).
+      if (original == null && customerId != null && extraToAccount > 0.009) {
+        await PaymentRepository.instance.insertGeneralInTxn(txn,
+            isCustomer: true,
+            partyId: customerId,
+            partyName: customerName.trim(),
+            amount: extraToAccount,
+            method: extraMethod.toLowerCase() == 'bank' ? 'bank' : 'cash',
+            note: 'Purana baqaya (bill $invoice ke saath)',
+            dateMillis: saleDateMillis,
+            reference: '$invoice-old');
       }
     });
 

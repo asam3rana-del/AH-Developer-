@@ -750,7 +750,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(r),
         border: Border.all(color: p.border),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 3))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, 3))],
       );
 
   Widget _tabs(AppPalette p) {
@@ -976,7 +976,7 @@ class _PartyScreenState extends State<PartyScreen> with WidgetsBindingObserver {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
-              color: danger ? p.red.withOpacity(0.12) : accent.withOpacity(0.10),
+              color: danger ? p.red.withValues(alpha: 0.12) : accent.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [

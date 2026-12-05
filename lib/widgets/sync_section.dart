@@ -443,7 +443,7 @@ class _SyncHistoryDialogState extends State<SyncHistoryDialog> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: ThemeManager.palette.amber.withOpacity(0.12),
+                      color: ThemeManager.palette.amber.withValues(alpha: 0.12),
                       border: Border.all(color: ThemeManager.palette.amber),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -503,7 +503,7 @@ class _SyncHistoryDialogState extends State<SyncHistoryDialog> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: flagged ? ThemeManager.palette.amber.withOpacity(0.08) : ThemeManager.palette.cardWhite,
+        color: flagged ? ThemeManager.palette.amber.withValues(alpha: 0.08) : ThemeManager.palette.cardWhite,
         border: Border.all(color: ThemeManager.palette.border),
         borderRadius: BorderRadius.circular(12),
       ),

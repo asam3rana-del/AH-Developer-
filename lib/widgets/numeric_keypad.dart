@@ -27,7 +27,7 @@ class NumericKeypad {
       context: context,
       isScrollControlled: true, // warna sheet 9/16 height par kat jati hai aur keypad overflow hota hai
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       builder: (sheetContext) => _KeypadSheet(
         controller: controller,
         allowDecimal: allowDecimal,
