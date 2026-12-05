@@ -22,6 +22,11 @@ on:
         description: 'Update mein kya naya hai (customers ko dialog mein dikhega)'
         required: false
         default: ''
+      build_windows:
+        description: 'Windows (PC) exe bhi banao? Har Import par nahi banti (minute bachte hain). PC ke liye ya update bhejte waqt tick karein (publish_update par khud banti hai).'
+        type: boolean
+        required: false
+        default: false
       build_ios:
         description: 'iOS (iPhone) build bhi banao? Mac runner ke minute mehnge hain — sirf zaroorat par tick karein.'
         type: boolean
@@ -337,6 +342,9 @@ jobs:
     needs: analyze-test
     # windows-latest ab Visual Studio 2026 wala hai; Flutter 3.24.0 use nahi pehchanta
     # ("Generator Visual Studio 16 2019 could not find any instance"). windows-2022 mein VS 2022 hai.
+    # Sirf zaroorat par: main par push, "build_windows" tick, ya update bhejna (publish_update). Import zip wali
+    # khud-ba-khud runs mein nahi — Windows minute Linux se mehnge (private repo mein khaas kar).
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_windows || inputs.publish_update }}
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
