@@ -13,6 +13,9 @@ class AppTheme {
   /// Hanna brand gold (app icon ka barcode).
   static const gold = Color(0xFFF5B841);
 
+  /// Is waqt ki theme ka sona: Premium mein champagne gold (palette.accent), baqi mein brand gold.
+  static Color get accentGold => ThemeManager.palette.premium ? ThemeManager.palette.accent : gold;
+
   static ThemeData build(AppPalette p, bool dark) {
     final brightness = dark ? Brightness.dark : Brightness.light;
     final primary = dark ? p.navyInk : p.navy;
@@ -20,7 +23,7 @@ class AppTheme {
       primary: primary,
       onPrimary: dark ? p.navy : Colors.white,
       secondary: p.teal,
-      tertiary: gold,
+      tertiary: p.premium ? p.accent : gold,
       surface: p.cardWhite,
       onSurface: p.textDark,
       onSurfaceVariant: p.textMuted,
@@ -40,6 +43,10 @@ class AppTheme {
     const btnText = TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.2);
     // Dark mode mein navy button background ke saath gum ho jata — wahan halka navy.
     final btnBg = dark ? p.navyLight : p.navy;
+    // Premium: asal kaam wale (filled) button sunehre, un par gehri likhai — executive look.
+    final fillBg = p.premium ? p.accent : btnBg;
+    final fillFg = p.premium ? p.onAccent : Colors.white;
+    final accentGold = p.premium ? p.accent : AppTheme.gold;
 
     final base = ThemeData(
       useMaterial3: true,
@@ -61,6 +68,21 @@ class AppTheme {
     return base.copyWith(
       textTheme: text,
 
+      // Premium: app bar zameen jaisa gehra, icon sunehre, neeche bareek lakeer — doosri themes waisi hi.
+      appBarTheme: p.premium
+          ? AppBarTheme(
+              backgroundColor: p.bg,
+              foregroundColor: p.textDark,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              iconTheme: IconThemeData(color: p.accent),
+              actionsIconTheme: IconThemeData(color: p.accent),
+              titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: p.textDark, letterSpacing: 0.2),
+              shape: Border(bottom: BorderSide(color: p.border)),
+            )
+          : null,
+
       // Cards: safed, halka border, gol konay — shadow nahi (saaf "flat premium").
       cardTheme: CardThemeData(
         color: p.cardWhite,
@@ -80,8 +102,8 @@ class AppTheme {
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: btnBg,
-          foregroundColor: Colors.white,
+          backgroundColor: fillBg,
+          foregroundColor: fillFg,
           shape: shape12,
           textStyle: btnText,
         ),
@@ -101,8 +123,8 @@ class AppTheme {
         style: TextButton.styleFrom(foregroundColor: p.navyInk, shape: shape12, textStyle: btnText),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: btnBg,
-        foregroundColor: Colors.white,
+        backgroundColor: fillBg,
+        foregroundColor: fillFg,
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
@@ -131,7 +153,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: dark ? p.navyLight : p.navy,
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-        actionTextColor: gold,
+        actionTextColor: accentGold,
         shape: RoundedRectangleBorder(borderRadius: r14),
         elevation: 4,
       ),
@@ -172,7 +194,7 @@ class AppTheme {
       tabBarTheme: TabBarThemeData(
         labelColor: p.navyInk,
         unselectedLabelColor: p.textMuted,
-        indicatorColor: gold,
+        indicatorColor: accentGold,
         indicatorSize: TabBarIndicatorSize.label,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800),
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),

@@ -29,6 +29,8 @@ import 'package:ah_developer_kiryana_store/screens/label_print_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/purchase_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/sale_screen.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
+import 'package:ah_developer_kiryana_store/theme/app_theme.dart';
+import 'package:ah_developer_kiryana_store/theme/theme_manager.dart';
 
 /// SMOKE: har ahem screen asal (khali + ek product) DB par KHULTI hai — koi exception / laal screen nahi.
 /// Sale / Purchase ko part files mein todne (2026-12) ke baad ki hifazat: koi tabdeeli screen tode to yahan pakra jaye.
@@ -81,7 +83,9 @@ void main() {
 
   /// Screen kholo, DB ke async kaam ko asal waqt do, phir dekho koi exception to nahi aaya.
   /// [widthDp]: chhota phone 360, aam 415, tablet / PC 1280.
-  Future<void> openScreen(WidgetTester tester, Widget screen, {double widthDp = 415}) async {
+  Future<void> openScreen(WidgetTester tester, Widget screen, {double widthDp = 415, bool premium = false}) async {
+    ThemeManager.mode.value = premium ? ThemeManager.premiumMode : ThemeManager.lightMode;
+    addTearDown(() => ThemeManager.mode.value = ThemeManager.lightMode);
     tester.view.devicePixelRatio = 2.6;
     tester.view.physicalSize = Size(widthDp * 2.6, (widthDp < 700 ? 900 : 800) * 2.6);
     addTearDown(tester.view.resetPhysicalSize);
@@ -94,7 +98,10 @@ void main() {
     final previous = FlutterError.onError;
     FlutterError.onError = errors.add;
     try {
-      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.build(ThemeManager.palette, ThemeManager.palette != ThemeManager.light),
+        home: screen,
+      ));
       for (var i = 0; i < 12; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
         await tester.pump(const Duration(milliseconds: 100));
@@ -119,6 +126,11 @@ void main() {
   }
 
   testWidgets('Sale screen khulti hai', (t) => openScreen(t, const SaleScreen()));
+  // Premium (Executive) theme — gehre rang / sunehre button: koi screen na toote.
+  testWidgets('Premium: Sale', (t) => openScreen(t, const SaleScreen(), premium: true));
+  testWidgets('Premium: Reports', (t) => openScreen(t, const ReportsScreen(), premium: true));
+  testWidgets('Premium: Customer ka khata', (t) => openScreen(t,
+      const PartyTransactionScreen(partyId: 1, partyName: 'Ali', isCustomer: true), premium: true));
   testWidgets('Purchase screen khulti hai', (t) => openScreen(t, const PurchaseScreen()));
   testWidgets('Expiry Claim screen khulti hai', (t) => openScreen(t, const ExpiryClaimScreen()));
   testWidgets('Stickers screen khulti hai', (t) => openScreen(t, const LabelPrintScreen()));

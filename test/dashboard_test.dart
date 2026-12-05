@@ -145,4 +145,27 @@ void main() {
       });
     });
   });
+
+  group('saleChangePercent / saleChangeText (Premium Dashboard: kal se muqabla)', () {
+    test('upar / neeche / barabar', () {
+      expect(saleChangePercent(112, 100), 12);
+      expect(saleChangePercent(95, 100), -5);
+      expect(saleChangePercent(100, 100), 0);
+      expect(saleChangeText(12), '+12%');
+      expect(saleChangeText(-5), '-5%');
+      expect(saleChangeText(0), '0%');
+    });
+    test('kal sale 0 => muqabla nahi', () {
+      expect(saleChangePercent(500, 0), isNull);
+      expect(saleChangeText(null), '');
+    });
+    test('DashboardSummary.changePercent', () {
+      const s = DashboardSummary(sale: 36875, bills: 42, profit: 4950, cashNet: 18200, yesterdaySale: 32924);
+      expect(s.changePercent, 12);
+      expect(DashboardSummary.empty.changePercent, isNull);
+    });
+    test('chhupi raqam', () {
+      expect(dashboardAmount(36875, hidden: true), 'Rs ••••••');
+    });
+  });
 }

@@ -46,6 +46,8 @@ class PremiumHeader extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [p.navy, p.navyLight],
         ),
+        // Premium: bareek sunehri kinara (gehri zameen par header alag nazar aaye).
+        border: p.premium ? Border.all(color: p.accent.withValues(alpha: 0.28)) : null,
         boxShadow: [
           BoxShadow(color: p.navy.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8)),
         ],
@@ -70,7 +72,7 @@ class PremiumHeader extends StatelessWidget {
             child: Container(
               width: 110,
               height: 110,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: AppTheme.gold.withValues(alpha: 0.07)),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppTheme.accentGold.withValues(alpha: 0.07)),
             ),
           ),
         ),
@@ -87,7 +89,7 @@ class PremiumHeader extends StatelessWidget {
             width: 4,
             height: 34,
             margin: const EdgeInsetsDirectional.only(end: 12),
-            decoration: BoxDecoration(color: AppTheme.gold, borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: AppTheme.accentGold, borderRadius: BorderRadius.circular(4)),
           ),
           Expanded(
             child: Column(

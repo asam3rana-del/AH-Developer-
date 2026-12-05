@@ -16,6 +16,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/app_lock.dart';
 import 'services/crash_handler.dart';
+import 'services/dashboard_prefs.dart';
 import 'services/demo_mode.dart';
 import 'services/bill_reminder_service.dart';
 import 'services/due_alert_service.dart';
@@ -48,6 +49,7 @@ void main() async {
     await BranchConfigStore.init();
     await Loc.load();
     await ThemeManager.load();
+    await DashboardPrefs.load(); // Dashboard par raqam chhupi (tap se dikhe)
     await DesktopPrefs.load(); // PC: text size + sidebar (phone par kuch nahi)
     await ExtraTools.load(); // Settings > Extra tools (Amanat, Zakat ... on / off)
     await LicenseService.instance.init(); // Hanna POS license (offline key + trial + online band)
@@ -114,19 +116,20 @@ class AhDeveloperApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([Loc.language, ThemeManager.isDark, DemoMode.notifier]),
+      listenable: Listenable.merge([Loc.language, ThemeManager.isDark, ThemeManager.mode, DemoMode.notifier]),
       builder: (context, _) {
         final lang = Loc.language.value;
         final dark = ThemeManager.isDark.value;
+        final mode = ThemeManager.mode.value;
         final p = ThemeManager.palette;
         final demo = DemoMode.enabled;
         return MaterialApp(
           navigatorKey: AppLock.navigatorKey,
           // PC sidebar ko pata rahe kaunsi screen / dialog upar hai.
-          navigatorObservers: [DesktopShell.observerFor('$lang-$dark-$demo')],
+          navigatorObservers: [DesktopShell.observerFor('$lang-$mode-$demo')],
           // zabaan / theme badalne par saari screens dobara ban jayein
           // Demo on/off par bhi poora tree naya (kisi screen mein doosri dukaan ka purana data na reh jaye).
-          key: ValueKey('$lang-$dark-$demo'),
+          key: ValueKey('$lang-$mode-$demo'),
           title: demo ? 'Hanna POS (DEMO)' : 'Hanna POS',
           debugShowCheckedModeBanner: false,
           theme: _buildTheme(p, dark),

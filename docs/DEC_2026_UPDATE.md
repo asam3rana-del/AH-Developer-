@@ -140,3 +140,16 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
 - **Stock nuqsan report**: har damage / adjustment par us waqt ka unit factor save (DB v43
   `stock_movements.factor`) — baad mein packing badle to purani report nahi badalti.
 - **Privacy policy**: bill scan (OCR) hata diya gaya tha — ab sirf barcode scan aur party photo likha.
+
+## Premium (Executive) look — 2026-12-06
+- **Teesri theme "Premium"** (`ThemeManager.premium`): gehra navy-kala zameen, champagne gold (`#E2C27D`)
+  lakeerein / icon / filled buttons (gehri likhai), narm chips. Settings > Appearance: Light / Dark / Premium.
+  Naye install aur jin ka Dark mode band tha => Premium khud; Dark wale Dark hi rehte hain (`resolveMode`).
+  `isDark` ab bhi chalta hai (Dark + Premium = true) — purana code wahi. Contrast test: `test/theme_mode_test.dart`.
+- **Naya phone Dashboard** (`lib/screens/dashboard_home.dart`): salaam + dukaan + tareekh; search; "Aaj ka hisaab" —
+  Aaj ki kul sale (bills, cash, kal se %), Munafa (sirf Admin), Lene hain, Dene hain. Raqam default **chhupi**
+  ("Rs ••••"), card tap => dikhe / phir chhupe, "Sab dikhao". Settings > Appearance > "Dashboard par raqam chhupi
+  rahe" (band => sab dikhe, tap => us ki screen). Bara "Nayi Sale" (lamba dabana = Quick Sale); Wasooli chhoti patti
+  (tap => poora card); 8 kaam + "Mazeed" sheet (Daily Bills, Amanat, Backup, Day book, Daily Report, Logout).
+  Kam stock aur Wasooli par ginti. PC (Windows) layout wahi, sirf naye rang.
+- Smoke: Sale / Reports / Customer khata Premium theme mein bhi.

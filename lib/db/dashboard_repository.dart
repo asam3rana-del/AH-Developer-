@@ -15,6 +15,13 @@ import '../utils/money_format.dart';
 
 // ───────────────────────── pure helpers ─────────────────────────
 
+/// Kal ke muqable aaj ki sale kitne % upar / neeche (gol). Kal 0 => null (muqabla bematlab).
+int? saleChangePercent(double today, double yesterday) =>
+    yesterday <= 0 ? null : ((today - yesterday) / yesterday * 100).round();
+
+/// "+12%" / "-5%" / "0%"; null => ''.
+String saleChangeText(int? pct) => pct == null ? '' : (pct > 0 ? '+$pct%' : '$pct%');
+
 /// Kotlin dashboardColumns(): phone 2, tablet portrait 3, bara tablet / landscape 4.
 int dashboardColumns(double widthDp) => widthDp >= 900 ? 4 : (widthDp >= 600 ? 3 : 2);
 
@@ -106,6 +113,28 @@ class DashboardTotals {
   const DashboardTotals(this.sale, this.profit);
 }
 
+/// Premium Dashboard ka "Aaj ka hisaab".
+class DashboardSummary {
+  final double sale;
+  final int bills;
+
+  /// null => is role ko munafa nahi dikhta (sirf admin).
+  final double? profit;
+
+  /// Aaj cash / bank mein aaya − gaya (Cash screen jaisa, sale / purchase ki rows samet).
+  final double cashNet;
+  final double yesterdaySale;
+  const DashboardSummary({
+    required this.sale,
+    required this.bills,
+    required this.profit,
+    required this.cashNet,
+    required this.yesterdaySale,
+  });
+  static const empty = DashboardSummary(sale: 0, bills: 0, profit: null, cashNet: 0, yesterdaySale: 0);
+  int? get changePercent => saleChangePercent(sale, yesterdaySale);
+}
+
 class DashboardRepository {
   DashboardRepository._();
   static final DashboardRepository instance = DashboardRepository._();
@@ -130,6 +159,34 @@ class DashboardRepository {
         args);
     return DashboardTotals(sale, dashboardProfit(sale, cogs));
   }
+
+  /// Aaj ki sale + bills + munafa (admin) + cash (aaya − gaya) + kal ki sale (muqable ke liye).
+  Future<DashboardSummary> todaySummary({DateTime? now}) async {
+    final t = now ?? DateTime.now();
+    final today = await todayTotals(now: t);
+    final r = todayRange(t);
+    final bills = await _scalar(
+        "SELECT COUNT(*) FROM sales WHERE createdAt BETWEEN ? AND ? AND status!='returned'", [r.start, r.end]);
+    final y = todayRange(t.subtract(const Duration(days: 1)));
+    final ySale = await _scalar(
+        "SELECT COALESCE(SUM(total),0) FROM sales WHERE createdAt BETWEEN ? AND ? AND status!='returned'",
+        [y.start, y.end]);
+    final cash = await _scalar(
+        "SELECT COALESCE(SUM(CASE WHEN type='IN' THEN amount WHEN type='OUT' THEN -amount ELSE 0 END),0) "
+        'FROM cash_transactions WHERE createdAt BETWEEN ? AND ?',
+        [r.start, r.end]);
+    return DashboardSummary(
+      sale: today.sale,
+      bills: bills.round(),
+      profit: today.profit,
+      cashNet: cash,
+      yesterdaySale: ySale,
+    );
+  }
+
+  /// Kam stock wale items (Stock Report jaisa: stock <= reorder level).
+  Future<int> lowStockCount() async =>
+      (await _scalar('SELECT COUNT(*) FROM products WHERE stock <= reorderLevel', const [])).round();
 
   /// You'll Get / You'll Give — Party Dashboard jaisi hi live-ledger closings (partyTotals).
   Future<({double toGet, double toGive})> partyTotalsNow() async {

@@ -45,6 +45,12 @@ import 'settings_screen.dart';
 import 'stock_report_screen.dart';
 import '../services/extra_tools.dart';
 import '../services/error_log.dart';
+import '../services/dashboard_prefs.dart';
+import '../theme/app_theme.dart';
+import '../utils/money_format.dart';
+import 'reports_screen.dart';
+
+part 'dashboard_home.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -106,6 +112,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _pending = 0;
   String _shopName = '';
   bool _syncing = false;
+
+  // Premium Dashboard (dashboard_home.dart).
+  DashboardSummary _summary = DashboardSummary.empty;
+  int _lowStock = 0;
+  final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
+  bool _wasooliOpen = false;
+
+  /// Extension (dashboard_home.dart) se setState.
+  void _set(VoidCallback f) => setState(f);
 
   @override
   void initState() {
@@ -222,8 +237,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (e) {
       error ??= e.toString();
     }
+    // Aaj ka hisaab / kam stock: fail ho to purane number rahein, toast nahi (baqi dashboard chalta rahe).
+    DashboardSummary? summary;
+    int? low;
+    try {
+      summary = await repo.todaySummary();
+    } catch (_) {}
+    try {
+      low = await repo.lowStockCount();
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
+      if (summary != null) _summary = summary;
+      if (low != null) _lowStock = low;
       if (party != null) {
         _toGet = party.toGet;
         _toGive = party.toGive;
@@ -523,7 +549,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             open: () => const AmanatLoanScreen()),
       _Action('Low Stock', 'کم اسٹاک', 'Items needing restock', 'دوبارہ منگوانے والی اشیاء', Icons.warning_amber_rounded, _partyRedBg,
           _partyRed,
-          open: () => const StockReportScreen(lowStockOnly: true)),
+          open: () => const StockReportScreen(lowStockOnly: true), badge: _lowStock),
+      if (Permissions.canAnyReport())
+        _Action('Reports', 'رپورٹس', 'Sale, profit, stock & party reports', 'سیل، منافع، اسٹاک اور پارٹی رپورٹس',
+            Icons.trending_up, p.flatPurpleBg, p.flatPurpleFg,
+            open: () => const ReportsScreen()),
       // Kotlin jaisa: Items tile sab roles ko (koi gate nahi). ItemsScreen ke andar cashier ko cost nahi
       // dikhta aur add/edit/delete sirf admin (lib/screens/items_screen.dart, items_repository.dart).
       _Action('Items', 'آئٹمز', 'Products, categories & units', 'پروڈکٹس، کیٹیگریز اور یونٹس', Icons.list_alt, p.flatBlueBg, p.flatBlueFg,
@@ -567,51 +597,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final p = _p;
     final mq = MediaQuery.of(context);
     if (DesktopPrefs.wide(mq.size.width)) return _desktop(p, mq);
-    final cols = dashboardColumns(mq.size.width);
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _header(p, mq.padding.top),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 20, 16, 28 + mq.padding.bottom),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _searchBar(p),
-                if (_query.isNotEmpty) _unifiedResults(p),
-                if (_focus != null) ...[
-                  const SizedBox(height: 18),
-                  TodaysCollectionCard(
-                    focus: _focus!,
-                    onOpen: () => _push(const CollectionHubScreen(initialFilter: FollowUpFilter.focus)),
-                    onOpenFilter: (f) => _push(CollectionHubScreen(initialFilter: f)),
-                    onChanged: _refresh,
-                    progress: _wasooli,
-                    onStart: () => _push(const WasooliRunScreen()),
-                    onOpenReceivables: () => _push(const CollectionHubScreen(initialTab: 2)),
-                    onReceive: (f) async {
-                      final id = f.party.partyId;
-                      if (id == null) return;
-                      final saved = await receiveFromParty(context, partyId: id, partyName: f.party.partyName, due: f.total);
-                      if (saved) await _refresh();
-                    },
-                  ),
-                ],
-                const SizedBox(height: 26),
-                _sectionLabel(p, Loc.t('QUICK ACTIONS', 'فوری کام')),
-                _grid(_quickActions(p), cols, p),
-                const SizedBox(height: 22),
-                _sectionLabel(p, Loc.t('DUES SUMMARY', 'بقایا کا خلاصہ')),
-                _duesRow(),
-                if (_pending > 0) _syncPendingLabel(),
-              ]),
-            ),
-          ],
-        ),
-      ),
-    );
+    // Phone / tablet: naya Premium (Executive) layout — dashboard_home.dart.
+    return _homeBody(p, mq);
   }
 
   // ------------------------------------------------------------ PC (Windows) layout
@@ -738,52 +725,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(width: 10),
         _circleButton(Icons.settings_outlined, p.flatPurpleBg, p.flatPurpleFg, Loc.t('Settings', 'سیٹنگز'),
             () => _push(const SettingsScreen())),
-      ]),
-    );
-  }
-
-  Widget _header(AppPalette p, double topInset) {
-    final role = Session.role;
-    final roleLabel = role.isEmpty ? '' : role[0].toUpperCase() + role.substring(1);
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, topInset + 14, 16, 16),
-      decoration: BoxDecoration(
-        color: p.cardWhite,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-        border: Border(bottom: BorderSide(color: p.border)),
-      ),
-      child: Column(children: [
-        Row(children: [
-          // Products & Reports Kotlin mein Settings ke andar hain — gear yahin le jata hai.
-          _circleButton(Icons.settings_outlined, p.flatPurpleBg, p.flatPurpleFg, Loc.t('Settings', 'سیٹنگز'),
-              () => _push(const SettingsScreen())),
-          const SizedBox(width: 10),
-          // Dark mode ab sirf Settings mein; yahan Sync (pending ho to laal dot).
-          _syncButton(p),
-          const SizedBox(width: 10),
-          _circleButton(Icons.swap_horiz, p.flatTealBg, p.flatTealFg, Loc.t('Switch user', 'یوزر تبدیل کریں'), _openQuickSwitch),
-          const Spacer(),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: p.flatPurpleBg),
-              child: Text('IK', style: TextStyle(color: p.flatPurpleFg, fontWeight: FontWeight.bold, fontSize: 13)),
-            ),
-            const SizedBox(height: 5),
-            Text('$roleLabel ${Loc.t('Panel', 'پینل')}',
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: p.textMuted)),
-          ]),
-        ]),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
-          child: Text(
-            _shopName.isEmpty ? _defaultShopName : _shopName,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 19.5, fontWeight: FontWeight.bold, color: p.textDark),
-          ),
-        ),
       ]),
     );
   }
@@ -1063,31 +1004,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ]),
       ),
     );
-  }
-
-  /// Kotlin: dono card tap => Party Dashboard.
-  Widget _duesRow() {
-    return Row(children: [
-      Expanded(
-        child: _statCard(
-          label: Loc.t("You'll get", 'آپ کو ملنا ہے'),
-          value: dashboardAmount(_toGet),
-          bg: _partyGreenBg,
-          fg: _partyGreen,
-          onTap: () => _push(const PartyDashboardScreen()),
-        ),
-      ),
-      const SizedBox(width: 18),
-      Expanded(
-        child: _statCard(
-          label: Loc.t("You'll give", 'آپ کو دینا ہے'),
-          value: dashboardAmount(_toGive),
-          bg: _partyRedBg,
-          fg: _partyRed,
-          onTap: () => _push(const PartyDashboardScreen()),
-        ),
-      ),
-    ]);
   }
 
   /// sync_queue mein na bheji hui rows — tap => Settings (Kotlin: Sync History wahin hai).

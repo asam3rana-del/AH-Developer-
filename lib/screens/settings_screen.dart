@@ -23,6 +23,7 @@ import '../services/printer_service.dart';
 import '../services/usb_printer.dart';
 import '../utils/escpos.dart';
 import '../services/session.dart';
+import '../services/dashboard_prefs.dart';
 import '../theme/theme_manager.dart';
 import '../utils/due_days.dart';
 import '../utils/loc.dart';
@@ -910,13 +911,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // Windows: har backup ki copy dusri drive (D: …) par — Windows kharab / format hone par bhi bache.
         if (admin && PcBackupMirror.supported) const PcBackupCard(),
         _card(Loc.t('Appearance', 'ظاہری شکل'), Icons.dark_mode, [
+          // Light / Dark / Premium (Executive: navy-kala + sona). Pehli dafa ya purana light => Premium.
+          ValueListenableBuilder<String>(
+            valueListenable: ThemeManager.mode,
+            builder: (_, mode, __) => SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: ThemeManager.lightMode, icon: const Icon(Icons.light_mode_outlined, size: 18),
+                      label: Text(Loc.t('Light', 'لائٹ'))),
+                  ButtonSegment(value: ThemeManager.darkMode, icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                      label: Text(Loc.t('Dark', 'ڈارک'))),
+                  ButtonSegment(value: ThemeManager.premiumMode, icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+                      label: Text(Loc.t('Premium', 'پریمیم'))),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => ThemeManager.setMode(s.first),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Dashboard par Sale / Munafa / Lene / Dene "Rs ••••" — tap karne par dikhe (gahak ke saamne raqam na dikhe).
           ValueListenableBuilder<bool>(
-            valueListenable: ThemeManager.isDark,
-            builder: (_, dark, __) => SwitchListTile(
+            valueListenable: DashboardPrefs.hideAmounts,
+            builder: (_, hide, __) => SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              value: dark,
-              onChanged: (v) => ThemeManager.setDarkMode(v),
-              title: Text(Loc.t('Dark mode', 'ڈارک موڈ')),
+              value: hide,
+              onChanged: DashboardPrefs.setHideAmounts,
+              title: Text(Loc.t('Hide amounts on Dashboard', 'ڈیش بورڈ پر رقم چھپی رہے')),
+              subtitle: Text(Loc.t('Tap a card to see it', 'دیکھنے کے لیے کارڈ پر ٹیپ کریں')),
             ),
           ),
         ]),
