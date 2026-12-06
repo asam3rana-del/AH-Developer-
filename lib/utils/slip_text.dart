@@ -32,6 +32,14 @@ String wrapBillHeaderForWhatsApp(String billText) {
   return '```\n$header\n```\n${lines.sublist(i).join('\n')}';
 }
 
+/// PREMIUM bill / return text: POORA text WhatsApp ``` (monospace) mein — raqam ke columns aur ═ / ─ lakeerein
+/// seedhi rahein (sirf header nahi). Pehle se ``` mein ho to jaisa hai.
+String whatsAppMono(String text) {
+  final t = text.trimRight();
+  if (t.isEmpty || t.startsWith('```')) return text;
+  return '```\n$t\n```';
+}
+
 /// Payment Received (customer) / Payment Made (supplier) ki slip. [balanceNow] = us waqt party ka baqi
 /// (customer: +ve = customer ne dena hai; supplier: +ve = humne dena hai), null ho to nahi likha jata.
 String buildPaymentSlipText({

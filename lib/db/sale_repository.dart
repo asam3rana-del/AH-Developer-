@@ -14,6 +14,7 @@ import '../services/session.dart';
 import '../utils/split_payment.dart';
 import '../utils/stock_touch_policy.dart';
 import '../models/stock_movement.dart' show MovementType;
+import '../models/pack_check.dart' show clampLater;
 import 'app_database.dart';
 import 'cost_backfill.dart';
 import 'customer_repository.dart';
@@ -603,6 +604,7 @@ class SaleRepository {
       // Dart 3.13: baad mein assign hone wala `final Sale? original` closure ke andar promote nahi hota —
       // initializer wala local copy promote hota hai.
       final orig = original;
+      final laterByKey = <String, double>{};
       if (orig != null) {
         // Only original rows that were changed/removed give stock back —
         // untouched rows keep the stock they already deducted.
@@ -617,6 +619,14 @@ class SaleRepository {
         final origCustomerId = orig.customerId;
         if (origCustomerId != null && originalOutstanding.abs() > 0.009) {
           await _adjustCustomerBalance(txn, origCustomerId, -originalOutstanding, now);
+        }
+        // "Baad mein dena" (v44) edit ke baad bhi yaad rahe: barcode|unit => qty (lines dobara bante hain).
+        for (final r in await txn.query('sale_items', where: 'invoice=?', whereArgs: [invoice])) {
+          final later = (r['laterQty'] as num?)?.toDouble() ?? 0;
+          if (later > 0) {
+            final k = '${r['barcode']}|${r['unit']}';
+            laterByKey[k] = (laterByKey[k] ?? 0) + later;
+          }
         }
         await txn.delete('sale_items', where: 'invoice=?', whereArgs: [invoice]);
         await _deleteCashByReference(txn, invoice);
@@ -753,6 +763,11 @@ class SaleRepository {
             runningStock[line.barcode] = before - needed;
           }
         }
+        // Edit: pehle "baad mein" thi to wapas (nayi qty tak); ek hi item ki kai lines mein baant kar.
+        final laterKey = '${line.barcode}|${line.unit}';
+        final laterLeft = laterByKey[laterKey] ?? 0;
+        final later = laterLeft > 0 ? clampLater(laterLeft, line.qty) : 0.0;
+        if (later > 0) laterByKey[laterKey] = laterLeft - later;
         await txn.insert('sale_items', {
           'invoice': invoice,
           'barcode': line.barcode,
@@ -766,6 +781,7 @@ class SaleRepository {
           'pendingQty': pendingQty,
           'pendingEst': pendingEst,
           'backfillLog': backfillLog,
+          if (later > 0) 'laterQty': later,
         });
       }
 
@@ -1171,6 +1187,10 @@ class SaleRepository {
       // Undo ke liye: return se pehle poore bill ka snapshot.
       final undoPre = await ReturnUndoRepository.capture(txn, type: 'sale', ref: invoice);
       final itemRows = await txn.query('sale_items', where: 'invoice=?', whereArgs: [invoice]);
+      final laterById = <int, double>{
+        for (final r in itemRows)
+          if (((r['laterQty'] as num?)?.toDouble() ?? 0) > 0) (r['id'] as num).toInt(): (r['laterQty'] as num).toDouble(),
+      };
       final now = DateTime.now().millisecondsSinceEpoch;
 
       // Line amounts discount / rounding se PEHLE ke hain; refund bill total ke mutabiq (full return jaisa).
@@ -1213,6 +1233,11 @@ class SaleRepository {
         await _enqueueSync(txn, 'return', retId.toString(), 'create', ret.toMap());
 
         final remainingQty = si.qty - qty;
+        // "Baad mein dena" bachi line se ziada na rahe (wapis aaya maal ab dena nahi).
+        final laterNow = laterById[si.id] ?? 0;
+        if (remainingQty > 0.0001 && laterNow > remainingQty) {
+          await txn.update('sale_items', {'laterQty': remainingQty}, where: 'id=?', whereArgs: [si.id]);
+        }
         if (remainingQty <= 0.0001) {
           await txn.delete('sale_items', where: 'id=?', whereArgs: [si.id]);
         } else {

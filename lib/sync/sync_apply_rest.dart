@@ -183,6 +183,8 @@ Future<void> applySales(DatabaseExecutor db, List<SyncDoc> rows, {required int F
           'pendingQty': _d(im['pendingQty']) ?? 0.0,
           'pendingEst': _d(im['pendingEst']) ?? 0.0,
           'backfillLog': _s(im['backfillLog']) ?? '',
+          // v44: na ho => 0 (de diya / purana device). Key sirf jab > 0 — purane schema wale tests wese hi.
+          if ((_d(im['laterQty']) ?? 0) > 0) 'laterQty': _d(im['laterQty']),
         });
       }
       if (items.isNotEmpty) {

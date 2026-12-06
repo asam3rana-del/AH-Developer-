@@ -1,8 +1,8 @@
 part of 'dashboard_screen.dart';
 
 /// PREMIUM (Executive) phone Dashboard — upar salaam + dukaan, search, "Aaj ka hisaab" (Sale / Munafa / Lene /
-/// Dene — Settings ke mutabiq chhupe, card tap se dikhen), bara "Nayi Sale" button (lamba dabane par Quick
-/// Sale), chhoti Wasooli patti (khol kar poora card), 9 fauri kaam + "Mazeed" (baqi sab neeche sheet mein).
+/// Dene — upar Munafa / Lene / Dene, neeche Aaj ki sale; Settings ke mutabiq chhupe, card tap se dikhen), bara "Nayi Sale" button (lamba dabane par Quick
+/// Sale; sale par % nahi), chhoti Wasooli patti (khol kar poora card), 9 fauri kaam (Daily Report samet) + "Mazeed" button.
 /// Rang palette se — Light / Dark / Premium teeno mein chalta hai; Premium mein sunehri.
 extension _DashboardHome on _DashboardScreenState {
   // Grid mein ye (is tarteeb se); Sale / Quick Sale bare button mein; baqi "Mazeed" sheet mein.
@@ -13,6 +13,7 @@ extension _DashboardHome on _DashboardScreenState {
     'Collection',
     'Customers &\nSuppliers',
     'Items',
+    'Daily Report',
     'Low Stock',
     'Reports',
   ];
@@ -47,6 +48,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 14),
               _wasooliStrip(p),
             ],
+            if (_laterCount > 0) ...[
+              const SizedBox(height: 10),
+              _laterStrip(p),
+            ],
             const SizedBox(height: 22),
             _homeLabel(p, Loc.t('QUICK ACTIONS', 'فوری کام')),
             const SizedBox(height: 12),
@@ -60,16 +65,24 @@ extension _DashboardHome on _DashboardScreenState {
                 crossAxisSpacing: 10,
                 mainAxisExtent: 96.0 * mq.textScaler.scale(1).clamp(1.0, 1.4).toDouble(),
               ),
-              itemCount: primary.length + (more.isEmpty ? 0 : 1),
-              itemBuilder: (_, i) => i < primary.length
-                  ? _homeTile(p, primary[i])
-                  : _homeTile(
-                      p,
-                      _Action('More', 'مزید', '', '', Icons.grid_view_rounded, p.fieldFill, p.textMuted,
-                          onTap: () => _openMore(p, more)),
-                      dashed: true,
-                    ),
+              itemCount: primary.length,
+              itemBuilder: (_, i) => _homeTile(p, primary[i]),
             ),
+            if (more.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              // "Mazeed": grid ke neeche poori chaurai — 9 tiles (3 x 3) barabar rahein.
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: p.premium ? p.accent : p.navyInk,
+                  side: BorderSide(color: p.premium ? p.accent.withValues(alpha: 0.35) : p.border),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () => _openMore(p, more),
+                icon: const Icon(Icons.grid_view_rounded, size: 18),
+                label: Text(Loc.t('More', 'مزید'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
             if (_pending > 0) _syncPendingLabel(),
           ],
         ),
@@ -241,8 +254,6 @@ extension _DashboardHome on _DashboardScreenState {
           ),
       ]),
       const SizedBox(height: 10),
-      _saleCard(p, hide, openReport),
-      const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (showProfit) ...[
           Expanded(
@@ -290,6 +301,8 @@ extension _DashboardHome on _DashboardScreenState {
           ),
         ),
       ]),
+      const SizedBox(height: 10),
+      _saleCard(p, hide, openReport),
     ]);
   }
 
@@ -297,8 +310,6 @@ extension _DashboardHome on _DashboardScreenState {
     final s = _summary;
     final hidden = _isHidden(hide, 'sale');
     const soft = Color(0xFFC9D3E3);
-    final change = saleChangeText(s.changePercent);
-    final up = (s.changePercent ?? 0) >= 0;
     final edge = p.premium ? p.accent.withValues(alpha: 0.30) : Colors.transparent;
     return Material(
       color: p.navy,
@@ -353,12 +364,6 @@ extension _DashboardHome on _DashboardScreenState {
               Wrap(spacing: 16, runSpacing: 6, children: [
                 Text('${s.bills} ${Loc.t('bills', 'بل')}', style: const TextStyle(fontSize: 12.5, color: soft)),
                 Text('${Loc.t('Cash', 'کیش')}: ${rsText(s.cashNet)}', style: const TextStyle(fontSize: 12.5, color: soft)),
-                if (change.isNotEmpty)
-                  Text('${Loc.t('vs yesterday', 'کل سے')} $change',
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: up ? const Color(0xFF7FD8A8) : const Color(0xFFF2A0A6))),
               ]),
           ]),
         ),
@@ -545,12 +550,36 @@ extension _DashboardHome on _DashboardScreenState {
     );
   }
 
+  /// Customers ka "baad mein dena" maal baqi — bhoolna nahi (tap => list).
+  Widget _laterStrip(AppPalette p) => Material(
+        color: p.flatAmberBg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _push(const LaterGoodsScreen()),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(children: [
+              Icon(Icons.inventory_2_outlined, color: p.flatAmberFg),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  Loc.t('Goods to give: $_laterCount item(s)', 'باقی مال دینا ہے: $_laterCount آئٹم'),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: p.flatAmberFg),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: p.flatAmberFg),
+            ]),
+          ),
+        ),
+      );
+
   // ─────────────────────────────── fauri kaam
 
-  Widget _homeTile(AppPalette p, _Action a, {bool dashed = false}) {
+  Widget _homeTile(AppPalette p, _Action a) {
     final iconBg = p.premium ? const Color(0xFF1A2133) : a.bg;
     final iconFg = p.premium ? p.accent : a.fg;
-    final edge = dashed ? p.textMuted.withValues(alpha: 0.5) : p.border;
+    final edge = p.border;
     return Material(
       color: p.cardWhite,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: edge)),
@@ -606,7 +635,7 @@ extension _DashboardHome on _DashboardScreenState {
     );
   }
 
-  /// "Mazeed": baqi kaam (Daily Bills, Amanat, Backup, Day book, Daily Report, Logout …) neeche sheet mein.
+  /// "Mazeed": baqi kaam (Daily Bills, Amanat, Backup, Day book, Logout …) neeche sheet mein.
   Future<void> _openMore(AppPalette p, List<_Action> more) async {
     final picked = await showModalBottomSheet<_Action>(
       context: context,

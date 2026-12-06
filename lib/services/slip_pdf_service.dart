@@ -19,9 +19,14 @@ import '../utils/slip_pdf_data.dart';
 class SlipPdfService {
   SlipPdfService._();
 
-  static const _teal = PdfColor.fromInt(0xFF0F9B8E);
-  static const _navy = PdfColor.fromInt(0xFF2E3242);
-  static const _line = PdfColor.fromInt(0xFFEEF0F7);
+  // PREMIUM (Executive) rang: gehra navy, sona, haathi-daant (ivory) zameen. Text ka contrast safed par 4.5:1+.
+  static const _navy = PdfColor.fromInt(0xFF0B1426);
+  static const _line = PdfColor.fromInt(0xFFE8E1D0);
+  static const _ivory = PdfColor.fromInt(0xFFFAF7F0);
+  static const _goldLight = PdfColor.fromInt(0xFFE2C27D);
+  static const _ink = 0xFF1E2433; // aam likhai
+  static const _muted = 0xFF5F6675; // halki likhai (label)
+  static const _goldInk = 0xFF8A6A1F; // safed par sunehri likhai (headings)
 
   static pw.Font? _urduFont;
   static pw.MemoryImage? _logo;
@@ -52,7 +57,7 @@ class SlipPdfService {
   }
 
   /// Urdu ho to tasveer, warna aam pw.Text.
-  static pw.Widget _text(String t, {double size = 10, bool bold = false, int argb = 0xFF2E3242, pw.TextAlign? align}) {
+  static pw.Widget _text(String t, {double size = 10, bool bold = false, int argb = _ink, pw.TextAlign? align}) {
     final img = UrduPdf.widget(t, fontSize: size, argb: argb, bold: bold);
     if (img != null) return img;
     return pw.Text(
@@ -63,21 +68,39 @@ class SlipPdfService {
   }
 
   static pw.Widget _kv(SlipKv k) {
-    final argb = k.argb ?? 0xFF2E3242;
+    final argb = k.argb ?? _ink;
     return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 2),
+      padding: const pw.EdgeInsets.symmetric(vertical: 2.2),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Expanded(child: _text(k.label, size: 10.5, bold: k.bold, argb: argb)),
+        pw.Expanded(child: _text(k.label, size: 10.5, bold: k.bold, argb: k.bold ? argb : (k.argb ?? _muted))),
         pw.SizedBox(width: 8),
         _text(k.value, size: 10.5, bold: k.bold, argb: argb, align: pw.TextAlign.right),
       ]),
     );
   }
 
+  /// Block ki AAKHRI bold line (jaise Net Balance / Total) — navy patti, safed label, sunehri raqam.
+  static pw.Widget _grandKv(SlipKv k) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 5),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: const pw.BoxDecoration(color: _navy, borderRadius: pw.BorderRadius.all(pw.Radius.circular(5))),
+      child: pw.Row(children: [
+        pw.Expanded(child: _text(k.label, size: 11.5, bold: true, argb: 0xFFFFFFFF)),
+        pw.SizedBox(width: 8),
+        _text(k.value, size: 12.5, bold: true, argb: 0xFFE2C27D, align: pw.TextAlign.right),
+      ]),
+    );
+  }
+
   static pw.Widget _cell(String t, {required bool header, required bool right}) {
-    final child = _text(t, size: 9.5, bold: header, argb: header ? 0xFFFFFFFF : 0xFF2E3242, align: right ? pw.TextAlign.right : pw.TextAlign.left);
+    final child = _text(t,
+        size: header ? 9 : 9.5,
+        bold: header,
+        argb: header ? 0xFFE2C27D : _ink,
+        align: right ? pw.TextAlign.right : pw.TextAlign.left);
     return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+      padding: pw.EdgeInsets.symmetric(horizontal: 5, vertical: header ? 5 : 3.5),
       child: pw.Align(alignment: right ? pw.Alignment.centerRight : pw.Alignment.centerLeft, child: child),
     );
   }
@@ -86,61 +109,128 @@ class SlipPdfService {
   /// widgets ko page par tod sakta hai. Column mein lamba bill ek page mein nahi samata tha, MultiPage 500 page
   /// banane ki koshish karta raha aur RAM khatam ("Out of Memory").
   static List<pw.Widget> _block(SlipBlock b) {
+    // Aakhri bold line (agar ho) => navy patti; baqi aam.
+    final lastBold = b.lines.lastIndexWhere((k) => k.bold);
     return [
-      pw.SizedBox(height: 10),
+      pw.SizedBox(height: 12),
       if (b.heading != null && b.heading!.isNotEmpty)
-        pw.Padding(padding: const pw.EdgeInsets.only(bottom: 4), child: _text(b.heading!, size: 11.5, bold: true, argb: 0xFF0F9B8E)),
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 5),
+          child: pw.Row(children: [
+            pw.Container(width: 3, height: 12, color: _gold),
+            pw.SizedBox(width: 6),
+            _text(b.heading!, size: 11.5, bold: true, argb: _goldInk),
+          ]),
+        ),
       if (b.hasTable)
         pw.Table(
           columnWidths: {
             for (var i = 0; i < b.headers.length; i++)
               i: pw.FlexColumnWidth(i < b.weights.length ? b.weights[i] : 1),
           },
-          border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: _line, width: 0.6)),
+          border: const pw.TableBorder(
+            horizontalInside: pw.BorderSide(color: _line, width: 0.6),
+            bottom: pw.BorderSide(color: _gold, width: 0.8),
+          ),
           children: [
             pw.TableRow(
               repeat: true,
-              decoration: const pw.BoxDecoration(color: _teal),
+              decoration: const pw.BoxDecoration(color: _navy),
               children: [for (var i = 0; i < b.headers.length; i++) _cell(b.headers[i], header: true, right: i >= b.rightFrom)],
             ),
-            for (final r in b.rows)
+            for (var r = 0; r < b.rows.length; r++)
               pw.TableRow(
-                children: [for (var i = 0; i < b.headers.length; i++) _cell(i < r.length ? r[i] : '', header: false, right: i >= b.rightFrom)],
+                // Zebra: har doosri line halki ivory — lamba bill aankh se aasani se parha jaye.
+                decoration: r.isOdd ? const pw.BoxDecoration(color: _ivory) : null,
+                children: [
+                  for (var i = 0; i < b.headers.length; i++)
+                    _cell(i < b.rows[r].length ? b.rows[r][i] : '', header: false, right: i >= b.rightFrom)
+                ],
               ),
           ],
         ),
       if (b.lines.isNotEmpty) ...[
-        if (b.hasTable) pw.SizedBox(height: 4),
-        for (final l in b.lines) _kv(l),
+        if (b.hasTable) pw.SizedBox(height: 6),
+        for (var i = 0; i < b.lines.length; i++) i == lastBold ? _grandKv(b.lines[i]) : _kv(b.lines[i]),
       ],
     ];
   }
 
   static const _gold = PdfColor.fromInt(0xFFC9A24A);
 
-  /// Header: dukaan ka naam, malik ka naam, phone (bold, center) + sunehri/navy patli lakeerein.
-  /// Logo header mein NAHI — sirf page ke peeche watermark ke taur par ([_watermark]).
+  /// PREMIUM header: navy patti (gol kone) — baayen dukaan (naam, malik sunehra, phone), daayen slip ka title
+  /// sunehre harfon mein; neeche sunehri + navy patli lakeerein. Logo header mein NAHI (sirf watermark).
   static pw.Widget _header(SlipPdfData d) {
     final name = d.shopName.trim();
     final phone = d.shopPhone.trim();
-    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-      if (name.isNotEmpty) pw.Center(child: _text(name, size: 16, bold: true)),
-      if (_owner.isNotEmpty) pw.Center(child: pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: _text(_owner, size: 12.5, bold: true))),
-      if (phone.isNotEmpty) pw.Center(child: pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: _text(phone, size: 12.5, bold: true))),
-      pw.SizedBox(height: 7),
-      pw.Container(height: 1.6, color: _gold),
+    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      pw.Container(
+        padding: const pw.EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: const pw.BoxDecoration(color: _navy, borderRadius: pw.BorderRadius.all(pw.Radius.circular(6))),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Expanded(
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              if (name.isNotEmpty) _text(name, size: 16, bold: true, argb: 0xFFFFFFFF),
+              if (_owner.isNotEmpty)
+                pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: _text(_owner, size: 11, bold: true, argb: 0xFFE2C27D)),
+              if (phone.isNotEmpty)
+                pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: _text(phone, size: 10.5, argb: 0xFFD5DAE5)),
+            ]),
+          ),
+          pw.SizedBox(width: 10),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: _goldLight, width: 0.8),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+            ),
+            child: pw.Text(d.title,
+                style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: _goldLight, letterSpacing: 1.2)),
+          ),
+        ]),
+      ),
+      pw.SizedBox(height: 4),
+      pw.Container(height: 1.4, color: _gold),
       pw.SizedBox(height: 1.2),
-      pw.Container(height: 0.6, color: _navy),
+      pw.Container(height: 0.5, color: _navy),
     ]);
   }
 
-  /// Har page ke beech mein logo ka bohat halka watermark — bill "asli / dukaan ka chhapa" lage.
+  /// Party + meta (tareekh, bill no …) ek ivory card mein, sunehri patli lakeer ke saath.
+  static pw.Widget _partyCard(SlipPdfData d) {
+    final party = d.partyName.trim();
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 10),
+      padding: const pw.EdgeInsets.fromLTRB(12, 9, 12, 9),
+      decoration: pw.BoxDecoration(
+        color: _ivory,
+        border: pw.Border.all(color: _line, width: 0.8),
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+      ),
+      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+        if (party.isNotEmpty) ...[
+          pw.Text('BILL TO', style: pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(_muted), letterSpacing: 1.4)),
+          pw.SizedBox(height: 2),
+          _text(party, size: 13.5, bold: true, argb: 0xFF0B1426),
+          if (d.meta.isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 6), child: pw.Container(height: 0.6, color: _line)),
+        ],
+        for (final k in d.meta) _kv(k),
+      ]),
+    );
+  }
+
+  /// Har page: sunehri patla frame + beech mein logo ka bohat halka watermark — bill "asli / dukaan ka chhapa" lage.
   static pw.Widget _watermark(pw.Context ctx) {
     final logo = _logo;
-    if (logo == null) return pw.SizedBox();
     return pw.FullPage(
       ignoreMargins: true,
-      child: pw.Center(child: pw.Opacity(opacity: 0.07, child: pw.Image(logo, width: 300, height: 300))),
+      child: pw.Container(
+        margin: const pw.EdgeInsets.all(12),
+        decoration: pw.BoxDecoration(border: pw.Border.all(color: _gold, width: 0.7)),
+        child: logo == null
+            ? null
+            : pw.Center(child: pw.Opacity(opacity: 0.06, child: pw.Image(logo, width: 280, height: 280))),
+      ),
     );
   }
 
@@ -149,27 +239,28 @@ class SlipPdfService {
 
   static List<pw.Widget> _widgets(SlipPdfData d) => [
         _header(d),
-        pw.SizedBox(height: 8),
-        pw.Container(
-          color: _teal,
-          padding: const pw.EdgeInsets.symmetric(vertical: 6),
-          child: pw.Center(
-            child: pw.Text(d.title, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
-          ),
-        ),
-        if (d.partyName.trim().isNotEmpty)
-          pw.Padding(padding: const pw.EdgeInsets.only(top: 8), child: pw.Center(child: _text(d.partyName.trim(), size: 13, bold: true))),
-        if (d.meta.isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 8), child: pw.Column(children: [for (final k in d.meta) _kv(k)])),
+        if (d.partyName.trim().isNotEmpty || d.meta.isNotEmpty) _partyCard(d),
         for (final b in d.blocks) ..._block(b),
-        pw.SizedBox(height: 14),
+        pw.SizedBox(height: 16),
         if (!_noPayInfo.contains(d.title))
           pw.Container(
-          margin: const pw.EdgeInsets.only(bottom: 8),
-          padding: const pw.EdgeInsets.symmetric(vertical: 5),
-          decoration: const pw.BoxDecoration(border: pw.Border.symmetric(horizontal: pw.BorderSide(color: _teal, width: 0.8))),
-          child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF0F9B8E)),
+            margin: const pw.EdgeInsets.only(bottom: 10),
+            padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+            decoration: pw.BoxDecoration(
+              color: _ivory,
+              border: pw.Border.all(color: _gold, width: 0.8),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+            ),
+            child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF0B1426)),
+          ),
+        pw.Container(height: 0.6, color: _line),
+        pw.SizedBox(height: 6),
+        if (d.footer.isNotEmpty) pw.Center(child: _text(d.footer, size: 11, bold: true, argb: _goldInk)),
+        pw.SizedBox(height: 3),
+        pw.Center(
+          child: pw.Text('Hanna POS',
+              style: pw.TextStyle(fontSize: 7.5, color: PdfColor.fromInt(_muted), letterSpacing: 1.6)),
         ),
-        if (d.footer.isNotEmpty) pw.Center(child: _text(d.footer, size: 11, bold: true, argb: 0xFF8A90A6)),
       ];
 
   /// PDF bytes. RAM kam padne (ya koi bhi masla) par ek baar 2x chhoti Urdu tasveeron ke saath dobara koshish.

@@ -8,6 +8,7 @@ import '../db/return_undo_repository.dart';
 import '../db/user_repository.dart';
 import '../db/party_transaction_repository.dart' show InsufficientStockException;
 import '../theme/theme_manager.dart';
+import '../utils/slip_text.dart';
 import '../utils/bill_doc.dart';
 import '../utils/bill_text.dart';
 import 'bill_preview_screen.dart';
@@ -436,7 +437,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
             icon: const Icon(Icons.copy, size: 18),
             label: Text(Loc.t('Copy', 'کاپی')),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
+              await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
               if (ctx.mounted) Navigator.pop(ctx);
               _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
             },
@@ -447,9 +448,9 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await Share.share(text);
+                await Share.share(whatsAppMono(text));
               } catch (_) {
-                await Clipboard.setData(ClipboardData(text: text));
+                await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
                 _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
               }
             },

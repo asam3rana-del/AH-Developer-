@@ -173,7 +173,7 @@ String dailyReportText(DailyReport d, {String shopName = ''}) {
   b.writeln('${Loc.t('Gross profit', 'مجموعی منافع')}: ${dailyMoney(r.pl.grossProfit)}');
   b.writeln('${r.pl.isLoss ? Loc.t('Net loss', 'خالص نقصان') : Loc.t('Net profit', 'خالص منافع')}: ${dailyMoney(r.pl.netProfit.abs())}');
   final cmp = <String>[
-    if (d.saleChange != null) '${Loc.t('Sale', 'سیل')} ${changeText(d.saleChange!)}',
+    // Sale ka % farq nahi dikhate (user ki marzi) — sirf munafa / kharcha.
     if (d.netChange != null) '${Loc.t('Net profit', 'خالص منافع')} ${changeText(d.netChange!)}',
     if (d.expenseChange != null) '${Loc.t('Expenses', 'اخراجات')} ${changeText(d.expenseChange!)}',
   ];

@@ -8,7 +8,7 @@ import 'package:ah_developer_kiryana_store/db/app_database.dart';
 
 /// Database migration tests (improvement plan, P0 #4).
 ///
-/// Method: a fresh install (v43, via AppDatabase._onCreate) is the reference. For each start version N we
+/// Method: a fresh install (v44, via AppDatabase._onCreate) is the reference. For each start version N we
 ///   1. seed business data into the fresh DB and record its full schema + rows,
 ///   2. close it and "rewind" the file to look like schema vN (drop everything added by migrations > N,
 ///      PRAGMA user_version = N),
@@ -40,6 +40,7 @@ void main() {
 
   // ---- what each migration step added (version -> things to remove when rewinding below it) ----
   final steps = <_Step>[
+    _Step(44, columns: {'sale_items': ['laterQty']}),
     _Step(43, columns: {'stock_movements': ['factor']}),
     _Step(42, columns: {'returns': ['unit', 'lineFactor']}),
     _Step(41), // sirf index (IF NOT EXISTS) — rewind ki zaroorat nahi
@@ -174,7 +175,7 @@ void main() {
   test('fresh install: schema version, integrity, default seed rows', () async {
     final db = await AppDatabase.instance.database;
     await expectHealthy(db);
-    expect(AppDatabase.schemaVersion, 43);
+    expect(AppDatabase.schemaVersion, 44);
     expect((await db.query('categories')).map((r) => r['name']), contains('General'));
     expect((await db.query('units')).map((r) => r['name']), contains('pcs'));
   });

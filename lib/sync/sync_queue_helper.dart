@@ -460,6 +460,8 @@ class SyncQueueHelper {
           'pendingQty': it['pendingQty'] ?? 0,
           'pendingEst': it['pendingEst'] ?? 0,
           'backfillLog': it['backfillLog'] ?? '',
+          // v44 "baad mein dena" — sirf jab ho (purana device / schema wese hi).
+          if (it['laterQty'] is num && (it['laterQty'] as num) > 0) 'laterQty': it['laterQty'],
         }
     ];
     return _stamp({

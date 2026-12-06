@@ -49,6 +49,8 @@ import '../services/dashboard_prefs.dart';
 import '../theme/app_theme.dart';
 import '../utils/money_format.dart';
 import 'reports_screen.dart';
+import 'later_goods_screen.dart';
+import '../db/later_goods_repository.dart';
 
 part 'dashboard_home.dart';
 
@@ -116,6 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // Premium Dashboard (dashboard_home.dart).
   DashboardSummary _summary = DashboardSummary.empty;
   int _lowStock = 0;
+  int _laterCount = 0; // "Baad mein dena" — customers ka abhi na diya maal (lines)
   final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
   bool _wasooliOpen = false;
 
@@ -246,10 +249,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     try {
       low = await repo.lowStockCount();
     } catch (_) {}
+    int? later;
+    try {
+      later = await LaterGoodsRepository.instance.pendingCount();
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       if (summary != null) _summary = summary;
       if (low != null) _lowStock = low;
+      if (later != null) _laterCount = later;
       if (party != null) {
         _toGet = party.toGet;
         _toGive = party.toGive;
@@ -550,6 +558,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _Action('Low Stock', 'کم اسٹاک', 'Items needing restock', 'دوبارہ منگوانے والی اشیاء', Icons.warning_amber_rounded, _partyRedBg,
           _partyRed,
           open: () => const StockReportScreen(lowStockOnly: true), badge: _lowStock),
+      _Action('Goods to give', 'باقی مال', 'Sold but not given yet', 'بیچا مگر ابھی نہیں دیا', Icons.inventory_2_outlined,
+          p.flatAmberBg, p.flatAmberFg,
+          open: () => const LaterGoodsScreen(), badge: _laterCount),
       if (Permissions.canAnyReport())
         _Action('Reports', 'رپورٹس', 'Sale, profit, stock & party reports', 'سیل، منافع، اسٹاک اور پارٹی رپورٹس',
             Icons.trending_up, p.flatPurpleBg, p.flatPurpleFg,

@@ -359,6 +359,16 @@ SlipPdfData billDocSlipData(BillDoc d, {double? netBalance}) {
           ],
         ],
       ),
+      // Abhi na diya maal (raqam bill mein lag chuki) — alag table.
+      if (d.later.isNotEmpty)
+        SlipBlock(
+          heading: 'Baad mein dena (abhi nahi diya)',
+          headers: const ['Item', 'Qty'],
+          weights: const [3.6, 1.6],
+          rows: [
+            for (final l in d.later) [l.name, '${slipQty(l.qty)}${l.unit.isEmpty ? '' : ' ${l.unit}'}'],
+          ],
+        ),
     ],
     footer: d.receiptFooter.trim().isEmpty ? slipThanks : d.receiptFooter.trim(),
   );

@@ -153,3 +153,30 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   (tap => poora card); 8 kaam + "Mazeed" sheet (Daily Bills, Amanat, Backup, Day book, Daily Report, Logout).
   Kam stock aur Wasooli par ginti. PC (Windows) layout wahi, sirf naye rang.
 - Smoke: Sale / Reports / Customer khata Premium theme mein bhi.
+- 2026-12-06 (2): "Aaj ka hisaab" mein Munafa / Lene / Dene ab **upar**, Aaj ki sale neeche. **Daily Report**
+  grid mein (9 tiles: Purchase, Raqam mili, Raqam di, Wasooli, Khata, Items, Daily Report, Kam stock, Reports);
+  "Mazeed" ab grid ke neeche poori chaurai ka button.
+- 2026-12-06 (3): Sale ka % (kal / pichle arse se) ab **nahi** dikhta — Dashboard sale card, Daily Report screen aur
+  WhatsApp report; munafa / kharche ka % wese hi. **Customer / Supplier edit ek tap**: Customers & Suppliers list
+  mein har card par ✏️ (aur lamba dabana) => seedha poora edit dialog (`editPartyById`, edit_party_dialog.dart).
+- 2026-12-06 (4) **Premium receipts**:
+  - Text (WhatsApp / Copy, `bill_text.dart`): `✦ Dukaan ✦`, ☎ phone, `═` bhaari / `─` halki lakeerein, title
+    (SALE INVOICE / PURCHASE BILL / SALE RETURN …) do bhaari lakeeron ke beech, TOTAL / NET BILL apni `═` patti mein
+    ("Rs …"), neeche shukriya + "— Hanna POS —". Labels wahi. WhatsApp par POORA bill ``` (monospace) mein
+    (`whatsAppMono`) — columns seedhe. Har line 32 harf (test).
+  - PDF (`slip_pdf_service.dart`, sab slips): navy header patti (dukaan safed, malik sunehra, title sunehre kinare
+    mein), party + meta ivory card ("BILL TO"), table header navy + sunehri likhai, zebra lines, aakhri bold raqam
+    (Net Balance / Total) navy patti mein sunehri, payment info ivory + sunehra kinara, page par patla sunehra frame
+    + halka logo watermark, neeche "Hanna POS". Data (`slip_pdf_data.dart`) wahi.
+- 2026-12-06 (5) **Maal milao + Baad mein dena** (DB v44 `sale_items.laterQty`):
+  - `PackCheckScreen` (Bill Preview > "Maal milao", Sale History bill khol kar): har item tick (tap) ya barcode scan;
+    "9 / 12", baqi upar laal. Scan: bill mein na ho => "Ye item bill mein nahi!", poori qty ho chuki => "Ziada!".
+    Tick is device par yaad (aakhri 30 bills). Logic PURE: `lib/models/pack_check.dart`.
+  - Line ko lamba dabayein / ⏱ => "Baad mein dena" (kitni qty abhi nahi di). `LaterGoodsRepository` — sale dobara
+    sync; sale edit par yaad rehta hai (barcode|unit), partial return par line se ziada nahi.
+  - `LaterGoodsScreen` "Baqi maal — dena hai": customer-war, "De diya" (poora) / lamba daba kar kuch hissa.
+    Customer khata par amber tile, Dashboard par amber patti + Mazeed mein "Baqi maal".
+- 2026-12-06 (6) "Baad mein dena" **bill par bhi**: `BillDoc.later` (`BillLater`) — WhatsApp text ("BAAD MEIN DENA
+  (abhi nahi diya)" + `* item  qty unit`), thermal receipt (footer se pehle), PDF (alag table). Raqam par asar nahi.
+  Bill Preview khud load karta hai; "Maal milao" se wapas aane par foran naya. Khata ki slip share mein bhi.
+  Test: `test/bill_later_test.dart`.

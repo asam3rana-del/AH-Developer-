@@ -102,6 +102,11 @@ List<ReceiptLine> receiptFooter(BillDoc d, {double? netBalance}) {
       RlTwoCol('Prev Balance', _r(netBalance - due)),
       RlTwoCol('Net Balance', _r(netBalance), bold: true),
     ],
+    if (d.later.isNotEmpty) ...[
+      const RlDivider(),
+      const RlCenter('BAAD MEIN DENA (abhi nahi diya)'),
+      for (final l in d.later) RlTwoCol('* ${l.name}', '${_q(l.qty)} ${l.unit}'.trim()),
+    ],
     const RlDivider(),
     RlCenter(d.receiptFooter.trim().isEmpty ? 'Thank you! Please visit again.' : d.receiptFooter.trim()),
   ];

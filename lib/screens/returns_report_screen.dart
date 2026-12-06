@@ -8,6 +8,7 @@ import '../db/returns_report_repository.dart';
 import '../db/user_repository.dart';
 import '../services/permissions.dart';
 import '../theme/theme_manager.dart';
+import '../utils/slip_text.dart';
 import '../utils/bill_text.dart';
 import '../utils/loc.dart';
 import '../utils/money_format.dart';
@@ -321,7 +322,7 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
             icon: const Icon(Icons.copy, size: 18),
             label: Text(Loc.t('Copy', 'کاپی')),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
+              await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
               if (ctx.mounted) Navigator.pop(ctx);
             },
           ),
@@ -331,9 +332,9 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await Share.share(text);
+                await Share.share(whatsAppMono(text));
               } catch (_) {
-                await Clipboard.setData(ClipboardData(text: text));
+                await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
               }
             },
           ),

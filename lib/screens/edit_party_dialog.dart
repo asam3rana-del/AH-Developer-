@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../db/app_database.dart';
 import '../db/party_repository.dart';
 import '../models/party.dart';
 import '../models/pay_schedule.dart';
@@ -268,4 +269,19 @@ Future<bool> showEditSupplierDialog(BuildContext context, Supplier s) async {
     phone.dispose();
     opening.dispose();
   }
+}
+
+/// EK TAP edit (Customers & Suppliers list ka ✏️ / lamba dabana): id se party utha kar wahi poora dialog
+/// (naam, phone, limit, opening, stuck …). Save => naya naam; cancel / na mile => null.
+Future<String?> editPartyById(BuildContext context, {required int id, required bool isCustomer}) async {
+  final db = await AppDatabase.instance.database;
+  final table = isCustomer ? 'customers' : 'suppliers';
+  final rows = await db.query(table, where: 'id = ?', whereArgs: [id], limit: 1);
+  if (rows.isEmpty || !context.mounted) return null;
+  final ok = isCustomer
+      ? await showEditCustomerDialog(context, Customer.fromMap(rows.first))
+      : await showEditSupplierDialog(context, Supplier.fromMap(rows.first));
+  if (!ok) return null;
+  final after = await db.query(table, columns: ['name'], where: 'id = ?', whereArgs: [id], limit: 1);
+  return (after.isEmpty ? null : after.first['name'] as String?) ?? (rows.first['name'] as String? ?? '');
 }

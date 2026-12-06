@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 43;
+  static const _dbVersion = 44;
 
   Database? _db;
 
@@ -191,7 +191,8 @@ class AppDatabase {
         conversionFactor REAL NOT NULL DEFAULT 0,
         pendingQty REAL NOT NULL DEFAULT 0,
         pendingEst REAL NOT NULL DEFAULT 0,
-        backfillLog TEXT NOT NULL DEFAULT ''
+        backfillLog TEXT NOT NULL DEFAULT '',
+        laterQty REAL NOT NULL DEFAULT 0
       )
     ''');
 
@@ -627,6 +628,10 @@ class AppDatabase {
       // isi se lagat nikalti hai — baad mein packing (ctn = 12 → 24) badle to purana nuqsan nahi badalta.
       // Purani rows 0 => maujooda factor (pehle jaisa).
       await _addColumnIfMissing(db, 'stock_movements', 'factor', 'REAL NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 44) {
+      // v44: "Baad mein dena" — bill ki line ka wo hissa jo customer ko abhi nahi diya (line ki unit mein).
+      await _addColumnIfMissing(db, 'sale_items', 'laterQty', 'REAL NOT NULL DEFAULT 0');
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test

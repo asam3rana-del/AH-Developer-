@@ -24,6 +24,8 @@ import '../utils/bill_doc.dart';
 import '../utils/loc.dart';
 import '../utils/slip_pdf_data.dart';
 import '../utils/slip_text.dart';
+import '../db/later_goods_repository.dart';
+import 'later_goods_screen.dart';
 import '../utils/sale_cart.dart' show formatQty;
 import '../widgets/party_avatar.dart';
 import '../widgets/slip_share.dart';
@@ -94,6 +96,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
   double _loanOutstanding = 0.0;
   bool _loading = true;
   bool _hasForWhom = false; // customer ke kuch bill "kis ke liye" wale (cook / caterer)
+  int _laterCount = 0; // "Baad mein dena" — is customer ka abhi na diya maal (lines)
   int _loadSeq = 0; // Kotlin loadJob.cancel(): purani load ka late natija naya na bigaade.
 
   AppPalette get _p => ThemeManager.palette;
@@ -185,6 +188,12 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
       final d = await _repo.load(isCustomer: widget.isCustomer, partyId: widget.partyId);
       if (!mounted || seq != _loadSeq) return;
       _hasForWhom = widget.isCustomer && d.sales.any((s) => s.status == 'active' && s.forWhom.isNotEmpty);
+      if (widget.isCustomer) {
+        try {
+          _laterCount = await LaterGoodsRepository.instance.pendingCount(customerId: widget.partyId);
+        } catch (_) {}
+        if (!mounted || seq != _loadSeq) return;
+      }
 
       final bills = <TxBill>[
         for (final s in d.sales) (total: s.total, paid: s.paid, status: s.status, createdAt: s.createdAt, dueDate: s.dueDate),
@@ -723,7 +732,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
       final items = await SaleHistoryRepository.instance.itemsForInvoice(sale.invoice);
       final date = DateTime.fromMillisecondsSinceEpoch(sale.createdAt);
       final footer = ((await UserRepository.instance.getSetting('receipt_footer')) ?? '').trim();
-      final doc = BillDoc(
+      var doc = BillDoc(
         isPurchase: false,
         ref: sale.invoice,
         date: date,
@@ -742,12 +751,17 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
             ? ''
             : sale.paymentMethod[0].toUpperCase() + sale.paymentMethod.substring(1),
       );
+      final laterLines = await LaterGoodsRepository.instance.billLines(sale.invoice);
+      doc = doc.copyWith(later: [
+        for (final l in laterLines)
+          if (l.laterQty > 0) BillLater(name: l.name, qty: l.laterQty, unit: l.unit),
+      ]);
       final before = await PartyRepository.instance
           .balanceBeforeBill(isCustomer: true, partyId: widget.partyId, billRef: sale.invoice, billDate: date);
       final net = before + doc.balance;
       if (!mounted) return true;
       await _sendSlip(
-        wrapBillHeaderForWhatsApp(doc.toText(netBalance: net)),
+        whatsAppMono(doc.toText(netBalance: net)),
         pdf: billDocSlipData(doc, netBalance: net),
       );
       return true;
@@ -875,6 +889,30 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
                 children: [
                   _headerCard(p),
+                  // Baqi maal: is customer ka bill par likha lekin abhi na diya maal — bhoolna nahi.
+                  if (_laterCount > 0) ...[
+                    const SizedBox(height: 10),
+                    Material(
+                      color: p.flatAmberBg,
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        leading: Icon(Icons.inventory_2_outlined, color: p.flatAmberFg),
+                        title: Text(
+                          Loc.t('Goods to give: $_laterCount item(s)', 'باقی مال دینا ہے: $_laterCount آئٹم'),
+                          style: TextStyle(fontWeight: FontWeight.w800, color: p.flatAmberFg),
+                        ),
+                        subtitle: Text(Loc.t('On the bill, not given yet', 'بل پر ہے، ابھی نہیں دیا'),
+                            style: TextStyle(color: p.flatAmberFg)),
+                        trailing: Icon(Icons.chevron_right, color: p.flatAmberFg),
+                        onTap: () async {
+                          await Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => LaterGoodsScreen(customerId: widget.partyId, customerName: _name)));
+                          _load();
+                        },
+                      ),
+                    ),
+                  ],
                   if (_hasForWhom) ...[
                     const SizedBox(height: 10),
                     Material(

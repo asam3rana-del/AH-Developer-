@@ -10,6 +10,8 @@ import '../models/product.dart';
 import '../db/sale_repository.dart';
 import '../db/return_undo_repository.dart';
 import '../db/user_repository.dart';
+import '../utils/slip_text.dart';
+import 'pack_check_screen.dart';
 import '../utils/bill_text.dart';
 import '../models/sale.dart';
 import '../services/session.dart';
@@ -285,7 +287,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
             icon: const Icon(Icons.copy, size: 18),
             label: Text(Loc.t('Copy', 'کاپی')),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
+              await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
               if (ctx.mounted) Navigator.pop(ctx);
               _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
             },
@@ -296,9 +298,9 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await Share.share(text);
+                await Share.share(whatsAppMono(text));
               } catch (_) {
-                await Clipboard.setData(ClipboardData(text: text));
+                await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
                 _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
               }
             },
@@ -647,6 +649,16 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
           sumRow(Loc.t('Total', 'کل'), _rs(s.total), bold: true, color: s.isReturned ? _p.red : _p.teal),
         if (!s.isReturned && s.paid > 0.009) sumRow(Loc.t('Paid', 'ادا شدہ'), _rs(s.paid)),
         if (!s.isReturned && due > 0.5) sumRow(Loc.t('Due', 'باقی'), _rs(due), bold: true, color: _p.red),
+        if (!s.isReturned) ...[
+          const SizedBox(height: 10),
+          // Maal milao: har item tick / scan; jo abhi na diya => "baad mein dena".
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            onPressed: () => PackCheckScreen.open(context, s.invoice),
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: Text(Loc.t('Check items / give later', 'مال ملاؤ / بعد میں دینا')),
+          ),
+        ],
       ]),
     );
   }

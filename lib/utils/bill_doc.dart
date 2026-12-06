@@ -20,6 +20,14 @@ class BillReturn {
   const BillReturn({required this.name, required this.qty, required this.unit, required this.amount});
 }
 
+/// "Baad mein dena" — bill par hai lekin customer ko abhi nahi diya (sale_items.laterQty).
+class BillLater {
+  final String name;
+  final double qty;
+  final String unit;
+  const BillLater({required this.name, required this.qty, required this.unit});
+}
+
 /// Bill Preview / Print / WhatsApp ka saara data ek jagah.
 /// Kotlin BillPreviewActivity ke intent extras ka Dart version.
 class BillDoc {
@@ -45,6 +53,9 @@ class BillDoc {
   /// Wapsi (sale). Ho to [items] / [subtotal] / [total] POORA bill (jaisa becha) hain; net = total - wapsi.
   final List<BillReturn> returns;
 
+  /// Abhi na diya maal (sale) — bill ke neeche alag hissa; raqam par asar nahi (bill poora laga hai).
+  final List<BillLater> later;
+
   const BillDoc({
     required this.isPurchase,
     required this.ref,
@@ -63,6 +74,7 @@ class BillDoc {
     this.partyId,
     this.paymentMethod = 'Cash',
     this.returns = const [],
+    this.later = const [],
   });
 
   double get returnedTotal => returns.fold(0.0, (a, r) => a + r.amount);
@@ -72,7 +84,15 @@ class BillDoc {
 
   double get balance => netTotal - paid;
 
-  BillDoc copyWith({String? shopName, String? shopOwner, String? shopPhone, String? receiptFooter, String? partyPhone}) => BillDoc(
+  BillDoc copyWith(
+          {String? shopName,
+          String? shopOwner,
+          String? shopPhone,
+          String? receiptFooter,
+          String? partyPhone,
+          int? partyId,
+          List<BillLater>? later}) =>
+      BillDoc(
         isPurchase: isPurchase,
         ref: ref,
         date: date,
@@ -87,9 +107,10 @@ class BillDoc {
         receiptFooter: receiptFooter ?? this.receiptFooter,
         partyName: partyName,
         partyPhone: partyPhone ?? this.partyPhone,
-        partyId: partyId,
+        partyId: partyId ?? this.partyId,
         paymentMethod: paymentMethod,
         returns: returns,
+        later: later ?? this.later,
       );
 
   /// Plain 32-column text (Copy / WhatsApp).
@@ -129,6 +150,7 @@ class BillDoc {
       paymentMethod: paymentMethod,
       netBalance: netBalance,
       returns: [for (final r in returns) (name: r.name, qty: r.qty, unit: r.unit, amount: r.amount)],
+      later: [for (final l in later) (name: l.name, qty: l.qty, unit: l.unit)],
     );
   }
 }

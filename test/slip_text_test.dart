@@ -78,4 +78,14 @@ void main() {
       expect(zero.contains('Balance now: Rs 0'), isTrue);
     });
   });
+
+  group('whatsAppMono (premium bill poora monospace)', () {
+    test('poora text ``` mein', () {
+      expect(whatsAppMono('a\nb\n'), '```\na\nb\n```');
+    });
+    test('khali / pehle se ``` => jaisa hai', () {
+      expect(whatsAppMono(''), '');
+      expect(whatsAppMono('```\nx\n```'), '```\nx\n```');
+    });
+  });
 }

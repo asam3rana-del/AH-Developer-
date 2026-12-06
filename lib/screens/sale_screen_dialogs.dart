@@ -59,7 +59,7 @@ extension _SaleDialogs on _SaleScreenState {
             icon: const Icon(Icons.copy, size: 18),
             label: Text(Loc.t('Copy', 'کاپی')),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
+              await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
               if (ctx.mounted) Navigator.pop(ctx);
               _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
             },
@@ -70,9 +70,9 @@ extension _SaleDialogs on _SaleScreenState {
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await Share.share(text);
+                await Share.share(whatsAppMono(text));
               } catch (_) {
-                await Clipboard.setData(ClipboardData(text: text));
+                await Clipboard.setData(ClipboardData(text: whatsAppMono(text)));
                 _toast(Loc.t('Receipt copied', 'رسید کاپی ہو گئی'));
               }
             },

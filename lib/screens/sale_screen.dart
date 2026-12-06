@@ -13,6 +13,7 @@ import '../db/for_whom_repository.dart';
 import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
+import '../utils/slip_text.dart';
 import '../utils/bill_text.dart';
 import '../db/user_repository.dart';
 import 'sale_history_screen.dart';

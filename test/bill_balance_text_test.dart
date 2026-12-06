@@ -22,4 +22,26 @@ void main() {
     expect(RegExp(r'Prev Balance\s+0').hasMatch(t), isTrue);
     expect(RegExp(r'Net Balance\s+3900').hasMatch(t), isTrue);
   });
+
+  test('premium text: ✦ dukaan ✦, SALE INVOICE, ═ patti mein TOTAL, har line 32 se chhoti', () {
+    final t = buildSaleBillText(
+      shopName: 'Shop',
+      shopPhone: '0300',
+      invoice: 'INV1',
+      date: DateTime(2026, 12, 6),
+      customer: 'Ali',
+      lines: const [],
+      subtotal: 1000,
+      discount: 0,
+      total: 1000,
+      paid: 1000,
+    );
+    expect(t, contains('✦ Shop ✦'));
+    expect(t, contains('SALE INVOICE'));
+    expect(t, contains('═' * 32));
+    expect(RegExp(r'═{32}\nTOTAL\s+Rs 1000\n═{32}').hasMatch(t), isTrue);
+    for (final line in t.split('\n')) {
+      expect(line.length, lessThanOrEqualTo(32), reason: line);
+    }
+  });
 }

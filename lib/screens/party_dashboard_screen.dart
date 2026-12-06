@@ -17,6 +17,7 @@ import 'cash_screen.dart';
 import 'item_search_screen.dart';
 import 'login_screen.dart';
 import 'party_screen.dart';
+import 'edit_party_dialog.dart';
 import 'party_transaction_screen.dart';
 import 'product_screen.dart';
 import 'purchase_history_screen.dart';
@@ -193,6 +194,18 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
 
   void _openParty(PartyRow r) {
     _push(PartyTransactionScreen(partyId: r.id, partyName: r.name, isCustomer: r.isCustomer));
+  }
+
+  /// Seedha edit (pehle: party kholo => ✏️ => dialog; ab list se ek tap).
+  Future<void> _editParty(PartyRow r) async {
+    try {
+      final name = await editPartyById(context, id: r.id, isCustomer: r.isCustomer);
+      if (name == null || !mounted) return;
+      _toast(Loc.t('Saved', 'محفوظ ہو گیا'));
+      await _loadParties();
+    } catch (e) {
+      _toast('Could not edit party: $e');
+    }
   }
 
   void _openTx(TxRow row) {
@@ -819,8 +832,9 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () => _openParty(r),
+        onLongPress: () => _editParty(r),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 6, 16),
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -872,6 +886,13 @@ class _PartyDashboardScreenState extends State<PartyDashboardScreen> {
                   child: Text(caption, style: TextStyle(fontSize: 11, color: amountColor)),
                 ),
             ]),
+            // ✏️ ek tap edit (naam, phone, limit, opening balance …) — party kholne ki zaroorat nahi.
+            IconButton(
+              tooltip: Loc.t('Edit', 'ترمیم'),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.edit_outlined, size: 20, color: p.textMuted),
+              onPressed: () => _editParty(r),
+            ),
           ]),
         ),
       ),

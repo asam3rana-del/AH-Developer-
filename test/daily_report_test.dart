@@ -141,7 +141,8 @@ void main() {
       expect(d.expenseChange, closeTo(0, 0.001));
       final t = dailyReportText(d);
       expect(t, contains('VS LAST MONTH'));
-      expect(t, contains('Sale +25%'));
+      expect(t, isNot(contains('Sale +25%'))); // sale ka % nahi dikhate
+      expect(t, contains('Expenses 0%'));
     });
 
     test('pichla na ho to muqabla nahi', () {

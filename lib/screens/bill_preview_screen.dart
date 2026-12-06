@@ -15,6 +15,8 @@ import '../utils/bill_doc.dart';
 import '../utils/loc.dart';
 import '../utils/slip_pdf_data.dart';
 import '../utils/slip_text.dart';
+import 'pack_check_screen.dart';
+import '../db/later_goods_repository.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
 import '../utils/money_format.dart';
@@ -90,7 +92,26 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         }
       }
     } catch (_) {}
+    if (!d.isPurchase) d = d.copyWith(later: await _laterFor(d.ref));
     if (mounted) setState(() => _doc = d);
+  }
+
+  /// Is bill ka "baad mein dena" maal (bill / print / PDF / WhatsApp par neeche).
+  Future<List<BillLater>> _laterFor(String invoice) async {
+    try {
+      return [
+        for (final l in await LaterGoodsRepository.instance.billLines(invoice))
+          if (l.laterQty > 0) BillLater(name: l.name, qty: l.laterQty, unit: l.unit),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _openPackCheck() async {
+    await PackCheckScreen.open(context, _doc.ref);
+    final later = await _laterFor(_doc.ref);
+    if (mounted) setState(() => _doc = _doc.copyWith(later: later));
   }
 
   void _toast(String m) {
@@ -132,6 +153,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         partyId: id,
         paymentMethod: d.paymentMethod,
         returns: d.returns,
+        later: d.later,
       );
 
   Future<void> _sharePdf() async {
@@ -167,7 +189,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     final digits = whatsAppDigits(phone);
     if (digits.isEmpty) return _toast(Loc.t('Invalid number', 'نمبر درست نہیں'));
     // Header (shop naam + phone) WhatsApp mein center dikhane ke liye monospace block mein.
-    final waText = wrapBillHeaderForWhatsApp(_doc.toText(netBalance: _partyId == null ? null : _net));
+    final waText = whatsAppMono(_doc.toText(netBalance: _partyId == null ? null : _net));
     final uri = Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(waText)}');
     try {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
@@ -460,6 +482,12 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         const SizedBox(height: 10),
         _btn(Loc.t('Share as PDF', 'پی ڈی ایف شیئر کریں'), Icons.picture_as_pdf, const Color(0xFFD64545), _sharePdf),
         const SizedBox(height: 10),
+        // Maal dete waqt har item tick / scan — kuch reh na jaye; jo abhi na diya "baad mein dena".
+        if (!d.isPurchase) ...[
+          _btn(Loc.t('CHECK ITEMS (match the bag)', 'مال ملاؤ (تھیلا چیک کریں)'), Icons.fact_check_outlined,
+              const Color(0xFFB85C00), _openPackCheck),
+          const SizedBox(height: 10),
+        ],
         Row(children: [
           Expanded(child: _btn(Loc.t('DONE', 'مکمل'), Icons.check, ThemeManager.palette.teal, () => Navigator.of(context).pop())),
         ]),

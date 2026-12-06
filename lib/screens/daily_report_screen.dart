@@ -331,7 +331,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
         children: [
           section(Loc.t('SALE', 'سیل'), [
             tile(Loc.t('Total sale', 'کل سیل'), r.totalSales,
-                sub: '${r.saleCount} ${Loc.t('bills', 'بل')}', extra: change(d.saleChange)),
+                sub: '${r.saleCount} ${Loc.t('bills', 'بل')}'), // sale ka % nahi (user ki marzi)
             tile(Loc.t('Cash at sale', 'سیل پر وصول'), d.cashAtSale, color: p.flatTealFg),
             tile(Loc.t('Credit given', 'ادھار دیا'), d.creditGiven, color: p.red),
             tile(Loc.t('Collection (old dues)', 'وصولی (پرانا بقایا)'), d.customerReceived, color: p.flatTealFg),
