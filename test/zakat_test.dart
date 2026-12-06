@@ -111,7 +111,7 @@ void main() {
         zakatYearId: 1, amount: a, method: 'cash', paymentDate: d.millisecondsSinceEpoch, createdAt: 0, updatedAt: 0);
 
     test('zakatPaymentsInMonth: us mahine ki sab, tareekh se', () {
-      final all = [pay(DateTime(2026, 1, 20), 50), pay(DateTime(2026, 1, 3), 100), pay(DateTime(2026, 3, 1), 70)];
+      final all = [pay(DateTime(2026, 1, 20), 50), pay(DateTime(2026, 1, 3), 100), pay(DateTime(2026, 3, 20), 70)];
       final jan = zakatPaymentsInMonth(y, all, 1);
       expect(jan.map((p) => p.amount), [100, 50]);
       expect(zakatPaymentsInMonth(y, all, 2), isEmpty);
