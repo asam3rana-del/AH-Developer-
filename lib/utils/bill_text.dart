@@ -30,7 +30,7 @@ class _Fmt {
     final name = shopName.trim().isEmpty ? 'IBTISAAM Kiryana Store' : shopName.trim();
     b.writeln(center(name.length + 4 <= width ? '✦ $name ✦' : name));
     if (owner.trim().isNotEmpty) b.writeln(center(owner.trim()));
-    if (phone.trim().isNotEmpty) b.writeln(center('☎ ${phone.trim()}'));
+    if (phone.trim().isNotEmpty) b.writeln(center(phone.trim()));
     b.writeln(heavy);
     if (title.isNotEmpty) {
       b.writeln(center(title));

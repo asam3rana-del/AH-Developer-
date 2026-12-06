@@ -160,7 +160,7 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   WhatsApp report; munafa / kharche ka % wese hi. **Customer / Supplier edit ek tap**: Customers & Suppliers list
   mein har card par ✏️ (aur lamba dabana) => seedha poora edit dialog (`editPartyById`, edit_party_dialog.dart).
 - 2026-12-06 (4) **Premium receipts**:
-  - Text (WhatsApp / Copy, `bill_text.dart`): `✦ Dukaan ✦`, ☎ phone, `═` bhaari / `─` halki lakeerein, title
+  - Text (WhatsApp / Copy, `bill_text.dart`): `✦ Dukaan ✦`, phone, `═` bhaari / `─` halki lakeerein, title
     (SALE INVOICE / PURCHASE BILL / SALE RETURN …) do bhaari lakeeron ke beech, TOTAL / NET BILL apni `═` patti mein
     ("Rs …"), neeche shukriya + "— Hanna POS —". Labels wahi. WhatsApp par POORA bill ``` (monospace) mein
     (`whatsAppMono`) — columns seedhe. Har line 32 harf (test).
