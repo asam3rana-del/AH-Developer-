@@ -15,7 +15,7 @@ extension _DashboardHome on _DashboardScreenState {
     'Items',
     'Daily Report',
     'Low Stock',
-    'Reports',
+    'Daily Bills', // Reports ki jagah (Reports ab "Mazeed" mein)
   ];
   static const _inHero = {'Sale', 'Quick Sale'};
 

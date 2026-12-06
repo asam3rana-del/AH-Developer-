@@ -45,8 +45,16 @@ class SlipBlock {
 /// PDF ke neeche dhanyawad (Urdu). Shop ki apni `receipt_footer` set ho to wo chalti hai.
 const String slipThanks = 'خریداری کا شکریہ';
 
-/// PDF ke neeche payment ki maloomat (Urdu + number).
-const String slipPayInfo = 'جاز کیش / راست: 03006296815';
+/// PDF ke neeche payment ki maloomat: har dukaan ki apni (Settings -> "Payment details", `payment_info`, sab
+/// phones par sync). Khali lines hata kar; kuch na likha ho to bill par ye dabba hi nahi aata.
+List<String> slipPayInfoLinesFrom(String info) =>
+    [for (final l in info.split('\n')) if (l.trim().isNotEmpty) l.trim()].take(4).toList();
+
+/// Slip ke sab se neeche chhoti line.
+const String slipPoweredBy = 'Powered by Hanna Solutions';
+
+/// Ye title header ke sunehre dabbe mein NAHI chhapte (Daily Bill par "DAILY BILL" likha nahi aata).
+const Set<String> slipHiddenTitles = {'DAILY BILL'};
 
 class SlipPdfData {
   final String shopName;

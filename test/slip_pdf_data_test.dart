@@ -76,4 +76,11 @@ void main() {
     expect(d.meta[1].value, 'Rs 500');
     expect(d.meta[2].value, "You'll Give");
   });
+
+  test('payment info: Settings ki lines (khali hatao, zyada se zyada 4); khali => dabba nahi', () {
+    expect(slipPayInfoLinesFrom('JazzCash / Raast ID: 0300\n\n  Account Title: Asam Hameed  \n'),
+        ['JazzCash / Raast ID: 0300', 'Account Title: Asam Hameed']);
+    expect(slipPayInfoLinesFrom('  '), isEmpty);
+    expect(slipPayInfoLinesFrom('a\nb\nc\nd\ne'), hasLength(4));
+  });
 }

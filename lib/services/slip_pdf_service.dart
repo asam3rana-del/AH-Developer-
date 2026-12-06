@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../db/user_repository.dart';
+import 'payment_info.dart';
 import '../utils/pdf_urdu.dart';
 import '../utils/slip_pdf_data.dart';
 
@@ -31,6 +32,9 @@ class SlipPdfService {
   static pw.Font? _urduFont;
   static pw.MemoryImage? _logo;
   static String _owner = '';
+
+  /// Settings wali payment maloomat (har build par taza).
+  static List<String> _payLines = const [];
   static bool _logoTried = false;
 
   /// Dukaan ka logo (assets/images/logo.png) — header mein. Na mile to chupchap nahi lagta.
@@ -177,6 +181,7 @@ class SlipPdfService {
                 pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: _text(phone, size: 10.5, argb: 0xFFD5DAE5)),
             ]),
           ),
+          if (!slipHiddenTitles.contains(d.title)) ...[
           pw.SizedBox(width: 10),
           pw.Container(
             padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -187,6 +192,7 @@ class SlipPdfService {
             child: pw.Text(d.title,
                 style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold, color: _goldLight, letterSpacing: 1.2)),
           ),
+          ],
         ]),
       ),
       pw.SizedBox(height: 4),
@@ -242,7 +248,7 @@ class SlipPdfService {
         if (d.partyName.trim().isNotEmpty || d.meta.isNotEmpty) _partyCard(d),
         for (final b in d.blocks) ..._block(b),
         pw.SizedBox(height: 16),
-        if (!_noPayInfo.contains(d.title))
+        if (!_noPayInfo.contains(d.title) && _payLines.isNotEmpty)
           pw.Container(
             margin: const pw.EdgeInsets.only(bottom: 10),
             padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 10),
@@ -251,14 +257,21 @@ class SlipPdfService {
               border: pw.Border.all(color: _gold, width: 0.8),
               borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
             ),
-            child: pw.Center(child: _text(slipPayInfo, size: 12, bold: true, argb: 0xFF0B1426)),
+            child: pw.Column(children: [
+              for (var i = 0; i < _payLines.length; i++)
+                pw.Padding(
+                  padding: pw.EdgeInsets.only(top: i == 0 ? 0 : 3),
+                  child: pw.Center(
+                      child: _text(_payLines[i], size: i == 0 ? 12 : 11, bold: true, argb: i == 0 ? 0xFF0B1426 : _goldInk)),
+                ),
+            ]),
           ),
         pw.Container(height: 0.6, color: _line),
         pw.SizedBox(height: 6),
         if (d.footer.isNotEmpty) pw.Center(child: _text(d.footer, size: 11, bold: true, argb: _goldInk)),
         pw.SizedBox(height: 3),
         pw.Center(
-          child: pw.Text('Hanna POS',
+          child: pw.Text(slipPoweredBy,
               style: pw.TextStyle(fontSize: 7.5, color: PdfColor.fromInt(_muted), letterSpacing: 1.6)),
         ),
       ];
@@ -289,6 +302,7 @@ class SlipPdfService {
     } catch (_) {
       _owner = '';
     }
+    _payLines = slipPayInfoLinesFrom(await PaymentInfo.load());
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(
         base: pw.Font.helvetica(),
