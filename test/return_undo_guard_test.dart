@@ -47,9 +47,10 @@ void main() {
 
   Future<String> fp() => ReturnUndoRepository.billFingerprint(db, isSale: true, ref: 'INV1');
 
-  test('nishan: sync ke khane (serverId / dirty / updatedAt) se nahi badalta; asal tabdeeli se badalta', () async {
+  test('nishan: sync ke khane (dirty / updatedAt / customerServerId) se nahi badalta; asal tabdeeli se badalta', () async {
     final a = await fp();
-    await db.update('sales', {'serverId': 'sale:INV1', 'dirty': 0, 'updatedAt': 99}, where: "invoice = 'INV1'");
+    // sales mein serverId column nahi (pehchaan invoice se) — sync sirf dirty / updatedAt / customerServerId badalta hai.
+    await db.update('sales', {'dirty': 0, 'updatedAt': 99, 'customerServerId': 'cust-1'}, where: "invoice = 'INV1'");
     expect(await fp(), a);
     await db.insert('payments', {
       'reference': 'PAY-1', 'billReference': 'INV1', 'partyType': 'customer', 'amount': 200.0, 'method': 'cash',
