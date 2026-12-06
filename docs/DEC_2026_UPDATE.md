@@ -197,3 +197,14 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   - **Settings saaf**: upar screens ki lambi list => chhoti grid (4 / 6 khaane); License ke ilawa har card band
     (tap se khule) — Extra tools samet; groups: Dukaan aur Bill / Login aur Hifazat / Print, Backup aur Sync / App
     / Admin.
+- 2026-12-06 (9) **Crash fix** (Settings): "type 'bool' is not a subtype of type 'double?'" (ScrollPosition.
+  restoreScrollOffset) — band/khulne wale card ki `PageStorageKey` par ExpansionTile bool likhta tha aur andar ka
+  TextField ussi chaabi se scroll offset parhta tha. Ab `ValueKey`. App mein koi aur PageStorageKey nahi.
+- 2026-12-06 (10) **Return undo hifazat** (bahar ke review ka sahi nukta): return ke FORAN baad bill ka karobari nishan
+  (`ReturnUndoRepository.billFingerprint`: bill status / raqam, items, payments — serverId / dirty / updatedAt nahi)
+  snapshot mein. Undo par nishan na mile (beech mein payment / edit / doosre device se sync) => `ReturnUndoBlocked`,
+  kuch nahi badalta. Purane snapshot (nishan nahi) pehle jaise. Test: `test/return_undo_guard_test.dart`.
+- 2026-12-06 (11) **Live Firestore rules check**: live = PURANI device-roles (196 lines). Kami: (1) `branch_sync`
+  heartbeat nahi => har sync poori pull (ziada reads), (2) role spelling ("Cashier " / "casher") = poori ijazat.
+  Wajah: `tools/deploy_rules_live.sh` mein rules ki purani copy. Ab script == `firebase/firestore.device-roles.rules`
+  (test: `test/rules_deploy_script_test.dart`). Dobara publish karna hai.

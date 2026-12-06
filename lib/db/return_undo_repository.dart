@@ -22,6 +22,16 @@ import 'stock_ledger.dart';
 ///
 /// Sirf FULL return (poora bill 'returned') par undo milta hai — tab items salamat hote hain. Undo foran
 /// karna behtar hai (naye sale/purchase se pehle).
+/// Undo ROKA gaya: return ke BAAD bill badal chuka (nayi payment, edit, doosre phone se sync). Undo purani
+/// tasveer laga kar wo nayi tabdeeli chupke se mita deta — is liye kuch nahi badla.
+class ReturnUndoBlocked implements Exception {
+  const ReturnUndoBlocked();
+  @override
+  String toString() =>
+      'Undo nahi ho sakta: return ke baad is bill par tabdeeli hui hai (payment / edit / doosre device se sync). '
+      'Zaroorat ho to bill khud theek karein.';
+}
+
 class ReturnUndoRepository {
   ReturnUndoRepository._();
   static final ReturnUndoRepository instance = ReturnUndoRepository._();
@@ -35,6 +45,33 @@ class ReturnUndoRepository {
         PRIMARY KEY (ref, type)
       )
   ''';
+
+  // -------------------------------------------------------- fingerprint
+
+  /// Bill ki KAROBARI halat ka nishan: bill (status / raqam / party), items (barcode, unit, qty, raqam), payments
+  /// (raqam, tareeqa, reference). Sync ke apne khane (serverId, dirty, updatedAt) shamil NAHI — sirf sync hone
+  /// se nishan nahi badalta; asal tabdeeli se badalta hai.
+  static Future<String> billFingerprint(DatabaseExecutor txn, {required bool isSale, required String ref}) async {
+    final billTable = isSale ? 'sales' : 'purchases';
+    final itemTable = isSale ? 'sale_items' : 'purchase_items';
+    final refCol = isSale ? 'invoice' : 'billNo';
+    String v(Object? x) => x is num ? x.toDouble().toStringAsFixed(2) : '${x ?? ''}';
+    String pick(Map<String, Object?> r, List<String> keys) =>
+        [for (final k in keys) if (r.containsKey(k)) '$k=${v(r[k])}'].join(',');
+    final bill = await txn.query(billTable, where: '$refCol = ?', whereArgs: [ref], limit: 1);
+    final items = [
+      for (final r in await txn.query(itemTable, where: '$refCol = ?', whereArgs: [ref]))
+        pick(r, const ['barcode', 'unit', 'qty', 'amount']),
+    ]..sort();
+    final pays = [
+      for (final r in await txn.query('payments', where: 'reference = ? OR billReference = ?', whereArgs: [ref, ref]))
+        pick(r, const ['amount', 'method', 'reference', 'billReference', 'partyId', 'partyType']),
+    ]..sort();
+    final b = bill.isEmpty
+        ? '-'
+        : pick(bill.first, const ['status', 'subtotal', 'discount', 'total', 'paid', 'customerId', 'supplierId']);
+    return 'B[$b]I[${items.join(';')}]P[${pays.join(';')}]';
+  }
 
   // -------------------------------------------------------- capture (return ke andar)
 
@@ -144,6 +181,8 @@ class ReturnUndoRepository {
         'balanceDelta': balAfter - pre.balanceBefore,
       },
       'products': products,
+      // Return ke FORAN baad ki halat — undo isi se milata hai (beech mein tabdeeli => ReturnUndoBlocked).
+      'fingerprint': await billFingerprint(txn, isSale: pre.isSale, ref: pre.ref),
     };
 
     await txn.insert(
@@ -182,6 +221,11 @@ class ReturnUndoRepository {
     final at = (p['at'] as num?)?.toInt() ?? 0;
 
     await db.transaction((txn) async {
+      // 0. Return ke baad bill badla? (purane snapshot mein nishan nahi => pehle jaisa chalne do.)
+      final fp = p['fingerprint'] as String?;
+      if (fp != null && fp != await billFingerprint(txn, isSale: isSale, ref: ref)) {
+        throw const ReturnUndoBlocked();
+      }
       // 1. Is return ki `returns` rows (snapshot ke waqt ya baad banin) hatao — cloud par bhi.
       final retRows = await txn.query('returns',
           columns: ['id', 'serverId'], where: 'reference = ? AND createdAt >= ?', whereArgs: [ref, at]);

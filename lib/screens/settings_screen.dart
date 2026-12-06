@@ -423,7 +423,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // ExpansionTile ki upar/neeche ki lakeerein hatao (Card ke andar saaf dikhe).
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            key: PageStorageKey<String>('settings_card_$title'),
+            // ValueKey (PageStorageKey NAHI): PageStorageKey par ExpansionTile apna khula/band (bool) likhta hai, aur
+            // andar ka TextField / list wahi chaabi le kar scroll (double) parhta hai => crash
+            // "type 'bool' is not a subtype of type 'double?'". Khula/band card zinda rehne tak yaad rehta hai.
+            key: ValueKey<String>('settings_card_$title'),
             initiallyExpanded: false,
             maintainState: true, // band karne par bhi text fields ka likha hua na jaye
             tilePadding: const EdgeInsets.symmetric(horizontal: 16),
