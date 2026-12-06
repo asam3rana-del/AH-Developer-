@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'branding.dart';
 
 import '../db/daily_bills_repository.dart' show DailyParty;
 import 'bill_doc.dart';
@@ -51,7 +52,7 @@ List<String> slipPayInfoLinesFrom(String info) =>
     [for (final l in info.split('\n')) if (l.trim().isNotEmpty) l.trim()].take(4).toList();
 
 /// Slip ke sab se neeche chhoti line.
-const String slipPoweredBy = 'Powered by Hanna Solutions';
+const String slipPoweredBy = poweredByLine; // 'Powered by Hanna Solutions  |  03006296815'
 
 /// Ye title header ke sunehre dabbe mein NAHI chhapte (Daily Bill par "DAILY BILL" likha nahi aata).
 const Set<String> slipHiddenTitles = {'DAILY BILL'};

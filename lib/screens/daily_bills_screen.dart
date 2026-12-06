@@ -50,10 +50,11 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
   final _timeFmt = DateFormat('hh:mm a');
 
   AppPalette get _p => ThemeManager.palette;
-  /// Shop ka naam + phone center mein (monospace block), phir daily bill. WhatsApp aur Share dono mein.
+  /// Premium daily bill (dukaan, phone, items, Powered by). WhatsApp aur Share dono mein.
   Future<String> _billTextWithHeader(DailyParty r) async {
     final shop = await loadShopHeader();
-    return slipHeaderBlock(shopName: shop.name, shopPhone: shop.phone) + dailyBillText(r, _day);
+    // Baqi bills jaisa: poora bill monospace (```) mein — header, columns, ═ patti sab seedhe.
+    return whatsAppMono(dailyBillText(r, _day, shopName: shop.name, shopPhone: shop.phone));
   }
 
   String get _sentKey => 'daily_pdf_sent_${DateFormat('yyyyMMdd').format(_day)}';

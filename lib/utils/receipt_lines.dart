@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'branding.dart';
 
 import 'bill_doc.dart';
 
@@ -109,6 +110,8 @@ List<ReceiptLine> receiptFooter(BillDoc d, {double? netBalance}) {
     ],
     const RlDivider(),
     RlCenter(d.receiptFooter.trim().isEmpty ? 'Thank you! Please visit again.' : d.receiptFooter.trim()),
+    const RlCenter(poweredByText),
+    const RlCenter(poweredByPhone),
   ];
 }
 

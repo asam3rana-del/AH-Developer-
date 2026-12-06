@@ -29,7 +29,6 @@ import '../utils/due_days.dart';
 import '../utils/loc.dart';
 import '../utils/stock_policy.dart';
 import '../utils/password_hasher.dart';
-import '../widgets/menu_row.dart';
 import '../widgets/premium_header.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/sync_section.dart';
@@ -408,8 +407,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
   }
 
-  /// [collapsible] = true: title par tap se khulta/band hota hai (shuru mein band) — lambi Settings ko chhota rakhne ke liye.
-  Widget _card(String title, IconData icon, List<Widget> children, {bool collapsible = false}) {
+  /// [collapsible] (default ON): title par tap se khulta/band hota hai (shuru mein band) — Settings saaf rahe;
+  /// sirf License jaisa "ek nazar" wala card khula (collapsible: false).
+  Widget _card(String title, IconData icon, List<Widget> children, {bool collapsible = true}) {
     final header = Row(children: [
       Icon(icon, color: ThemeManager.palette.navyInk),
       const SizedBox(width: 8),
@@ -448,6 +448,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// Groups ka chhota sunehra/halka label (DUKAAN AUR BILL, LOGIN …).
+  Widget _section(String en, String ur) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+        child: Text(
+          Loc.t(en, ur),
+          style: TextStyle(fontSize: 11.5, letterSpacing: 1.3, fontWeight: FontWeight.w800, color: ThemeManager.palette.textMuted),
+        ),
+      );
+
   Widget _tf(TextEditingController c, String label, {bool obscure = false, bool enabled = true, bool number = false}) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: TextField(
@@ -461,7 +470,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Hanna POS license (Hanna Fitness jaisa): rangeen nishan + "Licensed / Free trial / Not active",
   /// plan · kab tak, aur Device ID. Tap => License screen (renew / key). Sab users dekh sakte hain.
   Widget _licenseCard() {
-    return _card(Loc.t('License', 'لائسنس'), Icons.verified_user_outlined, [
+    return _card(collapsible: false, Loc.t('License', 'لائسنس'), Icons.verified_user_outlined, [
       ValueListenableBuilder<LicenseState>(
         valueListenable: LicenseService.instance.state,
         builder: (_, s, __) {
@@ -657,13 +666,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Cash & Bank, Shell Ledger) — usi tarteeb mein; role gates Dashboard ke barabar.
   List<Widget> _linkRows() {
     final p = ThemeManager.palette;
-    Widget row(IconData icon, String en, String ur, Widget screen, {Color? color}) => MenuRow(
-          icon: icon,
-          label: Loc.t(en, ur),
-          iconColor: color ?? p.teal,
-          chevronIcon: Icons.chevron_right,
-          showChevron: true,
-          onTap: () => _open(screen),
+    // Chhoti tile (4 ek qatar mein) — pehle lambi list thi, ab Settings ke upar kam jagah.
+    Widget row(IconData icon, String en, String ur, Widget screen, {Color? color}) => Material(
+          color: p.cardWhite,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.border)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _open(screen),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 22, color: p.premium ? p.accent : (color ?? p.teal)),
+                const SizedBox(height: 6),
+                Text(Loc.t(en, ur),
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, height: 1.15, fontWeight: FontWeight.w600, color: p.textDark)),
+              ]),
+            ),
+          ),
         );
     return [
       row(Icons.people_outline, 'Parties', 'پارٹیز', const PartyDashboardScreen()),
@@ -705,8 +727,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(backgroundColor: ThemeManager.palette.navy, foregroundColor: Colors.white, title: Text(Loc.t('Settings', 'سیٹنگز'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         PremiumHeader(title: _headerShop, subtitle: Loc.t('POINT OF SALE', 'پوائنٹ آف سیل')),
-        ..._linkRows(),
-        const SizedBox(height: 6),
+        _section('OPEN QUICKLY', 'جلدی کھولیں'),
+        Builder(builder: (ctx) {
+          final cols = MediaQuery.sizeOf(ctx).width >= 600 ? 6 : 4;
+          return GridView.count(
+            crossAxisCount: cols,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.95,
+            children: _linkRows(),
+          );
+        }),
+        if (admin) _section('SHOP & BILL', 'دکان اور بل'),
         if (admin)
           _card(Loc.t('Shop Information', 'دکان کی معلومات'), Icons.store, [
             _tf(_shopName, Loc.t('Shop Name', 'دکان کا نام')),
@@ -757,6 +791,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ]),
+        _section('LOGIN & SECURITY', 'لاگ اِن اور حفاظت'),
         if (admin)
           _card(Loc.t('Login Method', 'لاگ اِن کا طریقہ'), Icons.security, [
             RadioListTile<String>(
@@ -842,6 +877,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _tf(_newPassword, Loc.t('New Password', 'نیا پاس ورڈ'), obscure: true),
           FilledButton(onPressed: _updateLogin, child: Text(Loc.t('UPDATE LOGIN', 'لاگ اِن اپڈیٹ کریں'))),
         ], collapsible: true),
+        _section('PRINT, BACKUP & SYNC', 'پرنٹ، بیک اپ اور سنک'),
         _card(
           PrinterService.isDesktop
               ? Loc.t('Printer Setup (Windows / Network)', 'پرنٹر سیٹ اپ (ونڈوز / نیٹ ورک)')
@@ -907,6 +943,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ]),
         const SyncSection(),
+        _section('APP', 'ایپ'),
         _licenseCard(),
         if (DesktopPrefs.isDesktop) _desktopCard(),
         if (Session.isAdminOrManager) _extraToolsCard(),
@@ -953,6 +990,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onSelectionChanged: (s) => Loc.setLanguage(s.first),
           ),
         ]),
+        if (admin) _section('ADMIN', 'ایڈمن'),
         if (admin)
           _card(Loc.t('Recycle Bin', 'ری سائیکل بِن'), Icons.restore_from_trash_outlined, [
             Text(Loc.t('Restore deleted bills, expenses, payments, parties, items and workers',
@@ -989,6 +1027,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : Loc.t('OPEN DEMO SHOP', 'ڈیمو دکان کھولیں')),
             ),
           ]),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _logout,
           icon: Icon(Icons.logout, color: ThemeManager.palette.red),

@@ -65,8 +65,13 @@ void main() {
       },
     )!;
     final t = dailyBillText(p, DateTime(2026, 10, 11));
-    expect(t.contains('Previous balance: Rs 50'), isTrue);
+    expect(RegExp(r'Previous balance\s+Rs 50').hasMatch(t), isTrue);
     expect(t.contains('Rice'), isTrue);
-    expect(t.contains('Today\'s balance: Rs 150'), isTrue);
+    expect(RegExp(r"Today's balance\s+Rs 150").hasMatch(t), isTrue);
+    expect(t, contains('DAILY BILL'));
+    expect(t, contains('Powered by Hanna Solutions'));
+    for (final line in t.split('\n')) {
+      expect(line.length, lessThanOrEqualTo(32), reason: line);
+    }
   });
 }

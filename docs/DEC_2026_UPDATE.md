@@ -180,3 +180,20 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   (abhi nahi diya)" + `* item  qty unit`), thermal receipt (footer se pehle), PDF (alag table). Raqam par asar nahi.
   Bill Preview khud load karta hai; "Maal milao" se wapas aane par foran naya. Khata ki slip share mein bhi.
   Test: `test/bill_later_test.dart`.
+- 2026-12-06 (7) Bahar se aaye zip (Hanna-POS-Complete_1) ki tabdeeliyan shamil: PDF par payment ki maloomat ab
+  Settings > "Payment details" (`payment_info`, sync) se — khali ho to dabba nahi (`slipPayInfoLinesFrom`, max 4
+  lines); "DAILY BILL" title header mein nahi (`slipHiddenTitles`); neeche "Powered by Hanna Solutions";
+  Dashboard grid mein Reports ki jagah Daily Bills (Reports ab Mazeed mein); `analysis_options` mein `build/**`;
+  `pubspec.lock` mein mobile_scanner.
+- 2026-12-06 (8):
+  - **Zakat**: ek mahine mein kai payments — mahine ke card mein us ki har payment ki line + "Aur ada karein"
+    (tareekh usi mahine mein; `zakatPaymentsInMonth`, `zakatMonthPayDate`). "Save & Pay" poora ho chuke mahine par
+    raqam khali chhorta hai.
+  - **Daily bill text** baqi bills jaisa premium (`dailyBillText` -> `ReceiptFmt`): ✦ dukaan ✦, DAILY BILL, items,
+    "Today's balance" `═` patti; WhatsApp par poora monospace.
+  - **Branding** (`lib/utils/branding.dart`, AppInfo se): har bahar jaane wali cheez ke aakhir mein "Powered by
+    Hanna Solutions" + 03006296815 — sale / purchase / return / daily bill text, payment slip, thermal receipt,
+    PDF (`slipPoweredBy`), Daily Report WhatsApp ("— Hanna POS" hata). Reminders mein nahi.
+  - **Settings saaf**: upar screens ki lambi list => chhoti grid (4 / 6 khaane); License ke ilawa har card band
+    (tap se khule) — Extra tools samet; groups: Dukaan aur Bill / Login aur Hifazat / Print, Backup aur Sync / App
+    / Admin.

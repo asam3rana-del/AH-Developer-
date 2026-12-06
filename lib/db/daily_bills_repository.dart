@@ -4,6 +4,7 @@ import 'party_reports_repository.dart';
 import 'rent_repository.dart';
 import '../services/permissions.dart';
 import '../utils/bill_returns.dart';
+import '../utils/bill_text.dart' show ReceiptFmt;
 
 /// "Aaj ke Bills" (Daily Bill): ek din ki saari alag alag sales ek customer ke ek bill ki tarah,
 /// saath mein us din ka pichla balance aur din ke baad ka balance.
@@ -161,37 +162,42 @@ String _hm(int ms) {
   return '$h:$m ${d.hour >= 12 ? 'PM' : 'AM'}';
 }
 
-/// Share / print ke liye saada text bill.
-String dailyBillText(DailyParty p, DateTime day, {String shopName = ''}) {
-  final sb = StringBuffer();
-  if (shopName.trim().isNotEmpty) sb.writeln(shopName.trim());
-  sb.writeln('Daily Bill - ${p.name}');
-  sb.writeln('Date: ${day.day.toString().padLeft(2, '0')}-${day.month.toString().padLeft(2, '0')}-${day.year}');
-  sb.writeln('--------------------------');
-  sb.writeln('Previous balance: Rs ${_r(p.previousBalance)}');
-  sb.writeln('--------------------------');
-  for (final b in p.bills) {
-    sb.writeln('${b.invoice}  (${_hm(b.time)})');
-    for (final i in b.items) {
+/// Share / print ke liye text bill — baqi bills jaisa PREMIUM format (32 harf, `═` / `─`, ✦ dukaan ✦, aakhir mein
+/// Powered by). WhatsApp par poora ``` (monospace) mein jata hai (daily_bills_screen).
+String dailyBillText(DailyParty p, DateTime day, {String shopName = '', String shopPhone = '', int width = 32}) {
+  final b = StringBuffer();
+  final f = ReceiptFmt(width);
+  f.header(b, shopName: shopName, phone: shopPhone, title: 'DAILY BILL');
+  b.writeln('Customer: ${p.name}');
+  b.writeln('Date: ${day.day.toString().padLeft(2, '0')}-${day.month.toString().padLeft(2, '0')}-${day.year}');
+  b.writeln(f.light);
+  b.writeln(f.row('Previous balance', 'Rs ${_r(p.previousBalance)}'));
+  for (final bill in p.bills) {
+    b.writeln(f.light);
+    b.writeln(f.row(bill.invoice, _hm(bill.time)));
+    var n = 0;
+    for (final i in bill.items) {
       // Naam apni line mein, qty/rate neeche — Urdu naam ke saath English hissa ulat-palat na ho (WhatsApp mein bhi).
-      sb.writeln('  ${i.product}');
-      sb.writeln('     ${_qty(i.qty)}${i.unit.isEmpty ? '' : ' ${i.unit}'} x ${_n(i.unitPrice)} = ${_r(i.amount)}');
+      b.writeln('${++n}. ${i.product}');
+      b.writeln(f.row('   ${_qty(i.qty)}${i.unit.isEmpty ? '' : ' ${i.unit}'} x ${_n(i.unitPrice)}', _r(i.amount)));
     }
-    if (b.returned.isNotEmpty) {
-      sb.writeln('  Bill: ${_r(b.grossTotal)}');
-      for (final r in b.returned) {
-        sb.writeln('  Return: ${r.product}  ${_qty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'} = -${_r(r.amount)}');
+    if (bill.returned.isNotEmpty) {
+      b.writeln(f.row('Bill', _r(bill.grossTotal)));
+      for (final r in bill.returned) {
+        b.writeln(f.row('Return: ${r.product} ${_qty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}', '-${_r(r.amount)}'));
       }
-      sb.writeln('  Net bill: ${_r(b.total)}${b.paid > 0 ? '   Paid: ${_r(b.paid)}' : ''}');
+      b.writeln(f.row('Net bill', _r(bill.total)));
     } else {
-      sb.writeln('  Bill total: ${_r(b.total)}${b.paid > 0 ? '   Paid: ${_r(b.paid)}' : ''}');
+      b.writeln(f.row('Bill total', _r(bill.total)));
     }
+    if (bill.paid > 0) b.writeln(f.row('Paid', _r(bill.paid)));
   }
-  sb.writeln('--------------------------');
-  sb.writeln('Today\'s sale: Rs ${_r(p.salesTotal)}');
-  if (p.receivedTotal > 0) sb.writeln('Received today: Rs ${_r(p.receivedTotal)}');
-  sb.writeln('Today\'s balance: Rs ${_r(p.closingBalance)}');
-  return sb.toString();
+  b.writeln(f.light);
+  b.writeln(f.row("Today's sale", 'Rs ${_r(p.salesTotal)}'));
+  if (p.receivedTotal > 0) b.writeln(f.row('Received today', 'Rs ${_r(p.receivedTotal)}'));
+  f.grand(b, "Today's balance", 'Rs ${_r(p.closingBalance)}');
+  f.powered(b);
+  return b.toString();
 }
 
 class DailyBillsRepository {

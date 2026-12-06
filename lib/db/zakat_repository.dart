@@ -51,6 +51,24 @@ DateTime ramadanStart(int hijriYear) => islamicToDateTime(hijriYear, 9, 1);
 int monthStartMillis(int startMs, int endMs, int m) => startMs + ((endMs - startMs) * (m - 1) ~/ 12);
 int monthEndMillis(int startMs, int endMs, int m) => startMs + ((endMs - startMs) * m ~/ 12);
 
+/// Is mahine [m] (1..12) ki SAARI payments (ek mahine mein kai ho sakti hain), purani pehle.
+List<ZakatPayment> zakatPaymentsInMonth(ZakatYear y, List<ZakatPayment> all, int m) {
+  final s = monthStartMillis(y.startDate, y.endDate, m);
+  final e = monthEndMillis(y.startDate, y.endDate, m);
+  return [for (final p in all) if (p.paymentDate >= s && p.paymentDate < e) p]
+    ..sort((a, b) => a.paymentDate.compareTo(b.paymentDate));
+}
+
+/// Mahine [m] ki nayi payment ki tareekh: aaj is mahine mein ho to aaj; mahina guzar gaya => us ka pehla din;
+/// abhi aaya nahi => aaj (aage ki tareekh nahi).
+DateTime zakatMonthPayDate(ZakatYear y, int m, DateTime now) {
+  final s = monthStartMillis(y.startDate, y.endDate, m);
+  final e = monthEndMillis(y.startDate, y.endDate, m);
+  final n = now.millisecondsSinceEpoch;
+  if (n >= s && n < e) return now;
+  return n >= e ? DateTime.fromMillisecondsSinceEpoch(s) : now;
+}
+
 const islamicMonthNames = <(String, String)>[
   ('Ramadan', 'رمضان'),
   ('Shawwal', 'شوال'),

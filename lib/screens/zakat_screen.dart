@@ -185,17 +185,17 @@ class _ZakatScreenState extends State<ZakatScreen> {
       await _reload();
       return;
     }
-    // Ada: is mahine ki baqi raqam, tareekh isi mahine mein (aaj se aage nahi).
-    final ms = monthStartMillis(y.startDate, y.endDate, row.month);
-    final me = monthEndMillis(y.startDate, y.endDate, row.month);
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final at = nowMs >= ms && nowMs < me ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(ms < nowMs ? ms : nowMs);
-    final snap = _snap;
-    final remainingYear = snap == null ? 0.0 : ((y.totalPayable - snap.paid) < 0 ? 0.0 : y.totalPayable - snap.paid);
+    // Ada: is mahine ki baqi raqam (poora ho chuka => khali, jitna dena ho likhein); tareekh isi mahine mein.
     final due = amt - row.paid;
     if (!mounted) return;
-    await _recordPayment(y, remainingYear, amount: due > 0 ? due : amt, note: noteC.text.trim(), date: at);
-    if (mounted) await _reload();
+    await _payInMonth(y, row.month, amount: due > 0 ? due : null, note: noteC.text.trim());
+  }
+
+  /// Ek mahine mein KAI payments: har dafa nayi entry (pehli wali jagah nahi badalti).
+  Future<void> _payInMonth(ZakatYear y, int month, {double? amount, String note = ''}) async {
+    final snap = _snap;
+    final remainingYear = snap == null ? 0.0 : ((y.totalPayable - snap.paid) < 0 ? 0.0 : y.totalPayable - snap.paid);
+    await _recordPayment(y, remainingYear, amount: amount, note: note, date: zakatMonthPayDate(y, month, DateTime.now()));
   }
 
   // ------------------------------------------------------------------ dialogs
@@ -549,7 +549,9 @@ class _ZakatScreenState extends State<ZakatScreen> {
         Text(Loc.t('Monthly Breakdown', 'ماہانہ تفصیل'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 12),
-          child: Text(Loc.t('Tap a month to set its amount and add a note', 'رقم مقرر کرنے اور نوٹ لکھنے کے لیے ماہ پر ٹیپ کریں'),
+          child: Text(
+              Loc.t('Tap a month to set its amount. "Pay more" adds another payment in the same month.',
+                  'رقم مقرر کرنے کے لیے ماہ پر ٹیپ کریں۔ "اور ادا کریں" سے اسی ماہ میں ایک اور ادائیگی۔'),
               style: TextStyle(fontSize: 12, color: p.textMuted)),
         ),
         for (final r in rows)
@@ -574,6 +576,35 @@ class _ZakatScreenState extends State<ZakatScreen> {
                     Text('${Loc.t('Remaining: ', 'باقی: ')}${_money(y.currency, r.remaining)}', style: TextStyle(fontSize: 11.5, color: r.remaining > 0 ? p.red : p.teal)),
                   ]),
                   if (r.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.note, style: TextStyle(fontSize: 11.5, color: p.textMuted))),
+                  // Is mahine ki har payment alag (ek mahine mein kai).
+                  for (final pay in zakatPaymentsInMonth(y, _snap?.payments ?? const [], r.month))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(children: [
+                        Icon(Icons.subdirectory_arrow_right, size: 14, color: p.textMuted),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${_fmt.format(DateTime.fromMillisecondsSinceEpoch(pay.paymentDate))}  ·  ${pay.method.toUpperCase()}'
+                            '${pay.note.isEmpty ? '' : '  ·  ${pay.note}'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                          ),
+                        ),
+                        Text(_money(y.currency, pay.amount), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: p.teal)),
+                      ]),
+                    ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(minimumSize: const Size(44, 40), foregroundColor: p.flatPurpleFg),
+                      onPressed: () => _guard(() => _payInMonth(y, r.month, amount: r.remaining > 0 ? r.remaining : null)),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: Text(r.paid > 0 ? Loc.t('Pay more', 'اور ادا کریں') : Loc.t('Pay', 'ادا کریں'),
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
                 ]),
               ),
             ),

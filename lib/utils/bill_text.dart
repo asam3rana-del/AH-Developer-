@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../db/sale_repository.dart' show SaleLine;
+import 'branding.dart';
 
 String _qty(double v) {
   if (v == v.truncateToDouble()) return v.toInt().toString();
@@ -10,9 +11,9 @@ String _qty(double v) {
 /// PREMIUM text receipt (WhatsApp / Copy): poora bill ``` (monospace) mein jata hai taake columns seedhe rahein.
 /// Bhaari lakeer `═`, halki `─`; dukaan ka naam `✦ … ✦`; title do bhaari lakeeron ke beech; TOTAL / NET apni
 /// bhaari patti mein. Labels wahi (Invoice:, Customer:, TOTAL, DUE, Prev / Net Balance …) — tests aur aadat.
-class _Fmt {
+class ReceiptFmt {
   final int width;
-  const _Fmt(this.width);
+  const ReceiptFmt(this.width);
 
   String center(String t) => t.length >= width ? t : ' ' * ((width - t.length) ~/ 2) + t;
 
@@ -49,7 +50,13 @@ class _Fmt {
   void thanks(StringBuffer b, String line) {
     b.writeln(light);
     b.writeln(center(line));
-    b.writeln(center('— Hanna POS —'));
+    powered(b);
+  }
+
+  /// Sab se neeche: Powered by Hanna Solutions + number (branding.dart).
+  void powered(StringBuffer b) {
+    b.writeln(center(poweredByText));
+    b.writeln(center(poweredByPhone));
   }
 }
 
@@ -77,7 +84,7 @@ String buildSaleBillText({
   List<({String name, double qty, String unit})> later = const [],
 }) {
   final b = StringBuffer();
-  final f = _Fmt(width);
+  final f = ReceiptFmt(width);
   f.header(b, shopName: shopName, owner: shopOwner, phone: shopPhone, title: 'SALE INVOICE');
   b.writeln('Invoice: $invoice');
   b.writeln('Date: ${_when(date)}');
@@ -145,7 +152,7 @@ String buildPurchaseBillText({
   int width = 32,
 }) {
   final b = StringBuffer();
-  final f = _Fmt(width);
+  final f = ReceiptFmt(width);
   f.header(b, shopName: shopName, owner: shopOwner, phone: shopPhone, title: 'PURCHASE BILL');
   b.writeln('Bill No: $billNo');
   b.writeln('Date: ${_when(date)}');
@@ -170,6 +177,7 @@ String buildPurchaseBillText({
     b.writeln(f.row('Net Balance', netBalance.round().toString()));
   }
   b.writeln(f.heavy);
+  f.powered(b);
   return b.toString();
 }
 
@@ -191,7 +199,7 @@ String buildPurchaseReturnText({
   int width = 32,
 }) {
   final b = StringBuffer();
-  final f = _Fmt(width);
+  final f = ReceiptFmt(width);
   f.header(b, shopName: shopName, owner: shopOwner, phone: shopPhone, title: 'PURCHASE RETURN', subtitle: '(Maal wapsi)');
   b.writeln('Bill No: $billNo');
   b.writeln('Date: ${_when(date)}');
@@ -216,6 +224,7 @@ String buildPurchaseReturnText({
     b.writeln(f.center('Supplier balance Rs ${returnedTotal.round()} kam hua'));
   }
   b.writeln(f.heavy);
+  f.powered(b);
   return b.toString();
 }
 
@@ -237,7 +246,7 @@ String buildSaleReturnText({
   int width = 32,
 }) {
   final b = StringBuffer();
-  final f = _Fmt(width);
+  final f = ReceiptFmt(width);
   f.header(b, shopName: shopName, owner: shopOwner, phone: shopPhone, title: 'SALE RETURN', subtitle: '(Maal wapsi)');
   b.writeln('Invoice: $invoice');
   b.writeln('Date: ${_when(date)}');
@@ -262,6 +271,7 @@ String buildSaleReturnText({
     b.writeln(f.center('Customer balance Rs ${returnedTotal.round()} kam hua'));
   }
   b.writeln(f.heavy);
+  f.powered(b);
   return b.toString();
 }
 

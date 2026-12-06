@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../utils/branding.dart';
 
 import '../utils/loc.dart';
 import 'app_database.dart';
@@ -192,7 +193,7 @@ String dailyReportText(DailyReport d, {String shopName = ''}) {
     }
   }
   b.writeln();
-  b.write('— Hanna POS');
+  b.write('_${poweredByLine}_');
   return b.toString();
 }
 

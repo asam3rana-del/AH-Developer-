@@ -99,4 +99,32 @@ void main() {
       expect(const ZakatMonthRow(1, 100, 150, '', null).remaining, 0);
     });
   });
+
+  group('ek mahine mein kai payments', () {
+    final y = ZakatYear(
+        startDate: DateTime(2026, 1, 1).millisecondsSinceEpoch,
+        endDate: DateTime(2027, 1, 1).millisecondsSinceEpoch,
+        assetsSnapshot: 0,
+        totalPayable: 1200,
+        createdAt: 0);
+    ZakatPayment pay(DateTime d, double a) => ZakatPayment(
+        zakatYearId: 1, amount: a, method: 'cash', paymentDate: d.millisecondsSinceEpoch, createdAt: 0, updatedAt: 0);
+
+    test('zakatPaymentsInMonth: us mahine ki sab, tareekh se', () {
+      final all = [pay(DateTime(2026, 1, 20), 50), pay(DateTime(2026, 1, 3), 100), pay(DateTime(2026, 3, 1), 70)];
+      final jan = zakatPaymentsInMonth(y, all, 1);
+      expect(jan.map((p) => p.amount), [100, 50]);
+      expect(zakatPaymentsInMonth(y, all, 2), isEmpty);
+    });
+
+    test('zakatMonthPayDate: is mahine => aaj; guzra => pehla din; aane wala => aaj', () {
+      final now = DateTime(2026, 6, 10, 12);
+      final juneIdx = [for (var m = 1; m <= 12; m++) m].firstWhere((m) =>
+          now.millisecondsSinceEpoch >= monthStartMillis(y.startDate, y.endDate, m) &&
+          now.millisecondsSinceEpoch < monthEndMillis(y.startDate, y.endDate, m));
+      expect(zakatMonthPayDate(y, juneIdx, now), now);
+      expect(zakatMonthPayDate(y, 1, now).millisecondsSinceEpoch, monthStartMillis(y.startDate, y.endDate, 1));
+      expect(zakatMonthPayDate(y, 12, now), now);
+    });
+  });
 }

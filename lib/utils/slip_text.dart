@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'branding.dart';
 
 /// Slip / bill ke header aur Payment Received / Payment Made ki WhatsApp slip ka text.
 /// Sab PURE functions hain (DB / UI nahi) taake test ho sakein.
@@ -78,5 +79,7 @@ String buildPaymentSlipText({
   }
   b.writeln('--------------------------');
   b.writeln('Thank you!');
+  b.writeln(poweredByText);
+  b.writeln(poweredByPhone);
   return b.toString();
 }
