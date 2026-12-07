@@ -290,3 +290,4 @@ Part files (`part of`) — ek hi library, is liye private cheezein wese hi chalt
 
 - Check: har library mein ek hi `_set`, extensions mein koi naam do dafa nahi, braces balanced.
 - Naya test `test/file_size_guard_test.dart`: lib/screens + lib/widgets mein koi file 1100 lines se bari na ho.
+- Fix (CI): dashboard Quick Actions (Low Stock, Logout) mein hataya hua `_partyRedBg` reh gaya tha => `AppTone.bad.bg`.

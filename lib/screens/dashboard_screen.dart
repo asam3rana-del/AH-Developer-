@@ -567,7 +567,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _Action('Deposit / Loan', 'امانت / قرض', 'Deposits held & loans given', 'رکھوائی امانت اور دیے گئے قرض', Icons.account_balance_wallet_outlined,
             p.flatAmberBg, p.flatAmberFg,
             open: () => const AmanatLoanScreen()),
-      _Action('Low Stock', 'کم اسٹاک', 'Items needing restock', 'دوبارہ منگوانے والی اشیاء', Icons.warning_amber_rounded, _partyRedBg,
+      _Action('Low Stock', 'کم اسٹاک', 'Items needing restock', 'دوبارہ منگوانے والی اشیاء', Icons.warning_amber_rounded, AppTone.bad.bg,
           _partyRed,
           open: () => const StockReportScreen(lowStockOnly: true), badge: _lowStock),
       _Action('Goods to give', 'باقی مال', 'Sold but not given yet', 'بیچا مگر ابھی نہیں دیا', Icons.inventory_2_outlined,
@@ -594,7 +594,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Icons.summarize_outlined, p.flatPurpleBg, p.flatPurpleFg,
             open: () => const DailyReportScreen()),
       if (showsLogoutTile(role))
-        _Action('Logout', 'لاگ آؤٹ', 'Sign out of this session', 'اس سیشن سے سائن آؤٹ کریں', Icons.logout, _partyRedBg, _partyRed,
+        _Action('Logout', 'لاگ آؤٹ', 'Sign out of this session', 'اس سیشن سے سائن آؤٹ کریں', Icons.logout, AppTone.bad.bg, _partyRed,
             onTap: _logout),
     ];
   }
