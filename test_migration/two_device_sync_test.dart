@@ -278,6 +278,7 @@ void main() {
   late Phone b;
 
   setUp(() async {
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     _clock = 2000000000000;
     SyncRepository.isCloudReady = () async => true;
