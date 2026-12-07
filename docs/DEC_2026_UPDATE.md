@@ -220,3 +220,73 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   - **Supplier Performance** (Reports > Party, `supplier_performance_repository.dart`): khareed, bills, ausat,
     wapsi %, rate ka rujhan (pehli -> aakhri, chhoti unit par), sasta kitne items par (2+ supplier wale), aakhri
     khareed, dena baqi; 3 / 6 / 12 mahine / sab. Test: `test/supplier_performance_test.dart` + smoke.
+- 2026-12-08 **Assessment qadam 1 + 2** (Daily Bill aur customer balance ka hisaab BILKUL wahi — formula nahi chhua):
+  - **Raftaar** (`lib/db/read_scope.dart`): `ReadScope.run` — ek "parhne ke daur" mein mehnge hisaab ek dafa
+    (Zone value, global cache NAHI — daur khatam => taza). `PartyRepository.ledgers` aur
+    `DueRemindersRepository.dueSales` memo. Dashboard refresh: pehle customers ka poora ledger ~4 dafa aur dueSales
+    3 dafa, ek ke baad ek => ab ek dafa, sab hisse SATH SATH (`Future`s; har hissa apni ghalti alag, pehle jaisa).
+    `loadParties` (Customers & Suppliers) aur `WasooliRepository.load` bhi apne daur mein.
+  - **Hisaab cross-check test** (`test/ledger_consistency_test.dart`): khata (live ledger + opening + stuck) ==
+    bill ka "pichhla baqaya" + bill == Daily Bill + stuck (Daily Bill mein stuck jaan kar nahi); wapas bill aur
+    bill-se-juri payment ka qaida teeno mein. ReadScope ke andar / baad wahi number. `test/read_scope_test.dart`.
+  - **Roz ka drift check** (Admin): Dashboard refresh mein `recalculateBalances(dryRun: true)` (isi daur ka ledger,
+    muft) — farq ho to coral patti "Hisaab check: N party" + "Theek karein".
+  - `lib/db` ke `catch (_) {}`: paisa save karne wala koi nahi (sync trigger / audit / tashkhees). Audit
+    (cost check) aur stock milan se pehle ki sync ki ghalti ab `ErrorLog.note`.
+  - Jaan kar NAHI kiya: save par paise tak rounding (purane number thore badal sakte the) aur stored balance ko ek
+    function (11 files; screens pehle hi ledger se dikhati hain, drift patti kaafi).
+- 2026-12-08 **Assessment qadam 3 (saada)**:
+  - **Galla** (`lib/screens/galla_screen.dart`): Cash In/Out | Register | Day book ek screen, neeche tab (har tab
+    purani PURI screen, tab pehli dafa khulne par banti hai). Ijazat wahi (`cash_register`; Day book sab). Dashboard
+    "Day book" => "Galla"; PC sidebar "Day book" + "Cash & Bank" => ek "Galla" (Ctrl+B wahi); Customers "+" menu
+    aur Settings ka "Cash & Bank" => Galla (Cash tab).
+  - **Items**: upar 11 tak buttons => 4: Rate tools (5), Stickers, Stock theek karein (gin-ti, adjust, expiry
+    claim, audit), Cost theek karein (3) — har group neeche chhoti list, har tool ke saath ek line wazahat.
+  - Jaan kar rehne diya: `PartyScreen` (sirf "Nayi party" / maintenance, list nahi); Wasooli pehle hi ek page +
+    "Mazeed" (Aging / Display / Bill-war).
+
+### 2026-12-08 — Step 3 (b): Reports saaf
+- Reports se 3 *tools* hataye (report nahi the, doosri jagah maujood): Stock Audit + Stock Count (Milan) → Items > "Fix stock"; Due Date Reminders → Wasooli.
+- Baqi 15 reports lambi list ki jagah group-war **grid** mein (phone 2, tablet 3, bari screen 4 khane): icon + naam + ek line wazahat. Groups: Sale & purchase · Parties · Stock · Financial. Daily report upar wese hi.
+- Permission checks wese hi; khali group nazar nahi aata. Unused imports (stock_audit/stock_taking/due_reminders) hataye.
+
+### 2026-12-08 — Step 4 (a): Design system
+- Naya `lib/widgets/app_ui.dart`:
+  - `AppText` — sirf 6 font size (11.5 / 12.5 / 14 / 16 / 19 / 26).
+  - `AppTone` — kaam ke rang (good / bad / warn / info / special / neutral) theme se; `AppTone.whatsApp`, `AppTone.pdf` brand rang.
+  - `AppToast.show / success / error` — pichla paigham hata kar, band screen par kuch nahi, error par laal nishan.
+  - `AppDialogs.confirm` — ek shakal ka "Pakka?" dialog, khatarnak kaam par laal button, lamba paigham scroll.
+- 11 screens ke apne `_toast` ab `AppToast` (later goods, khata ×2, party dashboard, purchase, bill preview, daily bills ×2, stock audit, stock adjustment, parties, workers).
+- Parties / Workers / Stock Audit ke `_confirm` ab `AppDialogs.confirm` (delete / undo par laal).
+- **Wasooli (3 screens) theme par:** safed card, gehra grey text aur fixed hare/laal/neele rang Premium/Dark theme mein ajeeb lagte the (safed dabbe; search box mein likhai ghaib). Ab sab `AppTone` / palette se. Upar ki navy patti wese hi.
+- Bill Preview: column heading ka rang theme se; WhatsApp/PDF rang `AppTone`. Khata ke WhatsApp/PDF icon bhi.
+- Test: `test/app_ui_test.dart` — teeno themes mein har tone ka contrast (card par, chip par, bhara button) ≥ 3:1; Wasooli files mein purane fixed rang wapas na aayen; toast aur confirm.
+- Daily Bill aur customer balance ke numbers / formulas bilkul nahi chhede.
+
+### 2026-12-08 — Step 4 (b): Sirf 2 theme (dono Premium) + baqi rang + font seerhi
+- **Theme:** "Premium" alag option khatam. Settings > Appearance mein sirf **Light** aur **Dark** — dono Executive Premium (navy + sona).
+  - Dark = pehle wala Premium palette (navy-kala + champagne sona).
+  - Light = naya "Executive Light": halka ivory zameen, safed card, gehra navy header, gehra sona (safed par 4.88:1).
+  - Purani saved setting `premium` => Dark; pehli dafa => Dark. Naya rang `accentSoft` (sunehre icon ka dabba) — Dashboard ka fixed `0xFF1A2133` hataya.
+  - Navy header / snackbar / desktop sidebar par sona hamesha champagne (`AppTheme.accentGold`).
+- **Dark mein ghaib likhai ke bug:** Bulk missing rates ka dabba aur Item search ka "Quick summary" (halka fixed rang + halki likhai) => `fieldFill`. Purchase screen ki neeli / hari likhai => `_kBlueText / _kGreenText` (AppTone); bhare button / header wese hi. Desktop dashboard ke "Lena / Dena" card, WhatsApp gol button ka pas-manzar (`AppTone.whatsAppSoft`), Receivables ka 60+ din rang.
+- **Font seerhi:** screens / widgets mein 640 jagah size design system par: 11→11.5, 12 / 13→12.5, 13.5 / 14.5→14, 15–17→16, 18–18.5→19 (har tabdeeli ≤ 1 point). Chhote badge (≤10.5) aur bari raqam (≥20) wese hi. Printer / PDF / receipt ke size NAHI chhede.
+- Tests: `theme_mode_test` (dono themes 4.5:1), `theme_and_keypad_test`, `app_ui_test`, smoke (Dark) naye system par.
+
+### 2026-12-08 — Step 5: Bari files hisson mein (code wahi, sirf jagah badli)
+Part files (`part of`) — ek hi library, is liye private cheezein wese hi chalti hain; UI builders `extension _X on _State` mein
+(`setState` => `_set`, static rang poore naam se). Hisaab / sync / DB files (sale_repository, sync_*) jaan boojh kar NAHI chhedi.
+
+| Pehle | Ab |
+|---|---|
+| party_transaction_screen (Khata) 1637 | 961 + party_transaction_ui 406 + party_transaction_dialogs 284 |
+| sale_screen 1427 | 940 + sale_screen_cart 493 (item / rate / lines) |
+| product_screen 1184 | 673 + product_screen_ui 389 + product_card 137 |
+| dashboard_screen 1146 | 632 + dashboard_desktop 479 (PC layout) + dashboard_dialogs 47 |
+| party_dashboard_screen 1137 | 537 + party_dashboard_ui 532 + party_dashboard_dialogs 81 |
+| amanat_loan_screen 1091 | 565 + amanat_loan_sheets 530 |
+| settings_screen 1039 | 728 + settings_cards 319 |
+| party_screen 1031 | 645 + party_screen_ui 396 |
+
+- Check: har library mein ek hi `_set`, extensions mein koi naam do dafa nahi, braces balanced.
+- Naya test `test/file_size_guard_test.dart`: lib/screens + lib/widgets mein koi file 1100 lines se bari na ho.

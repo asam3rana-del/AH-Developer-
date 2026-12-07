@@ -91,9 +91,9 @@ class _BalanceSheetScreenState extends State<BalanceSheetScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(Loc.t('Balance Sheet', 'بیلنس شیٹ'),
-                style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             Text(Loc.t('As of today \u2022 all-time figures', 'آج تک \u2022 تمام وقت کے اعداد و شمار'),
-                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
           ]),
         ),
       ]),

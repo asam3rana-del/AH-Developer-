@@ -156,9 +156,9 @@ class _CashScreenState extends State<CashScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(Loc.t('Cash In / Cash Out', 'کیش ان / کیش آؤٹ'),
-                style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             Text(Loc.t('Record cash movements', 'کیش کی آمد و رفت درج کریں'),
-                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
           ]),
         ),
         if (Permissions.can('cash_register'))
@@ -195,7 +195,7 @@ class _CashScreenState extends State<CashScreen> {
             Flexible(
               child: Text(label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
             ),
           ]),
           const SizedBox(height: 10),
@@ -228,7 +228,7 @@ class _CashScreenState extends State<CashScreen> {
           value: value,
           isExpanded: true,
           dropdownColor: p.cardWhite,
-          style: TextStyle(fontSize: 15, color: p.textDark),
+          style: TextStyle(fontSize: 16, color: p.textDark),
           items: [for (final i in items) DropdownMenuItem(value: i, child: Text(i, overflow: TextOverflow.ellipsis))],
           onChanged: (v) {
             if (v != null) onChanged(v);
@@ -245,7 +245,7 @@ class _CashScreenState extends State<CashScreen> {
       padding: const EdgeInsets.all(22),
       decoration: _cardDeco(p, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(Loc.t('New Entry', 'نئی انٹری'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+        Text(Loc.t('New Entry', 'نئی انٹری'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
         const SizedBox(height: 14),
         TextField(
           controller: _amount,
@@ -258,12 +258,12 @@ class _CashScreenState extends State<CashScreen> {
         _dropdown(p, _method, const ['cash', 'bank'], (v) => setState(() => _method = v)),
         const SizedBox(height: 14),
         Text(Loc.t('Category', 'کیٹیگری'),
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
         const SizedBox(height: 2),
         Text(
             Loc.t('Expense categories: Cash Out • Rent Received / Other Income: Cash In',
                 'خرچے: کیش آؤٹ • کرایہ وصول / دیگر آمدنی: کیش اِن'),
-            style: TextStyle(fontSize: 11, color: p.textMuted)),
+            style: TextStyle(fontSize: 11.5, color: p.textMuted)),
         const SizedBox(height: 10),
         _dropdown(p, _category, CashCategories.withIncome, (v) => setState(() => _category = v)),
         const SizedBox(height: 14),
@@ -278,7 +278,7 @@ class _CashScreenState extends State<CashScreen> {
                   Icon(Icons.text_fields, size: 13, color: p.teal),
                   const SizedBox(width: 6),
                   Text(Loc.t('Add description', 'تفصیل شامل کریں'),
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.teal)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.teal)),
                 ]),
               ),
             ),
@@ -351,7 +351,7 @@ class _CashScreenState extends State<CashScreen> {
           ),
           const SizedBox(width: 8),
           Text('${isIn ? '+' : '-'} Rs ${t.amount.round()}',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
         ]),
         const SizedBox(height: 6),
         Text(DateFormat('dd MMM, hh:mm a').format(DateTime.fromMillisecondsSinceEpoch(t.createdAt)),

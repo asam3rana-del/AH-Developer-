@@ -130,14 +130,14 @@ class _DayBookScreenState extends State<DayBookScreen> {
                     const SizedBox(height: 10),
                     _netCard(p, data.summary.net),
                     Text(Loc.t('TRANSACTIONS', 'لین دین'),
-                        style: TextStyle(fontSize: 12, letterSpacing: 0.5, fontWeight: FontWeight.bold, color: p.textMuted)),
+                        style: TextStyle(fontSize: 12.5, letterSpacing: 0.5, fontWeight: FontWeight.bold, color: p.textMuted)),
                     const SizedBox(height: 10),
                     if (data.entries.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 40),
                         child: Center(
                           child: Text(Loc.t('No transactions on this day', 'اس دن کوئی لین دین نہیں'),
-                              style: TextStyle(fontSize: 13, color: p.textMuted)),
+                              style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                         ),
                       )
                     else
@@ -222,7 +222,7 @@ class _DayBookScreenState extends State<DayBookScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                   ),
-                  Text('  \u203A', style: TextStyle(fontSize: 13, color: p.teal)),
+                  Text('  \u203A', style: TextStyle(fontSize: 12.5, color: p.teal)),
                 ]),
               ),
             ),
@@ -297,7 +297,7 @@ class _DayBookScreenState extends State<DayBookScreen> {
       child: Row(children: [
         Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted))),
         Text('Rs ${net.round()}',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: net >= 0 ? p.flatTealFg : p.red)),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: net >= 0 ? p.flatTealFg : p.red)),
       ]),
     );
   }

@@ -6,6 +6,7 @@ import '../models/purchase.dart';
 import '../models/sale.dart';
 import '../services/session.dart';
 import 'app_database.dart';
+import 'read_scope.dart';
 import 'customer_repository.dart';
 import 'supplier_repository.dart';
 import 'recycle_bin_repository.dart';
@@ -514,8 +515,10 @@ class PartyRepository {
   }
 
   /// Sab parties ke ledger (Balance Sheet ka drift check bhi yahi istemal karta hai).
-  Future<List<PartyLedger>> ledgers({required bool customers}) async =>
-      _loadLedgers(await AppDatabase.instance.database, customers: customers);
+  /// [ReadScope] ke andar ek hi dafa banta hai (Dashboard refresh); har caller ko apni list (copy).
+  Future<List<PartyLedger>> ledgers({required bool customers}) async => List.of(await ReadScope.memo(
+      'ledgers:${customers ? 'c' : 's'}',
+      () async => _loadLedgers(await AppDatabase.instance.database, customers: customers)));
 
   /// Har customer ka live "running" balance (openingBalance / stuckBalance shamil NAHI —
   /// call site par jorein). Bills + payments se taza hisaab, stored field se nahi.
@@ -618,7 +621,10 @@ class PartyRepository {
     var suppliersFixed = 0;
     for (final isCustomer in const [true, false]) {
       final table = isCustomer ? 'customers' : 'suppliers';
-      for (final l in await _loadLedgers(ex, customers: isCustomer)) {
+      // Dry run (sirf ginti, jaise Dashboard ka roz ka check): ReadScope ka bana hua ledger — muft. Asal fix:
+      // transaction ke andar taza.
+      final ls = dryRun ? await ledgers(customers: isCustomer) : await _loadLedgers(ex, customers: isCustomer);
+      for (final l in ls) {
         final delta = trueBalance(l) - l.storedBalance;
         if (delta.abs() <= 0.009) continue;
         if (!dryRun) {

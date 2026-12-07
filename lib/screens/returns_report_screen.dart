@@ -131,7 +131,7 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
       appBar: AppBar(
         backgroundColor: p.navy,
         foregroundColor: Colors.white,
-        title: Text(Loc.t('Returns Report', 'واپسی رپورٹ'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(Loc.t('Returns Report', 'واپسی رپورٹ'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
       ),
       body: Column(children: [
         Padding(
@@ -159,8 +159,8 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
               decoration: BoxDecoration(color: p.cardWhite, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Text('${Loc.t('Total returned', 'کل واپسی')} (${rows.length})',
-                    style: TextStyle(fontSize: 13, color: p.textMuted)),
-                Text(_rs(returnsTotal(rows)), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: p.red)),
+                    style: TextStyle(fontSize: 12.5, color: p.textMuted)),
+                Text(_rs(returnsTotal(rows)), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.red)),
               ]),
             ),
           ),
@@ -218,20 +218,20 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
                     Text(b.partyName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                     const SizedBox(height: 2),
                     Text('${b.allLines.length} ${Loc.t('item(s)', 'آئٹم')}: $items${b.allLines.length > 3 ? '…' : ''}',
-                        style: TextStyle(fontSize: 12, color: p.textMuted), maxLines: 2, overflow: TextOverflow.ellipsis),
+                        style: TextStyle(fontSize: 12.5, color: p.textMuted), maxLines: 2, overflow: TextOverflow.ellipsis),
                     Text('${b.reference}  •  ${_dateFmt.format(DateTime.fromMillisecondsSinceEpoch(b.lastAt))}',
-                        style: TextStyle(fontSize: 11, color: p.textMuted)),
+                        style: TextStyle(fontSize: 11.5, color: p.textMuted)),
                   ]),
                 ),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('- ${_rs(b.totalReturned)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.red)),
+                  Text('- ${_rs(b.totalReturned)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.red)),
                   if (n > 1)
                     Container(
                       margin: const EdgeInsets.only(top: 2),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                       decoration: BoxDecoration(color: p.bg, borderRadius: BorderRadius.circular(6)),
-                      child: Text('$n ${Loc.t('returns', 'واپسیاں')}', style: TextStyle(fontSize: 11, color: p.textMuted)),
+                      child: Text('$n ${Loc.t('returns', 'واپسیاں')}', style: TextStyle(fontSize: 11.5, color: p.textMuted)),
                     ),
                 ]),
               ]),
@@ -245,7 +245,7 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
               Row(children: [
                 Icon(Icons.receipt_long, size: 14, color: p.navy),
                 const SizedBox(width: 4),
-                Text(Loc.t('View receipt', 'رسید دیکھیں'), style: TextStyle(fontSize: 12, color: p.navy, fontWeight: FontWeight.w600)),
+                Text(Loc.t('View receipt', 'رسید دیکھیں'), style: TextStyle(fontSize: 12.5, color: p.navy, fontWeight: FontWeight.w600)),
               ]),
             ]),
           ),
@@ -257,8 +257,8 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
   Widget _kv(String k, String v, {Color? color, bool bold = false}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(k, style: TextStyle(fontSize: 11, color: _p.textMuted)),
-          Text(v, style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.bold : FontWeight.w600, color: color ?? _p.textDark)),
+          Text(k, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
+          Text(v, style: TextStyle(fontSize: 12.5, fontWeight: bold ? FontWeight.bold : FontWeight.w600, color: color ?? _p.textDark)),
         ],
       );
 
@@ -314,7 +314,7 @@ class _ReturnsReportScreenState extends State<ReturnsReportScreen> {
             width: double.maxFinite,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: _p.bg, borderRadius: BorderRadius.circular(8)),
-            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           ),
         ),
         actions: [

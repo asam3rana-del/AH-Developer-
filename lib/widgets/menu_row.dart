@@ -106,10 +106,10 @@ class MenuRow extends StatelessWidget {
         IconBadge(icon: icon, color: iconColor ?? p.teal),
         const SizedBox(width: 16),
         Expanded(
-          child: Text(label, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: textColor ?? p.textDark)),
+          child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textColor ?? p.textDark)),
         ),
         if (trailingText != null)
-          Text(trailingText!, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: chev))
+          Text(trailingText!, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: chev))
         else if (showChevron)
           Icon(chevronIcon ?? Icons.keyboard_arrow_down, size: 18, color: chev),
       ]),
@@ -167,11 +167,11 @@ class _ExpandableMenuRowState extends State<ExpandableMenuRow> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.label,
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: widget.textColor ?? p.textDark)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: widget.textColor ?? p.textDark)),
               if (widget.subtitle != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(widget.subtitle!, style: TextStyle(fontSize: 11, color: widget.subtitleColor ?? p.textMuted)),
+                  child: Text(widget.subtitle!, style: TextStyle(fontSize: 11.5, color: widget.subtitleColor ?? p.textMuted)),
                 ),
             ]),
           ),

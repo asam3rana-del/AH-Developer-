@@ -195,7 +195,7 @@ class _InsightsBodyState extends State<_InsightsBody> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(h.title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
             const SizedBox(height: 4),
-            Text(h.sub, style: TextStyle(fontSize: 11, color: p.textMuted)),
+            Text(h.sub, style: TextStyle(fontSize: 11.5, color: p.textMuted)),
           ]),
         ),
       ]),
@@ -257,7 +257,7 @@ class _InsightsBodyState extends State<_InsightsBody> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
               const SizedBox(height: 4),
-              Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
+              Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: accent)),
             ]),
           ),
         ]),
@@ -283,12 +283,12 @@ class _InsightsBodyState extends State<_InsightsBody> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                 const SizedBox(height: 3),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: p.textMuted)),
+                Text(subtitle, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
               ]),
             ),
             const SizedBox(width: 10),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(rightTop, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: rightTopColor)),
+              Text(rightTop, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: rightTopColor)),
               const SizedBox(height: 2),
               Text(rightBottom, style: TextStyle(fontSize: 10.5, color: p.textMuted)),
             ]),
@@ -300,7 +300,7 @@ class _InsightsBodyState extends State<_InsightsBody> {
 
   Widget _empty(AppPalette p, String text) => Padding(
         padding: const EdgeInsets.only(top: 40),
-        child: Center(child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: p.textMuted))),
+        child: Center(child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: p.textMuted))),
       );
 
   Widget _sectionLabel(AppPalette p, String text) => Padding(
@@ -458,16 +458,16 @@ class _InsightsBodyState extends State<_InsightsBody> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('${r.isSale ? Loc.t('Sale', 'سیل') : Loc.t('Purchase', 'خریداری')} • ${r.party}',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: r.isSale ? p.flatTealFg : p.flatPurpleFg)),
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: r.isSale ? p.flatTealFg : p.flatPurpleFg)),
                           const SizedBox(height: 2),
                           Text(_dateFmtLong.format(DateTime.fromMillisecondsSinceEpoch(r.createdAt)),
-                              style: TextStyle(fontSize: 11, color: p.textMuted)),
+                              style: TextStyle(fontSize: 11.5, color: p.textMuted)),
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text('${r.qty.toStringAsFixed(0)} ${r.unit}', style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                         Text(_rs(r.rate),
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: r.isSale ? p.flatTealFg : p.flatPurpleFg)),
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: r.isSale ? p.flatTealFg : p.flatPurpleFg)),
                       ]),
                     ]),
                   ),

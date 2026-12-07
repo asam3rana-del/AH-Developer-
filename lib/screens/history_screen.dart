@@ -103,7 +103,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.bold,
                 color: active ? Colors.white : _p.textMuted,
               ),

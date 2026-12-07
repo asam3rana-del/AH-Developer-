@@ -6,11 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../screens/backup_export_screen.dart';
-import '../screens/cash_screen.dart';
+import '../screens/galla_screen.dart';
 import '../screens/collection_hub_screen.dart';
 import '../screens/daily_bills_screen.dart';
 import '../screens/daily_report_screen.dart';
-import '../screens/day_book_screen.dart';
 import '../screens/expense_screen.dart';
 import '../screens/items_screen.dart';
 import '../screens/login_screen.dart';
@@ -181,7 +180,7 @@ class _DesktopShellState extends State<DesktopShell> {
       _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
       _NavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
           () => const StockReportScreen(lowStockOnly: true)),
-      _NavItem('day_book', 'Day book', 'روزنامچہ', Icons.menu_book_outlined, () => const DayBookScreen()),
+      _NavItem('day_book', 'Galla', 'گلہ', Icons.menu_book_outlined, () => const GallaScreen()),
       if (Permissions.can('reports_summary'))
         _NavItem('daily_report', 'Daily Report', 'روزانہ رپورٹ', Icons.summarize_outlined, () => const DailyReportScreen()),
       if (Permissions.canAnyReport())
@@ -189,9 +188,6 @@ class _DesktopShellState extends State<DesktopShell> {
       if (Permissions.can('expense'))
         _NavItem('expense', 'Expense', 'اخراجات', Icons.business_center_outlined,
             () => const PermissionGuard(permission: 'expense', child: ExpenseScreen())),
-      if (Permissions.can('cash_register'))
-        _NavItem('cash', 'Cash & Bank', 'کیش اور بینک', Icons.account_balance_outlined,
-            () => const PermissionGuard(permission: 'cash_register', child: CashScreen())),
       if (am.contains(role))
         _NavItem('backup', 'Backup', 'بیک اپ', Icons.save_outlined, () => const BackupExportScreen()),
       _NavItem('settings', 'Settings', 'سیٹنگز', Icons.settings_outlined, () => const SettingsScreen()),
@@ -400,7 +396,7 @@ Future<void> showDesktopShortcuts() async {
       );
   Widget head(String en, String ur) => Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Text(Loc.t(en, ur), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+        child: Text(Loc.t(en, ur), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
       );
   await showDialog<void>(
     context: ctx,
@@ -458,8 +454,8 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onHelp;
 
-  static const _bg = Color(0xFF0B2545); // Hanna navy (app icon jaisa)
-  static const _accent = Color(0xFFF5B841); // Hanna gold
+  static const _bg = Color(0xFF0B1426); // Executive navy (dono themes ka header)
+  static const _accent = Color(0xFFE2C27D); // champagne sona (navy par)
 
   @override
   Widget build(BuildContext context) {
@@ -487,7 +483,7 @@ class _Sidebar extends StatelessWidget {
                   const Expanded(
                     child: Text('Hanna POS',
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                        style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ],
@@ -525,8 +521,8 @@ class _Sidebar extends StatelessWidget {
                           Text(name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                          Text(roleLabel, style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5)),
+                          Text(roleLabel, style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5)),
                         ]),
                       ),
                     ]),

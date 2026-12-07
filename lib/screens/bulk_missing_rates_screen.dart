@@ -237,7 +237,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: ThemeManager.palette.teal),
               ),
-              child: Text(u, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: u == selected ? Colors.white : ThemeManager.palette.teal)),
+              child: Text(u, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: u == selected ? Colors.white : ThemeManager.palette.teal)),
             ),
           ),
       ]),
@@ -248,7 +248,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
           {String? hint}) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: ThemeManager.palette.textMuted))),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textMuted))),
           if (missing)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -274,7 +274,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
             controller: c,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onTap: () => c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length),
-            style: TextStyle(fontSize: 15, color: ThemeManager.palette.textDark),
+            style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark),
             decoration: const InputDecoration(border: InputBorder.none, hintText: '0.00'),
           ),
         ),
@@ -288,7 +288,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7FB),
+        color: ThemeManager.palette.fieldFill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ThemeManager.palette.border),
       ),
@@ -314,7 +314,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
                     'خوردہ/ہول سیل/دکاندار کے اوپر یونٹ چپ دبائیں اور جس یونٹ میں آسان ہو ریٹ لکھیں — خود بخود تبدیل ہو جاتا ہے۔')
                 : Loc.t('Enter Retail/Wholesale/Shopkeeper below per ${p.unit} (the primary unit).',
                     'خوردہ/ہول سیل/دکاندار نیچے فی ${p.unit} (بنیادی یونٹ) لکھیں۔'),
-            style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+            style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
           ),
         ),
       ]),
@@ -341,7 +341,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
               Text(
                 Loc.t("Only products missing a Retail or Wholesale rate show up here. Fill in what's missing and tap Save & Next — one product at a time, no spreadsheet needed.",
                     'یہاں صرف وہ پروڈکٹس آتی ہیں جن کا خوردہ یا ہول سیل ریٹ نہیں۔ جو کم ہو بھریں اور Save & Next دبائیں — ایک وقت میں ایک پروڈکٹ۔'),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12.5),
               ),
             ]),
           ),
@@ -353,7 +353,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text('${done + 1} ${Loc.t('of', 'از')} $_total', style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+        child: Text('${done + 1} ${Loc.t('of', 'از')} $_total', style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
       ),
       Container(
         padding: const EdgeInsets.all(18),
@@ -363,10 +363,10 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
           border: Border.all(color: ThemeManager.palette.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p.name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          Text(p.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: Text(p.category.isEmpty ? 'General' : p.category, style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+            child: Text(p.category.isEmpty ? 'General' : p.category, style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
           ),
           const SizedBox(height: 12),
           _costPanel(p),
@@ -392,7 +392,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
               ),
               onPressed: _saving ? null : _saveAndNext,
               icon: const Icon(Icons.save, size: 18),
-              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
           ),
           if (_showAll)

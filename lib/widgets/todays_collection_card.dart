@@ -9,6 +9,7 @@ import '../services/payment_info.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'party_avatar.dart';
+import 'app_ui.dart';
 
 /// Dashboard ka "Aaj ki Wasooli" card: aaj kis se paisa mangna hai, kitna overdue hai, toote wade, aur sab se
 /// zaroori [CollectionFocus.top] parties (1 tap Call / WhatsApp). Card dabane par Due Reminders khulti hai.
@@ -169,7 +170,7 @@ class TodaysCollectionCard extends StatelessWidget {
               Text(f.party.partyName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
               Text('${_rs(f.total)} • $reason',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -177,7 +178,7 @@ class TodaysCollectionCard extends StatelessWidget {
             ]),
           ),
           if (hasPhone) ...[
-            _round(Icons.send, const Color(0xFF25D366), const Color(0xFFDDF6E8), () => _whatsApp(context, f)),
+            _round(Icons.send, AppTone.whatsApp, AppTone.whatsAppSoft, () => _whatsApp(context, f)),
             const SizedBox(width: 8),
             _round(Icons.phone, _p.flatPurpleFg, _p.flatPurpleBg, () => _call(context, f)),
           ],
@@ -199,7 +200,7 @@ class TodaysCollectionCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Text('${Loc.t('Received today', 'آج ملا')}: ${_rs(g.received)}',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: _p.flatTealFg)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _p.flatTealFg)),
           ),
           if (g.total > 0)
             Text(Loc.t('${g.done}/${g.total} done', '${g.total} میں سے ${g.done}'),
@@ -264,7 +265,7 @@ class TodaysCollectionCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(Loc.t("Today's collection", 'آج کی وصولی'),
-                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
               ),
               Text(Loc.t('Open', 'کھولیں'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.flatPurpleFg)),
               Icon(Icons.chevron_right, color: _p.flatPurpleFg),
@@ -276,7 +277,7 @@ class TodaysCollectionCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(Loc.t('Nothing to collect — all credit is paid', 'کوئی بقایا نہیں — سب ادا ہو چکا'),
-                  style: TextStyle(fontSize: 13, color: _p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
             )
           else ...[
             Row(children: [

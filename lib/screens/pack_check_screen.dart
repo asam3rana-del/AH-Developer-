@@ -176,7 +176,7 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
           ),
           const SizedBox(height: 8),
           Text(Loc.t('It stays on the customer\'s account until given.', 'دینے تک گاہک کے کھاتے پر یاد رہے گا۔'),
-              style: TextStyle(fontSize: 12, color: _p.textMuted)),
+              style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
         ]),
         actions: [
           if (l.laterQty > 0)
@@ -262,9 +262,9 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
             '${Loc.t('Bill', 'بل')} ${widget.invoice}${_customer.isEmpty ? '' : '  ·  $_customer'}',
-            style: TextStyle(fontSize: 13, color: p.textMuted),
+            style: TextStyle(fontSize: 12.5, color: p.textMuted),
           ),
-          if (when.isNotEmpty) Text(when, style: TextStyle(fontSize: 12, color: p.textMuted)),
+          if (when.isNotEmpty) Text(when, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
@@ -292,7 +292,7 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
           Text(
             Loc.t('Tap an item when you put it in the bag. Long-press: give later.',
                 'آئٹم تھیلے میں ڈالیں تو ٹیپ کریں۔ دیر تک دبائیں: بعد میں دینا۔'),
-            style: TextStyle(fontSize: 12, color: p.textMuted),
+            style: TextStyle(fontSize: 12.5, color: p.textMuted),
           ),
         ]),
       ),
@@ -353,7 +353,7 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
         title: Text(
           l.name,
           style: TextStyle(
-            fontSize: 15.5,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
             color: p.textDark,
             decoration: done && !allLater ? TextDecoration.lineThrough : null,
@@ -367,7 +367,7 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
               partial
                   ? '${formatQty(got)} / ${formatQty(l.toPack)} ${l.unit}'
                   : '${formatQty(l.toPack)} ${l.unit}',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: p.navyInk),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.navyInk),
             ),
             if (l.laterQty > 0)
               Container(
@@ -375,7 +375,7 @@ class _PackCheckScreenState extends State<PackCheckScreen> {
                 decoration: BoxDecoration(color: p.flatAmberBg, borderRadius: BorderRadius.circular(10)),
                 child: Text(
                   '${Loc.t('Give later', 'بعد میں')}: ${formatQty(l.laterQty)} ${l.unit}',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.flatAmberFg),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.flatAmberFg),
                 ),
               ),
           ]),

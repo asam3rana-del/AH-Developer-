@@ -14,6 +14,7 @@ import '../widgets/permission_guard.dart';
 import '../services/collection_actions.dart';
 import 'followup_sheets.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors DueRemindersActivity.kt.
 ///
@@ -215,10 +216,10 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
                   const SizedBox(height: 2),
                   Text(
                       '${g.billCount} ${Loc.t('bills', 'بل')} • ${_rs(g.total)} ${Loc.t('due', 'واجب الادا')}',
-                      style: TextStyle(fontSize: 12, color: _p.textMuted)),
+                      style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
                   const SizedBox(height: 14),
                   Text(Loc.t('Set due date for all bills', 'سب بلوں کی تاریخ طے کریں'),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.textDark)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textDark)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 6, children: [
                     for (final n in const [7, 15, 30])
@@ -236,12 +237,12 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
                     value: onlyUndated,
                     onChanged: g.undatedCount == 0 ? null : (v) => setLocal(() => onlyUndated = v),
                     title: Text(Loc.t('Only bills without a date', 'صرف وہ بل جن پر تاریخ نہیں'),
-                        style: TextStyle(fontSize: 13, color: _p.textDark)),
+                        style: TextStyle(fontSize: 12.5, color: _p.textDark)),
                   ),
                   if (!_purchases) ...[
                     const Divider(height: 22),
                     Text(Loc.t('Default payment term (days)', 'ڈیفالٹ ادائیگی کی مدت (دن)'),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.textDark)),
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textDark)),
                     const SizedBox(height: 2),
                     Text(Loc.t('New credit bills of this customer get date = bill date + these days.',
                         'اس کسٹمر کے نئے ادھار بل کی تاریخ = بل کی تاریخ + یہ دن۔'),
@@ -423,7 +424,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               Text(g.partyName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
               const SizedBox(height: 2),
               Text('${_rs(g.total)} ${Loc.t('due', 'واجب الادا')} • ${Loc.t('Tap a bill to set its date', 'تاریخ طے کرنے کے لیے بل دبائیں')}',
-                  style: TextStyle(fontSize: 12, color: _p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
               const SizedBox(height: 10),
               for (final b in g.bills) _billRow(ctx, b),
             ],
@@ -456,11 +457,11 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+              Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
               if (dateText.isNotEmpty) Text(dateText, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
             ]),
           ),
-          Text(_rs(b.due), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _primary)),
+          Text(_rs(b.due), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _primary)),
           const SizedBox(width: 10),
           if (!b.isBalance)
             Container(
@@ -532,14 +533,14 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
                         ? Loc.t('Nothing outstanding — all purchases are paid off', 'کوئی بقایا نہیں — تمام خریداری ادا ہو چکی ہے')
                         : Loc.t('Nothing outstanding — all credit sales are paid off', 'کوئی بقایا نہیں — تمام ادھار سیلز ادا ہو چکی ہیں'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: _p.textMuted),
+                    style: TextStyle(fontSize: 12.5, color: _p.textMuted),
                   ),
                 )
               else if (matched.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 30),
                   child: Text(Loc.t('No match for "${_query.trim()}"', '"${_query.trim()}" نہیں ملا'),
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: _p.textMuted)),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
                 )
               else ...[
                 if (!_purchases) _filterChips(matched, states),
@@ -554,7 +555,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
                   Padding(
                     padding: const EdgeInsets.only(top: 30),
                     child: Text(Loc.t('No party in this filter', 'اس فلٹر میں کوئی پارٹی نہیں'),
-                        textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: _p.textMuted)),
+                        textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
                   ),
                 for (final g in groups) _partyCard(g, states[g.key]!),
               ],
@@ -657,7 +658,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               'اس مہینے: ${m.total} فالو اپ (${m.whatsapp} واٹس ایپ، ${m.calls} کال) • ${m.promises} وعدے • '
                   '${m.paidOrPartial} ادائیگیاں نوٹ${m.recorded > 0 ? ' (${_rs(m.recorded)})' : ''}',
             ),
-            style: TextStyle(fontSize: 12, color: _p.textMuted),
+            style: TextStyle(fontSize: 12.5, color: _p.textMuted),
           ),
         ),
     ];
@@ -701,7 +702,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
             hintText: Loc.t('Search name, phone or invoice', 'نام، فون یا انوائس تلاش کریں'),
-            hintStyle: TextStyle(color: _p.textMuted, fontSize: 13),
+            hintStyle: TextStyle(color: _p.textMuted, fontSize: 12.5),
             prefixIcon: Icon(Icons.search, color: _p.textMuted),
             suffixIcon: _query.isEmpty
                 ? null
@@ -737,7 +738,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
                 border: selected ? null : Border.all(color: _p.border),
               ),
               child: Text(label,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: selected ? Colors.white : _p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: selected ? Colors.white : _p.textMuted)),
             ),
           ),
         );
@@ -766,7 +767,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textMuted)),
             const SizedBox(height: 3),
-            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
+            Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: accent)),
           ]),
         ]),
       );
@@ -873,7 +874,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(g.partyName, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                  Text(g.partyName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
                   const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
                 ]),
@@ -898,7 +899,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${_rs(g.total)}  ${Loc.t('due', 'واجب الادا')}',
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _primary)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _primary)),
                   if (dateLine.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(dateLine, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
@@ -932,7 +933,7 @@ class _DueRemindersBodyState extends State<_DueRemindersBody> with WidgetsBindin
               ],
               if (hasPhone) ...[
                 if (canRemind) ...[
-                  _circleButton(Icons.send, const Color(0xFF25D366), const Color(0xFFDDF6E8), () => _whatsApp(g)),
+                  _circleButton(Icons.send, AppTone.whatsApp, AppTone.whatsAppSoft, () => _whatsApp(g)),
                   const SizedBox(width: 10),
                 ],
                 _circleButton(Icons.phone, _primary, _p.flatPurpleBg, () => _call(g)),

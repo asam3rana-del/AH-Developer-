@@ -139,7 +139,7 @@ class _KeypadSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 6, 14),
             child: Row(children: [
-              Expanded(child: Text(label ?? '', style: TextStyle(fontSize: 12, color: p.textMuted))),
+              Expanded(child: Text(label ?? '', style: TextStyle(fontSize: 12.5, color: p.textMuted))),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (_, v, __) => Text(v.text.isEmpty ? '0' : v.text,
@@ -170,7 +170,7 @@ class _KeypadSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Center(
                     child: Text('✓  ${Loc.t('Done', 'ٹھیک ہے')}',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: onAccent)),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: onAccent)),
                   ),
                 ),
               ),

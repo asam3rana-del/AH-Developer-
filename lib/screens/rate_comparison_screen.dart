@@ -97,11 +97,11 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('⚖️  ${Loc.t('Rate Comparison', 'ریٹ کا موازنہ')}',
-                  style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
               const SizedBox(height: 3),
               Text(
                 Loc.t('See which supplier gives the best rate', 'دیکھیں کون سا سپلائر بہترین ریٹ دیتا ہے'),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 11),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 11.5),
               ),
             ]),
           ),
@@ -126,12 +126,12 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
           border: Border.all(color: ThemeManager.palette.border),
         ),
         child: Row(children: [
-          const Text('🔍  ', style: TextStyle(fontSize: 15)),
+          const Text('🔍  ', style: TextStyle(fontSize: 16)),
           Expanded(
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: ThemeManager.palette.textDark),
+              style: TextStyle(fontSize: 14, color: ThemeManager.palette.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search a product to compare rates…', 'موازنے کے لیے پروڈکٹ تلاش کریں…'),
@@ -163,9 +163,9 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Text(p.name,
-                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
                   ),
-                  Text(p.category, style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted)),
+                  Text(p.category, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
                 ]),
               ),
             ),
@@ -184,7 +184,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
           Text(label.toUpperCase(),
               style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textMuted)),
           const SizedBox(height: 3),
-          Text(value, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: accent)),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: accent)),
         ]),
       );
 
@@ -202,7 +202,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
         Row(children: [
           Expanded(
             child: Text(r.supplierName,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: isBest ? ThemeManager.palette.teal : ThemeManager.palette.textDark)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isBest ? ThemeManager.palette.teal : ThemeManager.palette.textDark)),
           ),
           if (isBest)
             Container(
@@ -227,7 +227,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
               'Purchased ${r.timesPurchased} time(s)  •  Last on ${fmtDate.format(DateTime.fromMillisecondsSinceEpoch(r.lastDate))}',
               '${r.timesPurchased} بار خریدا گیا  •  آخری بار ${fmtDate.format(DateTime.fromMillisecondsSinceEpoch(r.lastDate))}',
             ),
-            style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+            style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
           ),
         ),
       ]),
@@ -239,7 +239,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
       Row(children: [
         Expanded(
           child: Text('📦  ${p.name}',
-              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
         ),
         InkWell(
           borderRadius: BorderRadius.circular(30),
@@ -248,7 +248,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(color: ThemeManager.palette.textMuted, borderRadius: BorderRadius.circular(30)),
             child: Text('✕  ${Loc.t('Change', 'تبدیل کریں')}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
           ),
         ),
       ]),

@@ -82,7 +82,7 @@ class _ShopRateScreenState extends State<ShopRateScreen> {
               Text(
                 Loc.t('Tap a product to set its Shopkeeper rate. Empty = Wholesale rate is used on the bill.',
                     'دکاندار ریٹ لگانے کے لیے پروڈکٹ دبائیں۔ خالی = بل پر ہول سیل ریٹ لگے گا۔'),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12.5),
               ),
             ]),
           ),
@@ -106,7 +106,7 @@ class _ShopRateScreenState extends State<ShopRateScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: pal.textDark)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: pal.textDark)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 18, runSpacing: 4, children: [
                   Text('${Loc.t('Wholesale', 'ہول سیل')}: ${p.wholesalePrice > 0 ? 'Rs ${_fmt(p.wholesalePrice)}' : '—'}',
@@ -116,7 +116,7 @@ class _ShopRateScreenState extends State<ShopRateScreen> {
                       style: TextStyle(
                           fontSize: 12.5, fontWeight: FontWeight.bold, color: set ? pal.blue : pal.textMuted)),
                 ]),
-                Text('${Loc.t('per', 'فی')} ${p.unit}', style: TextStyle(fontSize: 11, color: pal.textMuted)),
+                Text('${Loc.t('per', 'فی')} ${p.unit}', style: TextStyle(fontSize: 11.5, color: pal.textMuted)),
               ]),
             ),
             Icon(Icons.edit, size: 18, color: pal.tealDark),

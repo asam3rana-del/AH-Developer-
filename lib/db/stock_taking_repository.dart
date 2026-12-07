@@ -9,6 +9,7 @@ import '../sync/sync_queue_helper.dart';
 import '../sync/sync_worker.dart';
 import '../services/permissions.dart';
 import 'unit_cost.dart';
+import '../services/error_log.dart';
 
 /// Ports the data side of StockTakingActivity.kt (physical count vs system stock).
 ///
@@ -169,7 +170,9 @@ class StockTakingRepository {
     // purchase/sale ko DO BAAR laga deta tha. Offline / fail ho to bhi save chalta hai.
     try {
       await SyncWorker.instance.syncNowOnce().timeout(const Duration(seconds: 25));
-    } catch (_) {}
+    } catch (e, st) {
+      ErrorLog.note('stock_taking.pre_sync', e, st); // pehle chupke se; ab Error log mein nazar aaye
+    }
 
     final applied = <StockTakeVariance>[];
     await db.transaction((txn) async {

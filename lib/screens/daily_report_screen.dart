@@ -192,7 +192,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 const SizedBox(width: 6),
                 Text(label,
                     style: TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 13.5, color: on ? Colors.white : p.textDark)),
+                        fontWeight: FontWeight.w700, fontSize: 14, color: on ? Colors.white : p.textDark)),
               ]),
             ),
           ),
@@ -233,7 +233,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                   child: Text(
                     _barLabel,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w800, color: p.textDark, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.w800, color: p.textDark, fontSize: 16),
                   ),
                 ),
               ]),
@@ -279,7 +279,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                     Expanded(
                       child: Text(lines[i].$1,
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: lines[i].$3 ? FontWeight.w800 : FontWeight.w500,
                               color: p.textDark)),
                     ),
@@ -297,7 +297,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
               child: Text(Loc.t('TOP ITEMS', 'زیادہ بکنے والے'),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: p.textMuted)),
             ),
             Container(
               decoration: BoxDecoration(

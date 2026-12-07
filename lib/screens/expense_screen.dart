@@ -110,9 +110,9 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(Loc.t('Shop Rents', 'دکانوں کا کرایہ'),
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 2),
-              Text(line, style: TextStyle(fontSize: 12, color: p.textMuted)),
+              Text(line, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             ]),
           ),
           Icon(Icons.chevron_right, color: p.textMuted),
@@ -238,9 +238,9 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(Loc.t('Expenses', 'اخراجات'),
-                style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             Text(Loc.t('Track your business spending', 'اپنے کاروباری اخراجات ٹریک کریں'),
-                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
           ]),
         ),
       ]),
@@ -270,7 +270,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             Flexible(
               child: Text(label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
             ),
           ]),
           const SizedBox(height: 10),
@@ -303,7 +303,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
           value: value,
           isExpanded: true,
           dropdownColor: p.cardWhite,
-          style: TextStyle(fontSize: 15, color: p.textDark),
+          style: TextStyle(fontSize: 16, color: p.textDark),
           items: [for (final i in items) DropdownMenuItem(value: i, child: Text(i, overflow: TextOverflow.ellipsis))],
           onChanged: (v) {
             if (v != null) onChanged(v);
@@ -315,7 +315,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
 
   Widget _label(AppPalette p, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+        child: Text(text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
       );
 
   Widget _form(AppPalette p) {
@@ -351,7 +351,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   Icon(Icons.text_fields, size: 13, color: p.teal),
                   const SizedBox(width: 6),
                   Text(Loc.t('Add description', 'تفصیل شامل کریں'),
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.teal)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.teal)),
                 ]),
               ),
             ),
@@ -415,7 +415,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
           ),
           const SizedBox(width: 8),
           Text('- Rs ${e.amount.round()}',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.red)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.red)),
         ]),
         const SizedBox(height: 6),
         Row(children: [

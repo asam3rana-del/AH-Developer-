@@ -109,7 +109,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(Loc.t('Party Reports', 'پارٹی رپورٹس'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(Loc.t('Party Reports', 'پارٹی رپورٹس'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           Text(Loc.t('Customer & supplier balances', 'کسٹمر اور سپلائر کا بیلنس'),
               style: TextStyle(fontSize: 11.5, color: _p.headerSubtitleColor)),
         ]),
@@ -129,7 +129,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
                 child: Text(
                   '${rows.length} ${_customers ? Loc.t('customers', 'کسٹمرز') : Loc.t('suppliers', 'سپلائرز')} · '
                   '${Loc.t('Tap a party to select a report', 'رپورٹ منتخب کرنے کے لیے پارٹی پر ٹیپ کریں')}',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _p.textMuted),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textMuted),
                 ),
               ),
               if (_loading)
@@ -217,7 +217,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
     Widget chip(String label, bool on, VoidCallback tap) => Padding(
           padding: const EdgeInsets.only(right: 8),
           child: ChoiceChip(
-            label: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: on ? Colors.white : _p.textDark)),
+            label: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: on ? Colors.white : _p.textDark)),
             selected: on,
             selectedColor: _primary,
             backgroundColor: _p.cardWhite,
@@ -250,7 +250,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
               alignment: Alignment.center,
               decoration: BoxDecoration(color: selected ? color : Colors.transparent, borderRadius: BorderRadius.circular(10)),
               child: Text(label,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: selected ? Colors.white : _p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: selected ? Colors.white : _p.textMuted)),
             ),
           ),
         );
@@ -296,7 +296,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                Text(r.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
                 if (r.phone.trim().isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -346,8 +346,8 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
             for (var i = 0; i < entries.length; i++) ...[
               ListTile(
                 leading: _iconCircle(entries[i].$1, _primary, 42),
-                title: Text(entries[i].$2, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _p.textDark)),
-                trailing: Text('\u203A', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _primary)),
+                title: Text(entries[i].$2, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
+                trailing: Text('\u203A', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: _primary)),
                 onTap: () {
                   Navigator.pop(ctx);
                   entries[i].$3();
@@ -591,7 +591,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
                     const SizedBox(height: 2),
-                    Text(party, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: accent)),
+                    Text(party, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: accent)),
                   ]),
                 ),
               ]),
@@ -630,7 +630,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
 
   Widget _empty(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Text(text, style: TextStyle(fontSize: 13, color: _p.textMuted)),
+        child: Text(text, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
       );
 
   Widget _rowText(String left, String right,
@@ -640,11 +640,11 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
       child: Row(children: [
         Expanded(
           child: Text(left,
-              style: TextStyle(fontSize: 13.5, color: _p.textDark, fontWeight: boldLeft ? FontWeight.bold : FontWeight.normal)),
+              style: TextStyle(fontSize: 14, color: _p.textDark, fontWeight: boldLeft ? FontWeight.bold : FontWeight.normal)),
         ),
         Text(right,
             style: TextStyle(
-                fontSize: 13.5, color: rightColor ?? _primary, fontWeight: boldRight ? FontWeight.bold : FontWeight.normal)),
+                fontSize: 14, color: rightColor ?? _primary, fontWeight: boldRight ? FontWeight.bold : FontWeight.normal)),
       ]),
     );
   }
@@ -661,7 +661,7 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
   }
 
   Widget _ledgerHeader() {
-    TextStyle s(Color c) => TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: c);
+    TextStyle s(Color c) => TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: c);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 2, 4, 8),
       child: Row(children: [
@@ -691,14 +691,14 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
           Expanded(
             flex: 10,
             child: Text(dr > 0 ? _rs(dr) : '—',
-                textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: dr > 0 ? _red : _p.textMuted)),
+                textAlign: TextAlign.end, style: TextStyle(fontSize: 12.5, color: dr > 0 ? _red : _p.textMuted)),
           ),
           Expanded(
             flex: 10,
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
               child: Text(cr > 0 ? _rs(cr) : '—',
-                  textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: cr > 0 ? _teal : _p.textMuted)),
+                  textAlign: TextAlign.end, style: TextStyle(fontSize: 12.5, color: cr > 0 ? _teal : _p.textMuted)),
             ),
           ),
         ]),
@@ -719,11 +719,11 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(date, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.textDark)),
-            Text(against, style: TextStyle(fontSize: 11, color: _p.textMuted)),
+            Text(date, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+            Text(against, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
           ]),
         ),
-        Text(_rs(amount), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _teal)),
+        Text(_rs(amount), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _teal)),
       ]),
     );
   }
@@ -734,16 +734,16 @@ class _PartyReportsBodyState extends State<_PartyReportsBody> {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(date, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.textDark))),
-          Text(_rs(amount), style: TextStyle(fontSize: 13, color: _p.textMuted)),
+          Expanded(child: Text(date, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textDark))),
+          Text(_rs(amount), style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
         ]),
         if (label.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 1),
-            child: Text(label, style: TextStyle(fontSize: 11, color: _p.textMuted)),
+            child: Text(label, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
           ),
         Text('${Loc.t('Balance', 'بیلنس')}: ${_rs(balanceAfter)}',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isGive ? _red : _teal)),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: isGive ? _red : _teal)),
       ]),
     );
   }

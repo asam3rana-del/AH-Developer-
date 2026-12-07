@@ -115,7 +115,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
         if (filtered.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 40),
-            child: Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 13, color: p.textMuted))),
+            child: Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 12.5, color: p.textMuted))),
           )
         else
           for (final pr in filtered) _productCard(p, pr),
@@ -143,12 +143,12 @@ class _StockReportScreenState extends State<StockReportScreen> {
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
           child: ListView(padding: const EdgeInsets.all(16), shrinkWrap: true, children: [
             Text(Loc.t('Order lists by supplier', 'سپلائر کے حساب سے آرڈر لسٹ'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               Loc.t('Supplier = where you last bought it. Quantity is a suggestion (2× reorder level) — edit in WhatsApp.',
                   'سپلائر = جہاں سے آخری بار لیا۔ مقدار صرف مشورہ (ری آرڈر لیول کا دگنا) — واٹس ایپ میں بدل لیں۔'),
-              style: TextStyle(fontSize: 12, color: _p.textMuted),
+              style: TextStyle(fontSize: 12.5, color: _p.textMuted),
             ),
             const SizedBox(height: 12),
             for (final g in groups) _orderCard(ctx, g, reorderMessage(g, shopName: shop)),
@@ -167,7 +167,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(g.supplierId == null ? Loc.t('Supplier not known', 'سپلائر معلوم نہیں') : g.supplierName,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           Text('${g.lines.length} ${Loc.t('items', 'آئٹمز')}  •  ${g.lines.take(4).map((l) => l.product.name).join(', ')}'
               '${g.lines.length > 4 ? '…' : ''}',
               maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
@@ -228,7 +228,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(Loc.t('Stock Report', 'اسٹاک رپورٹ'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
-              Text(Loc.t('Current inventory levels', 'موجودہ انوینٹری کی سطح'), style: TextStyle(fontSize: 11, color: p.textMuted)),
+              Text(Loc.t('Current inventory levels', 'موجودہ انوینٹری کی سطح'), style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -244,7 +244,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: p.textDark),
+              style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
@@ -284,7 +284,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
               const SizedBox(height: 4),
-              Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
+              Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: accent)),
             ]),
           ),
         ]),
@@ -300,9 +300,9 @@ class _StockReportScreenState extends State<StockReportScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(pr.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+              Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
               if (pr.category.trim().isNotEmpty)
-                Padding(padding: const EdgeInsets.only(top: 2), child: Text(pr.category, style: TextStyle(fontSize: 12, color: p.textMuted))),
+                Padding(padding: const EdgeInsets.only(top: 2), child: Text(pr.category, style: TextStyle(fontSize: 12.5, color: p.textMuted))),
             ]),
           ),
           if (low)
@@ -316,9 +316,9 @@ class _StockReportScreenState extends State<StockReportScreen> {
         Row(children: [
           Expanded(
             child: Text(pr.formatStockBreakdown(),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: low ? p.red : p.textDark)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: low ? p.red : p.textDark)),
           ),
-          if (_showCost) Text(_rs(stockCostValue(pr)), style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.flatBlueFg)),
+          if (_showCost) Text(_rs(stockCostValue(pr)), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.flatBlueFg)),
         ]),
       ]),
     );

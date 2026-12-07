@@ -116,7 +116,7 @@ class _ExpiryReportScreenState extends State<ExpiryReportScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: p.cardWhite, borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontSize: 12, color: p.textMuted)),
+              Text(title, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
               const SizedBox(height: 4),
               Text('$count', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
               if (showCost) Text(_rs(value), style: TextStyle(fontSize: 12.5, color: color)),
@@ -145,7 +145,7 @@ class _ExpiryReportScreenState extends State<ExpiryReportScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.product.name, style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),
             const SizedBox(height: 2),
-            Text(r.product.formatStockBreakdown(), style: TextStyle(fontSize: 12, color: p.textMuted)),
+            Text(r.product.formatStockBreakdown(), style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             const SizedBox(height: 2),
             Text('${DateFormat('dd MMM yyyy').format(r.expiry)} • ${_when(r)}',
                 style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w600)),

@@ -157,7 +157,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 6),
-              child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
             ),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final o in opts) _chip(o.key, value == o.value, () => setD(() => onPick(o.value)), dense: true),
@@ -172,7 +172,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
               Text(
                 Loc.t('e.g. ${saleUnitChoices(list.first).join(' / ')} — 1st = ${list.first.unit}',
                     'مثال: ${saleUnitChoices(list.first).join(' / ')}'),
-                style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted),
+                style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
               ),
               row(Loc.t('Sale unit', 'سیل یونٹ'), sale, (v) => sale = v),
               row(Loc.t('Quick Sale unit', 'کوئیک سیل یونٹ'), quick, (v) => quick = v),
@@ -247,7 +247,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
                   'Change any time: one product at a time, or a whole category at once. Auto = shop default.',
                   'جب چاہیں بدلیں: ایک ایک پروڈکٹ، یا پوری کیٹیگری ایک ساتھ۔ Auto = خودکار۔',
                 ),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12.5),
               ),
             ]),
           ),
@@ -280,7 +280,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text('${done + 1} ${Loc.t('of', 'از')} $_queueTotal', style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+        child: Text('${done + 1} ${Loc.t('of', 'از')} $_queueTotal', style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
       ),
       Container(
         padding: const EdgeInsets.all(18),
@@ -290,10 +290,10 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
           border: Border.all(color: ThemeManager.palette.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p.name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          Text(p.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
           Padding(
             padding: const EdgeInsets.only(top: 3, bottom: 10),
-            child: Text(p.category.isEmpty ? 'General' : p.category, style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+            child: Text(p.category.isEmpty ? 'General' : p.category, style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
           ),
           _unitRow(Loc.t('Sale unit', 'سیل یونٹ'), tiers, _chosenSale, (i) => setState(() => _chosenSale = i)),
           const SizedBox(height: 10),
@@ -309,7 +309,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
               ),
               onPressed: _saving ? null : () => _saveAndNext(),
               icon: const Icon(Icons.save, size: 18),
-              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
           ),
           Align(
@@ -355,7 +355,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
         border: Border.all(color: ThemeManager.palette.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(p.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+        Text(p.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 6),
           child: Text('${p.category.isEmpty ? 'General' : p.category} · ${Loc.t('Sale', 'سیل')}: $saleNow · ${Loc.t('Quick', 'کوئیک')}: $quickNow',
@@ -407,7 +407,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
           onPressed: shown.isEmpty ? null : _applyToShown,
           icon: const Icon(Icons.done_all, size: 18),
           label: Text(Loc.t('Apply to shown (${shown.length})', 'دکھائی گئی (${shown.length}) پر لاگو کریں'),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
         ),
       ),
       const SizedBox(height: 12),

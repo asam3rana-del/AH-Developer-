@@ -9,6 +9,7 @@ import '../services/collection_actions.dart';
 import '../services/wasooli_actions.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/party_avatar.dart';
 import 'followup_sheets.dart' show showFollowUpTimeline;
 import 'wasooli_run_screen.dart';
@@ -22,12 +23,21 @@ import 'wasooli_sheets.dart';
 ///    Call · WhatsApp · Wada · Kal · Mila. Koi bhi kaam karo to party "Ho gaya" mein chali jati hai.
 /// Party par tap => [WasooliPartyScreen] (abhi ka wada numayan, purane wade kati hui line mein).
 
-const _lateFg = Color(0xFFB91C1C), _lateBg = Color(0xFFFDE8E8);
-const _todayFg = Color(0xFF9A3412), _todayBg = Color(0xFFFFEDD5);
-const _laterFg = Color(0xFF166534), _laterBg = Color(0xFFDCFCE7);
-const _green = Color(0xFF15803D);
-const _blue = Color(0xFF1D4ED8);
-const _muted = Color(0xFF4B5563);
+// Rang theme se (design system — widgets/app_ui.dart): Light / Dark / Premium teeno mein parhe jate hain.
+Color get _lateFg => AppTone.bad.fg;
+Color get _lateBg => AppTone.bad.bg;
+Color get _todayFg => AppTone.warn.fg;
+Color get _todayBg => AppTone.warn.bg;
+Color get _laterFg => AppTone.good.fg;
+Color get _laterBg => AppTone.good.bg;
+Color get _green => AppTone.good.fg;
+Color get _goodBg => AppTone.good.bg;
+Color get _blue => AppTone.info.fg;
+Color get _purple => AppTone.special.fg;
+Color get _muted => ThemeManager.palette.textMuted;
+Color get _ink => ThemeManager.palette.textDark;
+Color get _line => ThemeManager.palette.border;
+Color get _surface => ThemeManager.palette.cardWhite;
 
 (Color, Color) urgencyColors(WasooliUrgency u) => switch (u) {
       WasooliUrgency.late => (_lateFg, _lateBg),
@@ -232,7 +242,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                         prog.total == 0
                             ? Loc.t('No work for today', 'آج کوئی کام نہیں')
                             : Loc.t("Today's work: ${prog.done} of ${prog.total} done", 'آج کا کام: ${prog.total} میں سے ${prog.done} ہو گئے'),
-                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text('${(prog.fraction * 100).round()}%', style: const TextStyle(color: Color(0xFFBBF7D0), fontWeight: FontWeight.w800)),
@@ -310,7 +320,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                 child: Text(
                   Loc.t('Total receivable ${wasooliRs(allTotal)} · ${day.summary.lateCount} late (${wasooliRs(day.summary.lateTotal)})',
                       'کل باقی ${wasooliRs(allTotal)} · ${day.summary.lateCount} لیٹ (${wasooliRs(day.summary.lateTotal)})'),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _muted),
                 ),
               ),
             ),
@@ -325,7 +335,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                   prefixIcon: const Icon(Icons.search),
                   hintText: Loc.t('Party name / phone', 'پارٹی کا نام / فون'),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: _surface,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 ),
               ),
@@ -342,7 +352,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                           ? Loc.t('Nothing left for today 🎉', 'آج کا کوئی کام باقی نہیں 🎉')
                           : Loc.t('No parties in this list', 'اس فہرست میں کوئی پارٹی نہیں'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _muted, fontSize: 15)),
+                      style: TextStyle(color: _muted, fontSize: 16)),
                 ),
               ),
             )
@@ -366,12 +376,12 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: TextStyle(fontSize: 12, color: tint)),
+            Text(label, style: TextStyle(fontSize: 12.5, color: tint)),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
-            Text(sub, style: TextStyle(fontSize: 12, color: tint)),
+            Text(sub, style: TextStyle(fontSize: 12.5, color: tint)),
           ],
         ),
       );
@@ -382,10 +392,10 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
       selected: on,
       showCheckmark: false,
       label: Text('$label $n'),
-      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: on ? Colors.white : color),
+      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: on ? _surface : color),
       selectedColor: color,
-      backgroundColor: Colors.white,
-      side: BorderSide(color: on ? color : const Color(0xFFD1D5DB)),
+      backgroundColor: _surface,
+      side: BorderSide(color: on ? color : _line),
       shape: const StadiumBorder(),
       onSelected: (_) => setState(() => _view = v),
     );
@@ -394,20 +404,20 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
   /// Aaj poora ada kar ke list se nikal gayi party.
   Widget _goneTile((String, double) e) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: _goodBg, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
-          const Icon(Icons.check_circle, color: _green),
+          Icon(Icons.check_circle, color: _green),
           const SizedBox(width: 10),
-          Expanded(child: Text(e.$1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+          Expanded(child: Text(e.$1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
           Text('${Loc.t('Paid', 'ملا')} ${wasooliRs(e.$2)}',
-              style: const TextStyle(color: _green, fontWeight: FontWeight.w800)),
+              style: TextStyle(color: _green, fontWeight: FontWeight.w800)),
         ]),
       );
 
   Widget _card(WasooliRow r, Map<int, (String, double)> paid) {
     final (fg, bg) = urgencyColors(r.urgency);
     return Material(
-      color: Colors.white,
+      color: _surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -427,7 +437,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                         maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(width: 8),
-                  Text(wasooliRs(r.total), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(wasooliRs(r.total), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -439,32 +449,32 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-                    child: Text(urgencyChip(r), style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700)),
+                    child: Text(urgencyChip(r), style: TextStyle(color: fg, fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ),
-                  Text(urgencyNote(r), style: const TextStyle(fontSize: 13, color: _muted)),
+                  Text(urgencyNote(r), style: TextStyle(fontSize: 12.5, color: _muted)),
                   if (r.brokenCount > 0)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: _todayBg, borderRadius: BorderRadius.circular(8)),
                       child: Text(Loc.t('broken ${r.brokenCount}x', '${r.brokenCount} دفعہ ٹوٹا'),
-                          style: const TextStyle(color: Color(0xFF7C2D12), fontSize: 12, fontWeight: FontWeight.w600)),
+                          style: TextStyle(color: _todayFg, fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ),
                   if ((paid[r.party.partyId]?.$2 ?? 0) > 0.009)
                     Text('${Loc.t('Paid today', 'آج ملا')} ${wasooliRs(paid[r.party.partyId]!.$2)}',
-                        style: const TextStyle(fontSize: 12, color: _green, fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontSize: 12.5, color: _green, fontWeight: FontWeight.w700)),
                   if (r.touchedToday)
                     Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.check_circle, size: 15, color: _green),
+                      Icon(Icons.check_circle, size: 15, color: _green),
                       const SizedBox(width: 3),
-                      Text(Loc.t('contacted today', 'آج بات ہوئی'), style: const TextStyle(fontSize: 12, color: _green)),
+                      Text(Loc.t('contacted today', 'آج بات ہوئی'), style: TextStyle(fontSize: 12.5, color: _green)),
                     ]),
                 ],
               ),
               const SizedBox(height: 10),
               Row(children: [
                 _act(Loc.t('Call', 'کال'), Icons.call_outlined, _blue, () => _call(r)),
-                _act(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat_outlined, const Color(0xFF15803D), () => _whatsApp(r)),
-                _act(Loc.t('Promise', 'وعدہ'), Icons.event_available_outlined, const Color(0xFF7C3AED), () => _promise(r)),
+                _act(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat_outlined, _green, () => _whatsApp(r)),
+                _act(Loc.t('Promise', 'وعدہ'), Icons.event_available_outlined, _purple, () => _promise(r)),
                 _act(Loc.t('Next date', 'اگلی تاریخ'), Icons.event_repeat_rounded, _muted, () => _kal(r)),
                 const SizedBox(width: 4),
                 Expanded(
@@ -473,7 +483,7 @@ class _WasooliScreenState extends State<WasooliScreen> with WidgetsBindingObserv
                     height: 52,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: _green,
+                        backgroundColor: _green, foregroundColor: _surface,
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -577,7 +587,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
       appBar: AppBar(
         backgroundColor: p.navy,
         foregroundColor: Colors.white,
-        title: Text(r.party.partyName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        title: Text(r.party.partyName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         actions: [
           if (r.party.partyId != null)
             IconButton(
@@ -595,7 +605,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(Loc.t('All clear — nothing due', 'پورا حساب صاف — کچھ باقی نہیں'),
-                    textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _green)),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: _green)),
               ),
             )
           : ListView(
@@ -606,7 +616,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(Loc.t('Due', 'باقی'), style: const TextStyle(fontSize: 13, color: _muted)),
+                      Text(Loc.t('Due', 'باقی'), style: TextStyle(fontSize: 12.5, color: _muted)),
                       Text(wasooliRs(r.total), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
                     ]),
                   ),
@@ -629,9 +639,9 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
                 SizedBox(
                   height: 56,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: _green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                    style: FilledButton.styleFrom(backgroundColor: _green, foregroundColor: _surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                     onPressed: _paid,
-                    child: Text(Loc.t('Received', 'پیسے ملے'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    child: Text(Loc.t('Received', 'پیسے ملے'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],
@@ -643,13 +653,13 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
         height: 52,
         child: OutlinedButton(
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF111827),
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: Color(0xFFD1D5DB)),
+            foregroundColor: _ink,
+            backgroundColor: _surface,
+            side: BorderSide(color: _line),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           onPressed: onTap,
-          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         ),
       );
 
@@ -660,7 +670,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
         ? Loc.t('Pays in ~$d days', '~$d دن میں ادائیگی')
         : Loc.t('No payment term set', 'ادائیگی مدت مقرر نہیں');
     return Material(
-      color: Colors.white,
+      color: _surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -668,16 +678,16 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
-            const Icon(Icons.event_repeat_outlined, size: 20, color: _muted),
+            Icon(Icons.event_repeat_outlined, size: 20, color: _muted),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(Loc.t('Payment term', 'ادائیگی کی مدت'),
-                    style: const TextStyle(fontSize: 12, color: _muted)),
-                Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontSize: 12.5, color: _muted)),
+                Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ]),
             ),
-            Text(Loc.t('Change', 'تبدیل'), style: const TextStyle(fontSize: 14, color: _blue, fontWeight: FontWeight.w600)),
+            Text(Loc.t('Change', 'تبدیل'), style: TextStyle(fontSize: 14, color: _blue, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -732,7 +742,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
     final presets = <int>[3, 5, 7, 10, 15, 30, 45, 60, 90];
     final chosen = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: _surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -742,7 +752,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(Loc.t('New credit bills get this due date automatically.', 'نئے ادھار بل پر یہی مدت خود لگے گی۔'),
-                style: const TextStyle(fontSize: 13, color: _muted)),
+                style: TextStyle(fontSize: 12.5, color: _muted)),
             const SizedBox(height: 14),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final d in presets)
@@ -841,14 +851,14 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: border, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: border, letterSpacing: 0.5)),
+          Text(title, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: border, letterSpacing: 0.5)),
           const SizedBox(height: 6),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
@@ -867,12 +877,12 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
                 ? '${r.amount > 0 ? wasooliRs(r.amount) : Loc.t('Full amount', 'پورا باقی')} ${Loc.t('promised', 'دینے کا وعدہ')}'
                     '${promise != null ? ' · ${Loc.t('made on ${wasooliDate(promise.createdAt)}', '${wasooliDate(promise.createdAt)} کو کیا')}' : ''}'
                 : '${kindLabel(r.kind)}${r.amount > 0 ? ' · ${wasooliRs(r.amount)}' : ''}',
-            style: const TextStyle(fontSize: 15, color: Color(0xFF374151)),
+            style: TextStyle(fontSize: 16, color: _ink),
           ),
           if (isPromise && r.urgency == WasooliUrgency.late) ...[
             const SizedBox(height: 6),
             Text(Loc.t('Contact them and get a new promise', 'رابطہ کر کے نیا وعدہ لیں'),
-                style: const TextStyle(fontSize: 13, color: _lateFg, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontSize: 12.5, color: _lateFg, fontWeight: FontWeight.w600)),
           ],
           if (r.brokenCount > 0) ...[
             const SizedBox(height: 10),
@@ -880,7 +890,7 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(color: _todayBg, borderRadius: BorderRadius.circular(8)),
               child: Text(Loc.t('Promise broken ${r.brokenCount}x', '${r.brokenCount} دفعہ وعدہ ٹوٹا'),
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF7C2D12), fontWeight: FontWeight.w700)),
+                  style: TextStyle(fontSize: 12.5, color: _todayFg, fontWeight: FontWeight.w700)),
             ),
           ],
         ],
@@ -925,11 +935,11 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
             child: Text(text,
                 style: TextStyle(
                   fontSize: 14,
-                  color: struck ? const Color(0xFF6B7280) : const Color(0xFF374151),
+                  color: struck ? _muted : _ink,
                   decoration: struck ? TextDecoration.lineThrough : null,
                 )),
           ),
-          if (tag.isNotEmpty) Text(tag, style: TextStyle(fontSize: 13, color: tagColor, fontWeight: FontWeight.w600)),
+          if (tag.isNotEmpty) Text(tag, style: TextStyle(fontSize: 12.5, color: tagColor, fontWeight: FontWeight.w600)),
         ]),
       ));
     }
@@ -940,18 +950,18 @@ class _WasooliPartyScreenState extends State<WasooliPartyScreen> {
       lines.add(Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)))),
-          Text(wasooliRs(b.due), style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: _muted))),
+          Text(wasooliRs(b.due), style: TextStyle(fontSize: 14, color: _muted)),
         ]),
       ));
     }
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(Loc.t('History', 'پچھلا حساب'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted)),
+          Text(Loc.t('History', 'پچھلا حساب'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _muted)),
           const SizedBox(height: 6),
           ...lines,
         ],

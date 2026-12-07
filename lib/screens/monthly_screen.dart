@@ -211,7 +211,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
                             padding: const EdgeInsets.symmetric(vertical: 40),
                             child: Center(
                                 child: Text(Loc.t('No sales or purchases found', 'کوئی سیل یا خریداری نہیں ملی'),
-                                    style: TextStyle(fontSize: 13, color: p.textMuted))),
+                                    style: TextStyle(fontSize: 12.5, color: p.textMuted))),
                           )
                         else
                           for (final r in rows) _periodRow(p, r),
@@ -236,7 +236,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(Loc.t('Sale vs Purchase — Month/Year', 'سیل بمقابلہ خریداری — مہینہ/سال'),
-                style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ]),
       );
@@ -283,7 +283,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(color: p.cardWhite, border: Border.all(color: p.border), borderRadius: BorderRadius.circular(10)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.textDark)),
+              Text(title, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textDark)),
               if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: 10.5, color: p.textMuted)),
             ]),
           ),
@@ -298,9 +298,9 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
           boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 2))],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 11, color: p.textMuted)),
+          Text(label, style: TextStyle(fontSize: 11.5, color: p.textMuted)),
           const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
         ]),
       );
 
@@ -309,7 +309,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(fontSize: 10.5, color: p.textMuted)),
             const SizedBox(height: 2),
-            Text(_rs(v), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: c)),
+            Text(_rs(v), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: c)),
           ]),
         );
     return Container(
@@ -325,7 +325,7 @@ class _MonthlyBodyState extends State<_MonthlyBody> {
         Row(children: [
           Expanded(
             child: Text(t.label,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
           ),
         ]),
         const SizedBox(height: 8),

@@ -100,7 +100,7 @@ class _ReturnQtyDialogState extends State<ReturnQtyDialog> {
       content: SizedBox(
         width: double.maxFinite,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(Loc.t(widget.description, widget.descriptionUr), style: TextStyle(fontSize: 13, color: p.textMuted)),
+          Text(Loc.t(widget.description, widget.descriptionUr), style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           const SizedBox(height: 8),
           Flexible(
             child: ListView(shrinkWrap: true, children: [
@@ -112,7 +112,7 @@ class _ReturnQtyDialogState extends State<ReturnQtyDialog> {
                     Text(
                         Loc.t('${widget.qtyLabel}: ${_qty(l.qty)} ${l.unit}${_smallHint(l)}',
                             '${widget.qtyLabelUr}: ${_qty(l.qty)} ${l.unit}${_smallHint(l)}'),
-                        style: TextStyle(fontSize: 12, color: p.textMuted)),
+                        style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                     const SizedBox(height: 6),
                     Row(children: [
                       Expanded(

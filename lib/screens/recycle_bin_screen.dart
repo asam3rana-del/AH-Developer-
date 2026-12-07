@@ -209,7 +209,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
           Row(children: [
             Icon(meta?.$3 ?? Icons.delete_outline, color: ThemeManager.palette.navyInk),
             const SizedBox(width: 8),
-            Expanded(child: Text(e.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15))),
+            Expanded(child: Text(e.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
             if (e.amount != 0) Text(e.amount.toStringAsFixed(e.amount % 1 == 0 ? 0 : 2), style: const TextStyle(fontWeight: FontWeight.w600)),
           ]),
           if (e.subtitle.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(e.subtitle)),
@@ -217,7 +217,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               '${Loc.t('Deleted', 'حذف')}: ${_when(e.deletedAt)}  •  ${e.deletedBy}',
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: const TextStyle(fontSize: 12.5, color: Colors.black54),
             ),
           ),
           const SizedBox(height: 8),

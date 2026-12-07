@@ -228,7 +228,7 @@ class _FollowUpSheetState extends State<_FollowUpSheet> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 6),
-        child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.textDark)),
+        child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.textDark)),
       );
 
   Widget _dayChips(int value, ValueChanged<int> onChanged, {required bool clearable}) {
@@ -277,7 +277,7 @@ class _FollowUpSheetState extends State<_FollowUpSheet> {
               widget.existing != null && widget.existing!.outcome == FollowUpOutcome.sent
                   ? '${followUpMethodLabel(widget.existing!.method)} • ${Loc.t('What happened?', 'کیا ہوا؟')}'
                   : Loc.t('Follow-up note', 'فالو اپ نوٹ'),
-              style: TextStyle(fontSize: 12, color: _p.textMuted),
+              style: TextStyle(fontSize: 12.5, color: _p.textMuted),
             ),
             _label(Loc.t('Result', 'نتیجہ')),
             Wrap(spacing: 8, runSpacing: 6, children: [
@@ -466,14 +466,14 @@ class _TimelineSheetState extends State<_TimelineSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${followUpMethodLabel(e.method)} • ${followUpOutcomeLabel(e.outcome)}',
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
               Text(
                 '${_dayFmt.format(when)}, ${_timeFmt.format(when)}${e.staff.isEmpty ? '' : ' • ${e.staff}'}',
                 style: TextStyle(fontSize: 11.5, color: _p.textMuted),
               ),
               if (lines.isNotEmpty)
-                Text(lines.join(' • '), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: accent)),
-              if (e.note.isNotEmpty) Text(e.note, style: TextStyle(fontSize: 12, color: _p.textDark)),
+                Text(lines.join(' • '), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: accent)),
+              if (e.note.isNotEmpty) Text(e.note, style: TextStyle(fontSize: 12.5, color: _p.textDark)),
             ]),
           ),
           IconButton(
@@ -500,7 +500,7 @@ class _TimelineSheetState extends State<_TimelineSheet> {
               Text(widget.partyName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
               const SizedBox(height: 2),
               Text('Rs ${widget.totalDue.round()} ${Loc.t('due', 'واجب الادا')}',
-                  style: TextStyle(fontSize: 12, color: _p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
               if (rec.made > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -534,7 +534,7 @@ class _TimelineSheetState extends State<_TimelineSheet> {
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(Loc.t('No follow-up recorded yet', 'ابھی کوئی فالو اپ درج نہیں'),
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: _p.textMuted)),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
                 )
               else
                 for (final e in _entries) _entryRow(e),

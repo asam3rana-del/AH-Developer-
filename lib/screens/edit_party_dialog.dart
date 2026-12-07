@@ -124,7 +124,7 @@ Future<bool> showEditCustomerDialog(BuildContext context, Customer c) async {
                 onChanged: (v) => setLocal(() => subOn = v),
                 title: Text(Loc.t('Account by name', 'نام وار کھاتہ')),
                 subtitle: Text(Loc.t('Takes goods for other people (cook, caterer)', 'دوسروں کے نام پر مال لیتا ہے (کک، کیٹرر)'),
-                    style: const TextStyle(fontSize: 12)),
+                    style: const TextStyle(fontSize: 12.5)),
               ),
             ]),
           ),

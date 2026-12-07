@@ -106,7 +106,7 @@ class SectionLabel extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 12.5,
               fontWeight: FontWeight.bold,
               color: ThemeManager.palette.textDark,
               letterSpacing: 0.4,
@@ -269,7 +269,7 @@ class GradientButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 13)), const SizedBox(width: 6)],
+              if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 12.5)), const SizedBox(width: 6)],
               Text(
                 label,
                 style: const TextStyle(

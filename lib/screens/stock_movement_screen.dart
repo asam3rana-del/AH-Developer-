@@ -176,7 +176,7 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
-              Text(_subtitle, style: TextStyle(fontSize: 11, color: p.textMuted)),
+              Text(_subtitle, style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -192,7 +192,7 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: p.textDark),
+              style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search item…', 'آئٹم تلاش کریں…'),
@@ -220,10 +220,10 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(pr.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                  Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                   if (pr.category.trim().isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(pr.category, style: TextStyle(fontSize: 12, color: p.textMuted)),
+                    Text(pr.category, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                   ],
                 ]),
               ),
@@ -243,7 +243,7 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
 
   Widget _emptyText(AppPalette p, String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: Text(text, style: TextStyle(fontSize: 13, color: p.textMuted))),
+        child: Center(child: Text(text, style: TextStyle(fontSize: 12.5, color: p.textMuted))),
       );
 
   /// Kotlin typeLabel(): (label, accent).
@@ -301,20 +301,20 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
           ),
           const Spacer(),
           Text(qtyText,
-              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: positive ? p.flatTealFg : p.red)),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: positive ? p.flatTealFg : p.red)),
         ]),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
             child: Text('${Loc.t('Cost: ', 'لاگت: ')}Rs ${m.cost.toStringAsFixed(2)}',
-                style: TextStyle(fontSize: 13, color: p.textDark)),
+                style: TextStyle(fontSize: 12.5, color: p.textDark)),
           ),
-          if (m.reference.isNotEmpty) Text('# ${m.reference}', style: TextStyle(fontSize: 12, color: p.textMuted)),
+          if (m.reference.isNotEmpty) Text('# ${m.reference}', style: TextStyle(fontSize: 12.5, color: p.textMuted)),
         ]),
         if (m.note.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(m.note, style: TextStyle(fontSize: 12, color: p.textMuted)),
+            child: Text(m.note, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           ),
         Padding(
           padding: const EdgeInsets.only(top: 6),

@@ -97,7 +97,7 @@ class _SupplierPerformanceScreenState extends State<SupplierPerformanceScreen> {
         child: Text(
           Loc.t('Return % high = poor / wrong goods. Rate ▲ = getting costlier. Cheapest = on items bought from 2+ suppliers.',
               'واپسی % زیادہ = خراب / غلط مال۔ ریٹ ▲ = مہنگا ہو رہا ہے۔ سستا = جو آئٹم 2+ سپلائرز سے لیے۔'),
-          style: TextStyle(fontSize: 12, color: p.textMuted),
+          style: TextStyle(fontSize: 12.5, color: p.textMuted),
         ),
       );
 
@@ -136,7 +136,7 @@ class _SupplierPerformanceScreenState extends State<SupplierPerformanceScreen> {
         Text(
           '${s.bills} ${Loc.t('bills', 'بل')} · ${Loc.t('avg', 'اوسط')} ${rsText(s.avgBill)} · ${s.items} ${Loc.t('items', 'آئٹم')}'
           ' · ${Loc.t('last', 'آخری')}: ${_ago(s.lastPurchaseAt)}',
-          style: TextStyle(fontSize: 12, color: p.textMuted),
+          style: TextStyle(fontSize: 12.5, color: p.textMuted),
         ),
         const SizedBox(height: 12),
         Row(children: [

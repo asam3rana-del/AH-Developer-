@@ -8,10 +8,19 @@ import '../services/collection_actions.dart';
 import '../services/wasooli_actions.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/party_avatar.dart';
 import 'followup_sheets.dart' show followUpOutcomeLabel;
 import 'wasooli_screen.dart' show urgencyChip, urgencyColors, urgencyNote;
 import 'wasooli_sheets.dart';
+
+// Rang theme se (design system — widgets/app_ui.dart). Upar ki navy patti ke safed rang wese hi.
+Color get _green => AppTone.good.fg;
+Color get _red => AppTone.bad.fg;
+Color get _blue => AppTone.info.fg;
+Color get _purple => AppTone.special.fg;
+Color get _muted => ThemeManager.palette.textMuted;
+Color get _surface => ThemeManager.palette.cardWhite;
 
 /// "Wasooli shuru karo": aaj ke baqi kaam ki parties EK EK kar ke — bari card, 5 button
 /// (Call · WhatsApp · Wada · Kal · Paisa mila) aur "Chhoro". Kaam hote hi agli party; upar "5 / 12".
@@ -95,7 +104,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: Text('${prog.done} / ${prog.total}',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
               ),
             ),
         ],
@@ -123,7 +132,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.celebration_rounded, size: 64, color: Color(0xFF15803D)),
+            Icon(Icons.celebration_rounded, size: 64, color: _green),
             const SizedBox(height: 12),
             Text(Loc.t('Done for today!', 'آج کا کام ختم!'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
@@ -136,7 +145,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
             if (_skipped.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(Loc.t('${_skipped.length} skipped — still in the list', '${_skipped.length} چھوڑے — فہرست میں باقی'),
-                  style: const TextStyle(color: Color(0xFF4B5563))),
+                  style: TextStyle(color: _muted)),
               TextButton(
                 onPressed: () => setState(_skipped.clear),
                 child: Text(Loc.t('Go through skipped', 'چھوڑے ہوئے دوبارہ')),
@@ -165,11 +174,11 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         Text(Loc.t('$left left', '$left باقی'),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4B5563))),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _muted)),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(20)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               PartyAvatar(isCustomer: true, partyId: r.party.partyId, name: r.party.partyName, radius: 28),
@@ -178,7 +187,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.party.partyName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                   if (r.party.partyPhone.trim().isNotEmpty)
-                    Text(r.party.partyPhone, style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
+                    Text(r.party.partyPhone, style: TextStyle(fontSize: 12.5, color: _muted)),
                 ]),
               ),
             ]),
@@ -189,12 +198,12 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-                child: Text(urgencyChip(r), style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                child: Text(urgencyChip(r), style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800)),
               ),
-              Text(urgencyNote(r), style: const TextStyle(fontSize: 13.5, color: Color(0xFF4B5563))),
+              Text(urgencyNote(r), style: TextStyle(fontSize: 14, color: _muted)),
               if (r.brokenCount > 0)
                 Text(Loc.t('promise broken ${r.brokenCount}x', '${r.brokenCount} دفعہ وعدہ ٹوٹا'),
-                    style: const TextStyle(fontSize: 13, color: Color(0xFFB91C1C), fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontSize: 12.5, color: _red, fontWeight: FontWeight.w700)),
             ]),
             if (last != null) ...[
               const SizedBox(height: 10),
@@ -203,23 +212,23 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
                 '${last.note.trim().isEmpty ? '' : ' · ${last.note.trim()}'}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 12.5, color: _muted),
               ),
             ],
           ]),
         ),
         const SizedBox(height: 16),
         Row(children: [
-          _big(Loc.t('Call', 'کال'), Icons.call, const Color(0xFF1D4ED8), () => _do(() => _call(r))),
+          _big(Loc.t('Call', 'کال'), Icons.call, _blue, () => _do(() => _call(r))),
           const SizedBox(width: 10),
-          _big(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat, const Color(0xFF15803D), () => _do(() => sendReminderTo(context, r.party))),
+          _big(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.chat, _green, () => _do(() => sendReminderTo(context, r.party))),
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          _big(Loc.t('Promise', 'وعدہ'), Icons.event_available, const Color(0xFF7C3AED),
+          _big(Loc.t('Promise', 'وعدہ'), Icons.event_available, _purple,
               () => _do(() => showRabtaSheet(context, row: r, method: FollowUpMethod.note, startWithPromise: true))),
           const SizedBox(width: 10),
-          _big(Loc.t('Next date', 'اگلی تاریخ'), Icons.event_repeat_rounded, const Color(0xFF4B5563), () async {
+          _big(Loc.t('Next date', 'اگلی تاریخ'), Icons.event_repeat_rounded, _muted, () async {
             final d = await pickNextDate(context, title: r.party.partyName);
             if (d != null) await _do(() => wasooliNextDate(r, d));
           }),
@@ -229,14 +238,14 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
           height: 60,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF15803D),
+              backgroundColor: _green, foregroundColor: _surface,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: _busy || r.party.partyId == null
                 ? null
                 : () => _do(() => receiveFromParty(context, partyId: r.party.partyId!, partyName: r.party.partyName, due: r.total)),
             icon: const Icon(Icons.payments_rounded),
-            label: Text(Loc.t('Got paid', 'پیسے ملے'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            label: Text(Loc.t('Got paid', 'پیسے ملے'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
           ),
         ),
         const SizedBox(height: 6),
@@ -257,7 +266,7 @@ class _WasooliRunScreenState extends State<WasooliRunScreen> {
               foregroundColor: color,
               side: BorderSide(color: color.withValues(alpha: 0.5), width: 1.5),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              backgroundColor: Colors.white,
+              backgroundColor: _surface,
             ),
             onPressed: _busy ? null : onTap,
             icon: Icon(icon),

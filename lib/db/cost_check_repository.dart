@@ -5,6 +5,7 @@ import '../sync/sync_queue_helper.dart';
 import '../sync/sync_worker.dart';
 import 'app_database.dart';
 import 'product_repository.dart';
+import '../services/error_log.dart';
 
 /// Cost Check (Admin / fix_bill_cost).
 ///
@@ -151,7 +152,9 @@ class CostCheckRepository {
         'details': details.toString(),
         'createdAt': now,
       });
-    } catch (_) {}
+    } catch (e, st) {
+      ErrorLog.note('cost_check.audit', e, st); // pehle chupke se; ab Error log mein nazar aaye
+    }
     if (changed > 0) {
       await ProductRepository.instance.refresh();
       try {

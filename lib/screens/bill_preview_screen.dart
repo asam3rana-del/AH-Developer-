@@ -20,6 +20,7 @@ import '../db/later_goods_repository.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Kotlin BillPreviewActivity: bill ka receipt-jaisa preview + PRINT (Bluetooth), WhatsApp par bhejein,
 /// DONE, aur (naye bill ke baad) "+ NAYI SALE / PURCHASE BILL".
@@ -114,10 +115,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     if (mounted) setState(() => _doc = _doc.copyWith(later: later));
   }
 
-  void _toast(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
+  void _toast(String m) => AppToast.show(context, m);
 
   Future<void> _print() async {
     if (_printing) return;
@@ -248,7 +246,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
               height: 56,
               child: Stack(alignment: Alignment.center, children: [
                 Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 6), child: Icon(icon, color: Colors.white, size: 20))),
-                Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 19)),
               ]),
             ),
           ),
@@ -281,7 +279,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
       if (d.shopPhone.trim().isNotEmpty) '📞 ${d.shopPhone.trim()}',
       if (_shopAddress.isNotEmpty) _shopAddress,
     ].join('  •  ');
-    const hStyle = TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF6B7280));
+    final hStyle = TextStyle(fontWeight: FontWeight.bold, fontSize: AppText.small, color: ThemeManager.palette.textMuted);
     return Scaffold(
       backgroundColor: ThemeManager.palette.bg,
       body: SafeArea(
@@ -298,7 +296,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
               Text(Loc.t('Purchase Saved', 'خریداری محفوظ ہو گئی'),
                   style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
               const SizedBox(height: 2),
-              Text(d.ref, style: const TextStyle(color: Colors.white, fontSize: 17)),
+              Text(d.ref, style: const TextStyle(color: Colors.white, fontSize: 16)),
             ]),
           ),
           const SizedBox(height: 12),
@@ -325,7 +323,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
               _sKv('Date', _savedDate(d.date)),
               _sKv('Payment Method', d.paymentMethod),
               const Divider(height: 22),
-              Row(children: const [
+              Row(children: [
                 SizedBox(width: 26, child: Text('#', style: hStyle)),
                 Expanded(flex: 4, child: Text('ITEM', style: hStyle)),
                 Expanded(flex: 3, child: Text('AMOUNT', textAlign: TextAlign.center, style: hStyle)),
@@ -339,13 +337,13 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
                   return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    SizedBox(width: 26, child: Text('${n + 1}', style: TextStyle(fontSize: 15, color: ThemeManager.palette.textMuted))),
-                    Expanded(flex: 4, child: Text(i.name, style: TextStyle(fontSize: 17, color: ThemeManager.palette.textDark))),
+                    SizedBox(width: 26, child: Text('${n + 1}', style: TextStyle(fontSize: 16, color: ThemeManager.palette.textMuted))),
+                    Expanded(flex: 4, child: Text(i.name, style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark))),
                     Expanded(
                         flex: 3,
                         child: Text(i.amount.round().toString(),
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
                     Expanded(
                         flex: 3,
                         child: Text('${_q(i.qty)} ${i.unit}',
@@ -418,11 +416,11 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(d.shopName.trim().isEmpty ? 'IBTISAAM Kiryana Store' : d.shopName.trim(),
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk)),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk)),
             if (d.shopOwner.trim().isNotEmpty)
               Text(d.shopOwner.trim(), textAlign: TextAlign.center, style: TextStyle(color: ThemeManager.palette.navyInk, fontSize: 14, fontWeight: FontWeight.w600)),
             if (d.shopPhone.trim().isNotEmpty)
-              Text('📞 ${d.shopPhone.trim()}', textAlign: TextAlign.center, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12)),
+              Text('📞 ${d.shopPhone.trim()}', textAlign: TextAlign.center, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12.5)),
             const Divider(height: 20),
             _kv(d.isPurchase ? 'Bill No' : 'Invoice', d.ref),
             _kv('Date', '${d.date.day.toString().padLeft(2, '0')}/${d.date.month.toString().padLeft(2, '0')}/${d.date.year}'),
@@ -430,11 +428,11 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
                 d.partyName.trim().isEmpty ? (d.isPurchase ? 'Cash Purchase' : 'Walk-in') : d.partyName.trim()),
             const Divider(height: 20),
             Row(children: const [
-              Expanded(flex: 3, child: Text('AMOUNT', textAlign: TextAlign.left, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              Expanded(flex: 2, child: Text('RATE', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              Expanded(flex: 2, child: Text('QTY', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              Expanded(flex: 4, child: Text('ITEM', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              SizedBox(width: 24, child: Text('#', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+              Expanded(flex: 3, child: Text('AMOUNT', textAlign: TextAlign.left, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
+              Expanded(flex: 2, child: Text('RATE', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
+              Expanded(flex: 2, child: Text('QTY', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
+              Expanded(flex: 4, child: Text('ITEM', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
+              SizedBox(width: 24, child: Text('#', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
             ]),
             const SizedBox(height: 6),
             for (var n = 0; n < d.items.length; n++)
@@ -443,11 +441,11 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
                 return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(flex: 3, child: Text(i.amount.round().toString(), textAlign: TextAlign.left, style: const TextStyle(fontSize: 13))),
-                  Expanded(flex: 2, child: Text(i.rate.toStringAsFixed(2), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))),
-                  Expanded(flex: 2, child: Text('${_q(i.qty)} ${i.unit}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))),
-                  Expanded(flex: 4, child: Text(i.name, textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))),
-                  SizedBox(width: 24, child: Text('${n + 1}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))),
+                  Expanded(flex: 3, child: Text(i.amount.round().toString(), textAlign: TextAlign.left, style: const TextStyle(fontSize: 12.5))),
+                  Expanded(flex: 2, child: Text(i.rate.toStringAsFixed(2), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5))),
+                  Expanded(flex: 2, child: Text('${_q(i.qty)} ${i.unit}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5))),
+                  Expanded(flex: 4, child: Text(i.name, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5))),
+                  SizedBox(width: 24, child: Text('${n + 1}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5))),
                 ]),
               );
               }),
@@ -472,15 +470,15 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
             ],
             const SizedBox(height: 10),
             Text(d.receiptFooter.trim().isEmpty ? 'Thank you! Please visit again.' : d.receiptFooter.trim(),
-                textAlign: TextAlign.center, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12)),
+                textAlign: TextAlign.center, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12.5)),
           ]),
         ),
         const SizedBox(height: 16),
         _btn(_printing ? Loc.t('Printing…', 'پرنٹ ہو رہا ہے…') : Loc.t('PRINT', 'پرنٹ'), Icons.print, ThemeManager.palette.blue, _printing ? null : _print),
         const SizedBox(height: 10),
-        _btn(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں'), Icons.send, const Color(0xFF25D366), _whatsApp),
+        _btn(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں'), Icons.send, AppTone.whatsApp, _whatsApp),
         const SizedBox(height: 10),
-        _btn(Loc.t('Share as PDF', 'پی ڈی ایف شیئر کریں'), Icons.picture_as_pdf, const Color(0xFFD64545), _sharePdf),
+        _btn(Loc.t('Share as PDF', 'پی ڈی ایف شیئر کریں'), Icons.picture_as_pdf, AppTone.pdf, _sharePdf),
         const SizedBox(height: 10),
         // Maal dete waqt har item tick / scan — kuch reh na jaye; jo abhi na diya "baad mein dena".
         if (!d.isPurchase) ...[

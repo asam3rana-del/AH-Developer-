@@ -105,7 +105,7 @@ class _RateEditSheetState extends State<_RateEditSheet> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: pal.textMuted)),
+        Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: pal.textMuted)),
         if (hint != null) Text(hint, style: TextStyle(fontSize: 10.5, color: pal.textMuted)),
         const SizedBox(height: 4),
         TextField(
@@ -134,7 +134,7 @@ class _RateEditSheetState extends State<_RateEditSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_p.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: pal.textDark)),
           const SizedBox(height: 2),
-          Text(Loc.t('Edit rates', 'ریٹ تبدیل کریں'), style: TextStyle(fontSize: 12, color: pal.textMuted)),
+          Text(Loc.t('Edit rates', 'ریٹ تبدیل کریں'), style: TextStyle(fontSize: 12.5, color: pal.textMuted)),
           if (opts.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 10),

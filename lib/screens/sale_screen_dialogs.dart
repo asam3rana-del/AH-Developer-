@@ -51,7 +51,7 @@ extension _SaleDialogs on _SaleScreenState {
             width: double.maxFinite,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: ThemeManager.palette.bg, borderRadius: BorderRadius.circular(8)),
-            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           ),
         ),
         actions: [
@@ -473,7 +473,7 @@ extension _SaleDialogs on _SaleScreenState {
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text('📅 ${Loc.t('Due date', 'ادائیگی کی تاریخ')}:',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.textMuted)),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
         ActionChip(
           label: Text(has
               ? '${DateFormat('dd MMM yyyy').format(DateTime.fromMillisecondsSinceEpoch(shownMillis))}${auto ? ' (auto)' : ''}'
@@ -652,7 +652,7 @@ extension _SaleDialogs on _SaleScreenState {
               children: [
                 Text(
                   Loc.t('Bill Total: Rs ${formatRound(billTotal)}', 'بل کل: Rs ${formatRound(billTotal)}'),
-                  style: TextStyle(fontSize: 13, color: ThemeManager.palette.textMuted),
+                  style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
                 ),
                 const SizedBox(height: 8),
                 for (var i = 0; i < rows.length; i++)

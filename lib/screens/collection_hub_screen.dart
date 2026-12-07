@@ -42,7 +42,7 @@ class CollectionHubScreen extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 0,
           title: Text(Loc.t('Collections', 'آج کس سے لینا ہے'),
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           actions: [
             // Roz ka kaam isi page par (list + "Wasooli shuru karo"); baqi sab "Mazeed" mein.
             PopupMenuButton<int>(

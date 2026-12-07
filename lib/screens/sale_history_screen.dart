@@ -279,7 +279,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
             width: double.maxFinite,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: _p.bg, borderRadius: BorderRadius.circular(8)),
-            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           ),
         ),
         actions: [
@@ -397,7 +397,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
         backgroundColor: _p.navy,
         foregroundColor: Colors.white,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(Loc.t('Sale History', 'سیل ہسٹری'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(Loc.t('Sale History', 'سیل ہسٹری'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           Text(Loc.t('All past sales, grouped by customer', 'تمام پرانی سیلز، گاہک کے حساب سے'),
               style: TextStyle(fontSize: 11.5, color: _p.headerSubtitleColor)),
         ]),
@@ -471,7 +471,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
             child: TextField(
               controller: _search,
               onChanged: (v) => setState(() => _query = v),
-              style: TextStyle(fontSize: 13.5, color: _p.textDark),
+              style: TextStyle(fontSize: 14, color: _p.textDark),
               decoration: InputDecoration(
                 hintText: Loc.t('Search customer', 'گاہک تلاش کریں'),
                 hintStyle: TextStyle(color: _p.textMuted),
@@ -488,9 +488,9 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
-                child: Text(g.customerName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _p.textDark)),
+                child: Text(g.customerName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
               ),
-              Text('${g.activeCount} ${Loc.t('sales', 'سیلز')} · ${_rs(g.total)}', style: TextStyle(fontSize: 12, color: _p.textMuted)),
+              Text('${g.activeCount} ${Loc.t('sales', 'سیلز')} · ${_rs(g.total)}', style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
             ]),
             if (_admin)
               Padding(
@@ -529,12 +529,12 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(_dateFmt.format(DateTime.fromMillisecondsSinceEpoch(s.createdAt)),
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
                   Text(s.isReturned ? Loc.t('Returned', 'واپس') : _methodLabel(s.paymentMethod),
-                      style: TextStyle(fontSize: 11, color: _p.textMuted)),
+                      style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
                   if (s.forWhom.isNotEmpty)
                     Text('${Loc.t('For', 'برائے')}: ${s.forWhom}',
-                        style: TextStyle(fontSize: 12, color: _p.navyInk, fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontSize: 12.5, color: _p.navyInk, fontWeight: FontWeight.w700)),
                   // Wapsi wala bill: asal bill − wapsi = net, aur us net par BAQAYA (paid ke baad) saaf likha.
                   if (!s.isReturned && s.partialReturned > 0)
                     Text(
@@ -543,14 +543,14 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
                         style: TextStyle(fontSize: 10.5, color: _p.red, fontWeight: FontWeight.w600)),
                   if (!s.isReturned && s.partialReturned > 0 && s.total - s.paid > 0.5)
                     Text('${Loc.t('Due', 'بقایا')}: ${_rs(s.total - s.paid)}',
-                        style: TextStyle(fontSize: 11, color: _p.red, fontWeight: FontWeight.bold)),
+                        style: TextStyle(fontSize: 11.5, color: _p.red, fontWeight: FontWeight.bold)),
                 ]),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(_rs(s.total),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: s.isReturned ? _p.red : _p.teal)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: s.isReturned ? _p.red : _p.teal)),
                   if (_admin && profit != null)
                     Text(
                         '${Loc.t('Profit', 'منافع')}${_pendingCost.contains(s.invoice) ? ' ${Loc.t('(est. - cost pending)', '(اندازہ - لاگت باقی)')}' : ''}: ${_rs(profit)}',
@@ -617,7 +617,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 width: 24,
-                child: Text('${i + 1}.', style: TextStyle(fontSize: 12, color: _p.textMuted)),
+                child: Text('${i + 1}.', style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
               ),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -665,6 +665,6 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
 
   Widget _itemLine(String text, {bool muted = false}) => Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 4, 6),
-        child: Text(text, style: TextStyle(fontSize: 12, color: muted ? _p.textMuted : _p.textDark)),
+        child: Text(text, style: TextStyle(fontSize: 12.5, color: muted ? _p.textMuted : _p.textDark)),
       );
 }

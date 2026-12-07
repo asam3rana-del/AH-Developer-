@@ -5,17 +5,27 @@ import '../db/due_followup_repository.dart';
 import '../models/due_followup.dart';
 import '../models/wasooli_plan.dart';
 import '../services/collection_actions.dart';
+import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Wasooli ki do chhoti sheets:
 ///  * [askBaqiKabDega] — payment ke baad: "Baqi Rs X kab dega?" (Kal / 3 din / 1 hafta / Mahine ke aakhir / koi aur).
 ///  * [showRabtaSheet] — call / WhatsApp ke baad ek sawal: Paisa mila / Wada kiya / Nahi mila.
 
-const _blue = Color(0xFF1D4ED8);
-const _blueInk = Color(0xFF1E3A8A);
-const _green = Color(0xFF15803D);
-const _red = Color(0xFFB91C1C);
+// Rang theme se (design system — widgets/app_ui.dart).
+Color get _blue => AppTone.info.fg;
+Color get _blueInk => AppTone.info.fg;
+Color get _infoBg => AppTone.info.bg;
+Color get _green => AppTone.good.fg;
+Color get _goodBg => AppTone.good.bg;
+Color get _red => AppTone.bad.fg;
+Color get _muted => ThemeManager.palette.textMuted;
+Color get _line => ThemeManager.palette.border;
+Color get _surface => ThemeManager.palette.cardWhite;
+Color get _accent => ThemeManager.palette.accent;
+Color get _onAccent => ThemeManager.palette.onAccent;
 
 String wasooliRs(double v) => rsText(v);
 
@@ -83,7 +93,7 @@ class _QuickDates extends StatelessWidget {
   }
 
   Widget _choice({required String label, required bool on, required VoidCallback onTap}) => Material(
-        color: on ? _blue : Colors.white,
+        color: on ? _blue : _surface,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -92,10 +102,10 @@ class _QuickDates extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: on ? _blue : const Color(0xFFBFDBFE)),
+              border: Border.all(color: on ? _blue : _line),
             ),
             child: Text(label,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : _blueInk)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? _surface : _blueInk)),
           ),
         ),
       );
@@ -111,7 +121,7 @@ Widget _handle() => Center(
         width: 40,
         height: 4,
         margin: const EdgeInsets.only(bottom: 14),
-        decoration: BoxDecoration(color: const Color(0xFFD1D5DB), borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
       ),
     );
 
@@ -123,7 +133,7 @@ Future<int?> askBaqiKabDega(BuildContext context, {required String partyName, re
   return showModalBottomSheet<int>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: _surface,
     shape: _sheetShape,
     builder: (ctx) {
       return StatefulBuilder(
@@ -135,19 +145,19 @@ Future<int?> askBaqiKabDega(BuildContext context, {required String partyName, re
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _handle(),
-                Text(partyName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                Text(partyName, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text(Loc.t('Payment saved', 'ادائیگی محفوظ ہو گئی'),
-                    style: const TextStyle(fontSize: 14, color: _green, fontWeight: FontWeight.w600)),
+                    style: TextStyle(fontSize: 14, color: _green, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: _infoBg, borderRadius: BorderRadius.circular(14)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(Loc.t('When will they pay the remaining ${wasooliRs(remaining)}?', 'باقی ${wasooliRs(remaining)} کب دے گا؟'),
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _blueInk)),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _blueInk)),
                       const SizedBox(height: 10),
                       _QuickDates(selected: picked, onPick: (d) => setS(() => picked = d)),
                     ],
@@ -155,7 +165,7 @@ Future<int?> askBaqiKabDega(BuildContext context, {required String partyName, re
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF101C4A)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: _accent, foregroundColor: _onAccent),
                   onPressed: picked == null ? null : () => Navigator.pop(ctx, picked),
                   child: Text(Loc.t('Save promise', 'وعدہ محفوظ کریں'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
@@ -185,7 +195,7 @@ Future<bool> showRabtaSheet(
   final choice = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: _surface,
     shape: _sheetShape,
     builder: (ctx) => _RabtaSheet(row: row, method: method, startWithPromise: startWithPromise),
   );
@@ -253,7 +263,7 @@ class _RabtaSheetState extends State<_RabtaSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
             ),
             onPressed: _saving ? null : onTap,
-            child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       );
@@ -274,28 +284,28 @@ class _RabtaSheetState extends State<_RabtaSheet> {
               Text(r.party.partyName, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
               Text('${Loc.t('Due', 'باقی')} ${wasooliRs(r.total)} · ${Loc.t('What happened?', 'کیا ہوا؟')}',
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF4B5563))),
+                  style: TextStyle(fontSize: 14, color: _muted)),
               const SizedBox(height: 16),
               Row(children: [
-                _big(Loc.t('Got paid', 'پیسے ملے'), const Color(0xFF166534), _green, const Color(0xFFF0FDF4),
+                _big(Loc.t('Got paid', 'پیسے ملے'), _green, _green, _goodBg,
                     () => Navigator.pop(context, 'paid')),
                 const SizedBox(width: 8),
-                _big(Loc.t('Promised', 'وعدہ کیا'), _blue, promise ? _blue : const Color(0xFFD1D5DB),
-                    promise ? const Color(0xFFEFF6FF) : Colors.white, () => setState(() => _mode = 'promise')),
+                _big(Loc.t('Promised', 'وعدہ کیا'), _blue, promise ? _blue : _line,
+                    promise ? _infoBg : _surface, () => setState(() => _mode = 'promise')),
                 const SizedBox(width: 8),
-                _big(Loc.t('No answer', 'نہیں ملا'), _red, const Color(0xFFD1D5DB), Colors.white,
+                _big(Loc.t('No answer', 'نہیں ملا'), _red, _line, _surface,
                     () => _save(FollowUpOutcome.noAnswer)),
               ]),
               if (promise) ...[
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: _infoBg, borderRadius: BorderRadius.circular(14)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(Loc.t('When?', 'کب دے گا؟'),
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _blueInk)),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _blueInk)),
                       const SizedBox(height: 10),
                       _QuickDates(selected: _date, onPick: (d) => setState(() => _date = d)),
                       const SizedBox(height: 6),
@@ -306,7 +316,7 @@ class _RabtaSheetState extends State<_RabtaSheet> {
                         decoration: InputDecoration(
                           labelText: Loc.t('Amount (empty = full due)', 'کتنا دے گا (خالی = پورا باقی)'),
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: _surface,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
@@ -315,7 +325,7 @@ class _RabtaSheetState extends State<_RabtaSheet> {
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF101C4A)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: _accent, foregroundColor: _onAccent),
                   onPressed: _saving || _date == null ? null : () => _save(FollowUpOutcome.promised),
                   child: Text(Loc.t('Save promise', 'وعدہ محفوظ کریں'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),

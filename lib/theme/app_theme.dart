@@ -13,8 +13,8 @@ class AppTheme {
   /// Hanna brand gold (app icon ka barcode).
   static const gold = Color(0xFFF5B841);
 
-  /// Is waqt ki theme ka sona: Premium mein champagne gold (palette.accent), baqi mein brand gold.
-  static Color get accentGold => ThemeManager.palette.premium ? ThemeManager.palette.accent : gold;
+  /// Navy header / snackbar (gehri zameen) par sona — Light aur Dark dono mein champagne (Light ka gehra sona navy par dab jata).
+  static Color get accentGold => const Color(0xFFE2C27D);
 
   static ThemeData build(AppPalette p, bool dark) {
     final brightness = dark ? Brightness.dark : Brightness.light;
@@ -153,7 +153,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: dark ? p.navyLight : p.navy,
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-        actionTextColor: accentGold,
+        actionTextColor: AppTheme.accentGold,
         shape: RoundedRectangleBorder(borderRadius: r14),
         elevation: 4,
       ),

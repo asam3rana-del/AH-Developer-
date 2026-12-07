@@ -6,6 +6,7 @@ import '../db/worker_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/contact_pick_button.dart';
+import '../widgets/app_ui.dart';
 
 /// Workers: profile, roz ki hazri/chhutti, advance aur mahine ki salary.
 /// Sirf Admin/Manager (Settings mein row aur RoleGuard dono).
@@ -13,9 +14,7 @@ import '../widgets/contact_pick_button.dart';
 String _plain(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(2);
 String _rs(double v) => 'Rs ${_plain(v)}';
 
-void _toast(BuildContext c, String m) => ScaffoldMessenger.of(c)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => AppToast.show(c, m);
 
 String _err(Object e) {
   if (e is StateError) return e.message;
@@ -49,8 +48,8 @@ Widget _header(BuildContext context, AppPalette p, String title, String subtitle
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
-          Text(subtitle, style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+          Text(subtitle, style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
         ]),
       ),
       ...actions,
@@ -67,7 +66,7 @@ Widget _methodPicker(AppPalette p, String value, ValueChanged<String> onChanged)
         value: value,
         isExpanded: true,
         dropdownColor: p.cardWhite,
-        style: TextStyle(fontSize: 15, color: p.textDark),
+        style: TextStyle(fontSize: 16, color: p.textDark),
         items: [
           DropdownMenuItem(value: 'cash', child: Text(Loc.t('Cash', 'کیش'))),
           DropdownMenuItem(value: 'bank', child: Text(Loc.t('Bank', 'بینک'))),
@@ -200,9 +199,9 @@ class _WorkersScreenState extends State<WorkersScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(w.name + (w.active ? '' : ' (${Loc.t('Left', 'فارغ')})'),
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
                 const SizedBox(height: 3),
-                Text(_typeLabel(w), style: TextStyle(fontSize: 12, color: p.textMuted)),
+                Text(_typeLabel(w), style: TextStyle(fontSize: 12.5, color: p.textMuted)),
               ]),
             ),
             if (adv > 0)
@@ -536,20 +535,9 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
     }
   }
 
-  Future<bool> _confirm(String title, String body, String yes) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(yes)),
-        ],
-      ),
-    );
-    return ok == true;
-  }
+  /// Delete / Undo par laal button; tankhwah dene par aam.
+  Future<bool> _confirm(String title, String body, String yes) => AppDialogs.confirm(context,
+      title: title, message: body, okLabel: yes, danger: !title.startsWith(Loc.t('Pay salary', 'تنخواہ دیں')));
 
   Future<void> _deleteWorker() async {
     if (!await _confirm(
@@ -717,7 +705,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
         child: Column(children: [
           Row(children: [
             for (final d in names)
-              Expanded(child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: p.textMuted))),
+              Expanded(child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: p.textMuted))),
           ]),
           const SizedBox(height: 6),
           GridView.count(
@@ -740,7 +728,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
                 'دن پر دبائیں: حاضر ← غیر حاضر ← آدھا ← پیڈ چھٹی ← خالی۔ خالی دن شمار نہیں ہوں گے۔')
             : Loc.t('Tap a day to change: Present → Absent → Half → Paid leave → clear. Unmarked days count as present.',
                 'دن پر دبائیں: حاضر ← غیر حاضر ← آدھا ← پیڈ چھٹی ← خالی۔ خالی دن حاضر شمار ہوں گے۔'),
-        style: TextStyle(fontSize: 12, color: p.textMuted),
+        style: TextStyle(fontSize: 12.5, color: p.textMuted),
       ),
       if (locked)
         Padding(
@@ -782,7 +770,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
           border: Border.all(color: c),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('$day', style: TextStyle(fontSize: 13, color: p.textDark)),
+          Text('$day', style: TextStyle(fontSize: 12.5, color: p.textDark)),
           if (s != null) Text(s, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: c)),
         ]),
       ),
@@ -800,7 +788,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
           Icon(Icons.account_balance_wallet_outlined, color: p.amber),
           const SizedBox(width: 10),
           Expanded(child: Text(Loc.t('Advance balance', 'باقی ایڈوانس'), style: TextStyle(color: p.textMuted, fontWeight: FontWeight.bold))),
-          Text(_rs(_advBal), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: p.textDark)),
+          Text(_rs(_advBal), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
         ]),
       ),
       const SizedBox(height: 12),
@@ -826,7 +814,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_rs(a.amount), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+                  Text(_rs(a.amount), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
                   const SizedBox(height: 3),
                   Text(
                     '${DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.fromMillisecondsSinceEpoch(a.createdAt))} • ${a.method}'
@@ -846,7 +834,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
   Widget _line(AppPalette p, String label, String value, {bool bold = false, Color? color}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(color: p.textMuted, fontSize: 13.5))),
+          Expanded(child: Text(label, style: TextStyle(color: p.textMuted, fontSize: 14))),
           Text(value,
               style: TextStyle(
                   color: color ?? p.textDark, fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.bold : FontWeight.w600)),
@@ -884,7 +872,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
                 _w.isDaily
                     ? Loc.t('${counts.unmarked} days are unmarked and are not counted.', '${counts.unmarked} دن خالی ہیں اور شمار نہیں ہوئے۔')
                     : Loc.t('${counts.unmarked} days are unmarked and count as present.', '${counts.unmarked} دن خالی ہیں اور حاضر شمار ہوئے۔'),
-                style: TextStyle(fontSize: 12, color: p.amber),
+                style: TextStyle(fontSize: 12.5, color: p.amber),
               ),
             ),
         ]),
@@ -932,7 +920,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> with SingleTick
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(Loc.t('Deduction is more than the advance balance or the earned amount.',
                     'کٹوتی باقی ایڈوانس یا کمائی سے زیادہ ہے۔'),
-                    style: TextStyle(fontSize: 12, color: p.red)),
+                    style: TextStyle(fontSize: 12.5, color: p.red)),
               ),
             const SizedBox(height: 10),
             _methodPicker(p, _method, (v) => setState(() => _method = v)),

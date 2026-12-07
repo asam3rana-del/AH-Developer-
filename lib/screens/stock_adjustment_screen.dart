@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/permission_guard.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors StockAdjustmentActivity.kt — item dhoondo, phir "Damage / Loss" (hamesha stock ghatata hai,
 /// Damage/Loss report ko feed karta hai) ya "Correction" (+ ya -, recount / entry ki ghalti) darj karo.
@@ -67,8 +68,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
     }
   }
 
-  void _toast(String m, {bool long = false}) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(m), duration: Duration(seconds: long ? 4 : 2)));
+  void _toast(String m, {bool long = false}) => AppToast.show(context, m, seconds: long ? 4 : 2);
 
   BoxDecoration _box(AppPalette p, double r) => BoxDecoration(
         color: p.cardWhite,
@@ -115,7 +115,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
               Text(Loc.t('Log damage, loss, or a manual correction', 'نقصان یا خودکار درستگی درج کریں'),
-                  style: TextStyle(fontSize: 11, color: p.textMuted)),
+                  style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -131,7 +131,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: p.textDark),
+              style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
@@ -149,7 +149,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
           padding: const EdgeInsets.only(top: 40),
           child: Center(
             child: Text(Loc.t('Search for an item to adjust its stock', 'اسٹاک ایڈجسٹ کرنے کے لیے آئٹم تلاش کریں'),
-                style: TextStyle(fontSize: 13, color: p.textMuted)),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           ),
         ),
       ];
@@ -159,7 +159,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
       return [
         Padding(
           padding: const EdgeInsets.only(top: 40),
-          child: Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 13, color: p.textMuted))),
+          child: Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 12.5, color: p.textMuted))),
         ),
       ];
     }
@@ -175,7 +175,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(pr.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                  Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                   const SizedBox(height: 3),
                   Text('${Loc.t('Current stock: ', 'موجودہ اسٹاک: ')}${pr.formatStockBreakdown()}',
                       style: TextStyle(fontSize: 12.5, color: p.textMuted)),
@@ -271,7 +271,7 @@ class _AdjustDialogState extends State<_AdjustDialog> {
             Flexible(
               child: Text(label,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: selected ? Colors.white : p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: selected ? Colors.white : p.textMuted)),
             ),
           ]),
         ),
@@ -301,7 +301,7 @@ class _AdjustDialogState extends State<_AdjustDialog> {
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${Loc.t('Current stock: ', 'موجودہ اسٹاک: ')}${pr.formatStockBreakdown()}',
-              style: TextStyle(fontSize: 13, color: p.textMuted)),
+              style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           const SizedBox(height: 16),
           Row(children: [
             _chip(Loc.t('Damage / Loss', 'نقصان'), _isDamage, p.red, () => setState(() => _isDamage = true),

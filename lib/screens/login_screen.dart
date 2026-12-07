@@ -640,10 +640,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: const EdgeInsets.only(bottom: 18),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(Loc.t('Welcome Back', 'خوش آمدید'),
-                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
                                 const SizedBox(height: 4),
                                 Text(Loc.t('Sign in to continue', 'جاری رکھنے کے لیے لاگ اِن کریں'),
-                                    style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+                                    style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
                               ]),
                             ),
                           ),

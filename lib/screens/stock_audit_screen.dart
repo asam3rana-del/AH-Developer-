@@ -6,6 +6,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'stock_movement_screen.dart';
 import '../widgets/permission_guard.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors StockAuditActivity.kt — "stock apni history se match nahi karta" wale products ek saath.
 ///
@@ -69,25 +70,10 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
     }
   }
 
-  void _toast(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), duration: const Duration(seconds: 2)));
-  }
+  void _toast(String m) => AppToast.show(context, m, seconds: 2);
 
-  Future<bool> _confirm(String title, String message) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(Loc.t('Cancel', 'منسوخ'))),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(Loc.t('Haan, fix karen', 'جی ہاں'))),
-        ],
-      ),
-    );
-    return ok == true;
-  }
+  Future<bool> _confirm(String title, String message) =>
+      AppDialogs.confirm(context, title: title, message: message, okLabel: Loc.t('Haan, fix karen', 'جی ہاں'));
 
   Future<void> _fix(List<AuditRow> rows, String note, String doneMsg) async {
     if (_busy) return;
@@ -177,7 +163,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
                     '✓ تمام ${r.totalChecked} پروڈکٹس کا اسٹاک ان کی تاریخ سے میچ کرتا ہے۔')
                 : Loc.t('⚠ ${r.mismatches.length} of ${r.totalChecked} products ka stock apni history se match nahi karta.',
                     '⚠ ${r.mismatches.length} از ${r.totalChecked} پروڈکٹس کا اسٹاک ان کی تاریخ سے میچ نہیں کرتا۔'),
-            style: TextStyle(fontSize: 13, color: clean ? p.flatTealFg : p.textMuted),
+            style: TextStyle(fontSize: 12.5, color: clean ? p.flatTealFg : p.textMuted),
           ),
         ),
         if (!clean)
@@ -194,7 +180,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
                 ),
                 icon: const Icon(Icons.build, size: 18),
                 label: Text(Loc.t('Sab mismatches fix karo', 'تمام فرق درست کریں'),
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
               ),
             ),
           ),
@@ -206,7 +192,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
             child: Center(
               child: Text(
                 clean ? Loc.t('Koi mismatch nahi mila 🎉', 'کوئی فرق نہیں ملا') : Loc.t('No matching item', 'کوئی آئٹم نہیں ملا'),
-                style: TextStyle(fontSize: 13, color: p.textMuted),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted),
               ),
             ),
           )
@@ -234,7 +220,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
               Text(Loc.t('Stock Audit', 'اسٹاک آڈٹ'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
               Text(Loc.t('Stock vs its own purchase/sale history', 'اسٹاک بمقابلہ اپنی خریداری/سیل تاریخ'),
-                  style: TextStyle(fontSize: 11, color: p.textMuted)),
+                  style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -250,7 +236,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: p.textDark),
+              style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search item…', 'آئٹم تلاش کریں…'),
@@ -264,8 +250,8 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
   Widget _stat(AppPalette p, String label, String value, Color color) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 12, color: p.textMuted))),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color)),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: p.textMuted))),
+          Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: color)),
         ]),
       );
 
@@ -280,7 +266,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         decoration: _box(p, 18, borderColor: p.red),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(pr.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+          Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
           const SizedBox(height: 8),
           _stat(p, Loc.t('System stock (app)', 'سسٹم اسٹاک'), _breakdown(pr, pr.stock), p.textDark),
           _stat(p, Loc.t('Ledger says (history)', 'تاریخ کے مطابق'), _breakdown(pr, row.ledgerStock), p.flatTealFg),

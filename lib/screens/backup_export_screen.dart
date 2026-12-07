@@ -199,7 +199,7 @@ class _BackupBodyState extends State<_BackupBody> {
           const SizedBox(height: 12),
           SelectableText(
             pass,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 17, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ]),
         actions: [
@@ -248,7 +248,7 @@ class _BackupBodyState extends State<_BackupBody> {
                   current.isEmpty
                       ? Loc.t('Unavailable on this phone — set a new password below', 'اس فون پر دستیاب نہیں — نیچے نیا پاسورڈ سیٹ کریں')
                       : (reveal ? current : '•' * current.length),
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 15, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
               IconButton(
@@ -441,7 +441,7 @@ class _BackupBodyState extends State<_BackupBody> {
             'فون گم ہو تو اس پر رکھے بیک اپ بھی جاتے ہیں۔ روز تازہ بیک اپ واٹس ایپ (اپنا نمبر) یا Google Drive پر بھیجیں۔ '
                 'Backup Password لکھ کر رکھیں — نئے فون پر بحال کرنے کے لیے ضروری ہے۔',
           ),
-          style: TextStyle(fontSize: 12, color: _p.textMuted),
+          style: TextStyle(fontSize: 12.5, color: _p.textMuted),
         ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
@@ -470,7 +470,7 @@ class _BackupBodyState extends State<_BackupBody> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          child: Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
+          child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
         ),
       );
 
@@ -488,7 +488,7 @@ class _BackupBodyState extends State<_BackupBody> {
               padding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold)),
+            child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         ),
       );
@@ -528,7 +528,7 @@ class _BackupBodyState extends State<_BackupBody> {
             Text(p.basename(f.path),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _p.textDark)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _p.textDark)),
             const SizedBox(height: 2),
             Text(
               '${_fmtWhen(f)}${legacy ? '  •  ${Loc.t('old, not encrypted', 'پرانا، بغیر انکرپشن')}' : ''}',

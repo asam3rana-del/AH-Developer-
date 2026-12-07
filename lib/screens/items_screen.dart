@@ -28,6 +28,7 @@ import '../theme/theme_manager.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
 import 'expiry_claim_screen.dart';
+import 'stock_audit_screen.dart';
 
 enum _Tab { products, categories, units }
 
@@ -275,6 +276,32 @@ class _ItemsScreenState extends State<ItemsScreen> {
   }
 
   // ---------- UI pieces ----------
+  /// Ek group ke tools ki chhoti list (neeche sheet): icon, naam, ek line wazahat => us ki screen.
+  Future<void> _tools(String title, List<(IconData, String, String, Widget)> items) async {
+    final p = ThemeManager.palette;
+    final picked = await showModalBottomSheet<Widget>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.textDark)),
+          ),
+          for (final (icon, name, sub, screen) in items)
+            ListTile(
+              leading: Icon(icon, color: p.premium ? p.accent : p.navyInk),
+              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(sub),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.pop(ctx, screen),
+            ),
+        ]),
+      ),
+    );
+    if (picked != null && mounted) _push(picked);
+  }
+
   Widget _pill(String label, IconData icon, VoidCallback onTap) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: InkWell(
@@ -286,7 +313,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 13, color: Colors.white),
               const SizedBox(width: 6),
-              Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
+              Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white)),
             ]),
           ),
         ),
@@ -299,35 +326,54 @@ class _ItemsScreenState extends State<ItemsScreen> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            if (_admin) ...[
-              _pill(Loc.t('Rate List', 'ریٹ لسٹ'), Icons.description_outlined,
-                  () => _push(const RoleGuard(allowed: {'admin'}, child: BulkMissingRatesScreen()))),
-              _pill(Loc.t('Shop Rate', 'دکاندار ریٹ'), Icons.storefront_outlined,
-                  () => _push(const RoleGuard(allowed: {'admin'}, child: ShopRateScreen()))),
-              _pill(Loc.t('Bulk Rates', 'بلک ریٹ'), Icons.layers_outlined,
-                  () => _push(const RoleGuard(allowed: {'admin'}, child: BulkRateToolScreen()))),
-              _pill(Loc.t('Translate', 'ترجمہ'), Icons.language,
-                  () => _push(const RoleGuard(allowed: {'admin'}, child: BulkTranslateScreen()))),
-              _pill(Loc.t('Units', 'یونٹس'), Icons.straighten,
-                  () => _push(const RoleGuard(allowed: {'admin'}, child: BulkDefaultUnitScreen()))),
-            ],
+            // Pehle 11 tak alag buttons — ab 4: har group ek chhoti list kholta hai (har tool + ek line wazahat).
+            if (_admin)
+              _pill(Loc.t('Rate tools', 'ریٹ ٹولز'), Icons.price_change_outlined, () => _tools(Loc.t('Rate tools', 'ریٹ ٹولز'), [
+                    (Icons.description_outlined, Loc.t('Rate List', 'ریٹ لسٹ'),
+                        Loc.t('Items with a missing rate', 'جن آئٹمز کا ریٹ نہیں'),
+                        const RoleGuard(allowed: {'admin'}, child: BulkMissingRatesScreen())),
+                    (Icons.storefront_outlined, Loc.t('Shop Rate', 'دکاندار ریٹ'),
+                        Loc.t('Shopkeeper (wholesale) rates', 'دکاندار کے ریٹ'),
+                        const RoleGuard(allowed: {'admin'}, child: ShopRateScreen())),
+                    (Icons.layers_outlined, Loc.t('Bulk Rates', 'بلک ریٹ'),
+                        Loc.t('Change many rates at once', 'ایک ساتھ کئی ریٹ بدلیں'),
+                        const RoleGuard(allowed: {'admin'}, child: BulkRateToolScreen())),
+                    (Icons.language, Loc.t('Translate', 'ترجمہ'), Loc.t('Urdu names for items', 'آئٹمز کے اردو نام'),
+                        const RoleGuard(allowed: {'admin'}, child: BulkTranslateScreen())),
+                    (Icons.straighten, Loc.t('Units', 'یونٹس'), Loc.t('Default selling unit', 'بیچنے کی ڈیفالٹ یونٹ'),
+                        const RoleGuard(allowed: {'admin'}, child: BulkDefaultUnitScreen())),
+                  ])),
             _pill(Loc.t('Stickers', 'اسٹیکر'), Icons.qr_code_2, () => _push(const LabelPrintScreen())),
-            if (Permissions.can('stock_adjustment'))
-              _pill(Loc.t('Stock Adjust', 'اسٹاک ایڈجسٹمنٹ'), Icons.tune, () => _push(const StockAdjustmentScreen())),
-            if (Permissions.can('stock_adjustment'))
-              _pill(Loc.t('Expiry Claim', 'ایکسپائری کلیم'), Icons.assignment_return_outlined,
-                  () => _push(const ExpiryClaimScreen())),
-            if (Permissions.can('stock_taking'))
-              _pill(Loc.t('Stock Taking', 'اسٹاک گنتی'), Icons.fact_check_outlined, () => _push(const StockTakingScreen())),
+            if (Permissions.can('stock_taking') || Permissions.can('stock_adjustment') || Permissions.can('stock_audit'))
+              _pill(Loc.t('Fix stock', 'اسٹاک ٹھیک کریں'), Icons.inventory_2_outlined, () => _tools(Loc.t('Fix stock', 'اسٹاک ٹھیک کریں'), [
+                    if (Permissions.can('stock_taking'))
+                      (Icons.fact_check_outlined, Loc.t('Stock Taking (count)', 'اسٹاک گنتی'),
+                          Loc.t('Count the shop, see the difference, fix', 'دکان گنیں، فرق دیکھیں، ٹھیک کریں'),
+                          const StockTakingScreen()),
+                    if (Permissions.can('stock_adjustment'))
+                      (Icons.tune, Loc.t('Stock Adjust', 'اسٹاک ایڈجسٹمنٹ'),
+                          Loc.t('Damage / loss or a correction for one item', 'ایک آئٹم کا نقصان یا درستی'),
+                          const StockAdjustmentScreen()),
+                    if (Permissions.can('stock_adjustment'))
+                      (Icons.assignment_return_outlined, Loc.t('Expiry Claim', 'ایکسپائری کلیم'),
+                          Loc.t('Expired goods back to supplier', 'ایکسپائر مال سپلائر کو واپس'), const ExpiryClaimScreen()),
+                    if (Permissions.can('stock_audit'))
+                      (Icons.rule, Loc.t('Stock Audit', 'اسٹاک آڈٹ'),
+                          Loc.t("Stock that doesn't match its history", 'جو اسٹاک اپنی تاریخ سے میچ نہیں'),
+                          const StockAuditScreen()),
+                  ])),
             if (Permissions.can('fix_bill_cost'))
-              _pill(Loc.t('Cost Check', 'لاگت چیک'), Icons.price_check,
-                  () => _push(const PermissionGuard(permission: 'fix_bill_cost', child: CostCheckScreen()))),
-            if (Permissions.can('fix_bill_cost'))
-              _pill(Loc.t('Fix Bill Cost', 'بل کی لاگت درست کریں'), Icons.build_outlined,
-                  () => _push(const PermissionGuard(permission: 'fix_bill_cost', child: BillCostRepairScreen()))),
-            if (Permissions.can('fix_bill_cost'))
-              _pill(Loc.t('Pending Cost', 'باقی لاگت'), Icons.hourglass_bottom,
-                  () => _push(const PermissionGuard(permission: 'fix_bill_cost', child: PendingCostScreen()))),
+              _pill(Loc.t('Fix cost', 'لاگت ٹھیک کریں'), Icons.build_outlined, () => _tools(Loc.t('Fix cost', 'لاگت ٹھیک کریں'), [
+                    (Icons.price_check, Loc.t('Cost Check', 'لاگت چیک'),
+                        Loc.t('Cost far from the last purchase rate', 'لاگت آخری خرید ریٹ سے بہت دور'),
+                        const PermissionGuard(permission: 'fix_bill_cost', child: CostCheckScreen())),
+                    (Icons.build_outlined, Loc.t('Fix Bill Cost', 'بل کی لاگت درست کریں'),
+                        Loc.t('Old bills with a wrong (inflated) cost', 'پرانے بلوں کی غلط لاگت'),
+                        const PermissionGuard(permission: 'fix_bill_cost', child: BillCostRepairScreen())),
+                    (Icons.hourglass_bottom, Loc.t('Pending Cost', 'باقی لاگت'),
+                        Loc.t('Bill lines with an estimated profit', 'جن بل لائنوں کا منافع اندازہ ہے'),
+                        const PermissionGuard(permission: 'fix_bill_cost', child: PendingCostScreen())),
+                  ])),
           ]),
         ),
       );
@@ -342,7 +388,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(color: sel ? ThemeManager.palette.navy : Colors.transparent, borderRadius: BorderRadius.circular(10)),
           child: Center(
-            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: sel ? Colors.white : ThemeManager.palette.textMuted)),
+            child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: sel ? Colors.white : ThemeManager.palette.textMuted)),
           ),
         ),
       ),
@@ -373,15 +419,15 @@ class _ItemsScreenState extends State<ItemsScreen> {
 
   Widget _priceCol(String label, double v) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted)),
-          Text('Rs ${v.round()}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          Text(label, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
+          Text('Rs ${v.round()}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
         ]),
       );
 
   Widget _countBadge(int n) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         decoration: BoxDecoration(color: ThemeManager.palette.navy, borderRadius: BorderRadius.circular(20)),
-        child: Text('$n', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: Colors.white)),
+        child: Text('$n', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
       );
 
   Widget _smallBtn(String label, IconData icon, Color c, VoidCallback onTap) => InkWell(
@@ -393,7 +439,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: Colors.white),
             const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+            Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
           ]),
         ),
       );
@@ -407,7 +453,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
         _card(
           onTap: () => _openProduct(p),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(p.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+            Text(p.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
             if (p.category.trim().isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -478,14 +524,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.chevron_left, size: 18, color: ThemeManager.palette.navyInk),
               Text(Loc.t('Categories', 'کیٹیگریز'),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk)),
             ]),
           ),
         ),
       ),
       Padding(
         padding: const EdgeInsets.only(left: 4, bottom: 16),
-        child: Text(display, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+        child: Text(display, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
       ),
       if (list.isEmpty)
         _empty(inCat.isEmpty
@@ -495,7 +541,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
         for (final p in list)
           _card(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+              Text(p.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(children: [
@@ -503,7 +549,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text('${Loc.t('Stock', 'اسٹاک')}: ${p.formatStockBreakdown()}',
-                        style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+                        style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
                   ),
                 ]),
               ),
@@ -565,7 +611,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
           backgroundColor: ThemeManager.palette.red,
           foregroundColor: Colors.white,
           onPressed: _onFab,
-          label: Text(_fabLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+          label: Text(_fabLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
         ),
         body: SafeArea(
           child: Padding(

@@ -49,8 +49,8 @@ Widget _header(BuildContext context, AppPalette p, String title, String subtitle
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
-          Text(subtitle, style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+          Text(subtitle, style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
         ]),
       ),
     ]),
@@ -242,14 +242,14 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Loc.t('To pay', 'ادا کرنے ہیں'), style: TextStyle(color: p.textMuted, fontSize: 12)),
+            Text(Loc.t('To pay', 'ادا کرنے ہیں'), style: TextStyle(color: p.textMuted, fontSize: 12.5)),
             const SizedBox(height: 4),
             Text('${pending.length}', style: TextStyle(color: p.textDark, fontSize: 22, fontWeight: FontWeight.bold)),
           ]),
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Loc.t('Overdue', 'لیٹ'), style: TextStyle(color: p.textMuted, fontSize: 12)),
+            Text(Loc.t('Overdue', 'لیٹ'), style: TextStyle(color: p.textMuted, fontSize: 12.5)),
             const SizedBox(height: 4),
             Text('$overdue',
                 style: TextStyle(
@@ -258,9 +258,9 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Loc.t('Approx. total', 'تقریباً کل'), style: TextStyle(color: p.textMuted, fontSize: 12)),
+            Text(Loc.t('Approx. total', 'تقریباً کل'), style: TextStyle(color: p.textMuted, fontSize: 12.5)),
             const SizedBox(height: 4),
-            Text(_rs(due), style: TextStyle(color: p.textDark, fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(_rs(due), style: TextStyle(color: p.textDark, fontSize: 19, fontWeight: FontWeight.bold)),
           ]),
         ),
       ]),
@@ -292,7 +292,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(b.name, style: TextStyle(color: p.textDark, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 12)),
+                Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Row(children: [
                   Container(
@@ -351,7 +351,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
                           Loc.t('No bills yet. Add electricity, gas, water, internet... with their due day, and you will be reminded a day before.',
                               'ابھی کوئی بل نہیں۔ بجلی، گیس، پانی، انٹرنیٹ... آخری تاریخ کے ساتھ شامل کریں، ایک دن پہلے ریمائنڈر آئے گا۔'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: p.textMuted, fontSize: 15),
+                          style: TextStyle(color: p.textMuted, fontSize: 16),
                         ),
                       ),
                     )
@@ -635,7 +635,7 @@ class _HistorySheetState extends State<_HistorySheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
             child: Text('${widget.bill.name} • ${Loc.t('Payment history', 'ادائیگی کی ہسٹری')}',
-                style: TextStyle(color: p.textDark, fontSize: 16.5, fontWeight: FontWeight.bold)),
+                style: TextStyle(color: p.textDark, fontSize: 16, fontWeight: FontWeight.bold)),
           ),
           if (!_loaded)
             const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))

@@ -33,7 +33,7 @@ Future<HeldBillChoice?> showHeldBillsDialog(BuildContext context, List<HeldBill>
             Container(
               color: ThemeManager.palette.navyInk,
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-              child: Text(Loc.t('Held Bills', 'ہولڈ بلز'), style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              child: Text(Loc.t('Held Bills', 'ہولڈ بلز'), style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             ),
             Flexible(
               child: held.isEmpty
@@ -62,7 +62,7 @@ Future<HeldBillChoice?> showHeldBillsDialog(BuildContext context, List<HeldBill>
                                 height: 30,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(color: ThemeManager.palette.amber, shape: BoxShape.circle),
-                                child: const Text('⏸', style: TextStyle(fontSize: 13)),
+                                child: const Text('⏸', style: TextStyle(fontSize: 12.5)),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -76,14 +76,14 @@ Future<HeldBillChoice?> showHeldBillsDialog(BuildContext context, List<HeldBill>
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                              fontSize: 15,
+                                              fontSize: 16,
                                               fontWeight: FontWeight.bold,
                                               color: name.isEmpty ? ThemeManager.palette.textMuted : ThemeManager.palette.textDark));
                                     }),
                                     Text('${heldItemCount(h.payload)} items • Rs ${heldItemsTotal(h.payload).round()}',
-                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ThemeManager.palette.textDark)),
+                                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ThemeManager.palette.textDark)),
                                     Text(fmt.format(DateTime.fromMillisecondsSinceEpoch(h.createdAt)),
-                                        style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+                                        style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
                                   ],
                                 ),
                               ),
@@ -92,7 +92,7 @@ Future<HeldBillChoice?> showHeldBillsDialog(BuildContext context, List<HeldBill>
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                                   decoration: BoxDecoration(color: ThemeManager.palette.teal, borderRadius: BorderRadius.circular(20)),
-                                  child: Text(Loc.t('RECALL', 'ریکال'), style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                  child: Text(Loc.t('RECALL', 'ریکال'), style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -103,7 +103,7 @@ Future<HeldBillChoice?> showHeldBillsDialog(BuildContext context, List<HeldBill>
                                   height: 26,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(color: ThemeManager.palette.red, shape: BoxShape.circle),
-                                  child: const Text('✕', style: TextStyle(color: Colors.white, fontSize: 13)),
+                                  child: const Text('✕', style: TextStyle(color: Colors.white, fontSize: 12.5)),
                                 ),
                               ),
                             ],

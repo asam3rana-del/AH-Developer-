@@ -73,7 +73,7 @@ class HannaAboutCard extends StatelessWidget {
           ),
           icon: const Icon(Icons.support_agent, color: Color(0xFF1FA855)),
           label: Text('${Loc.t('WhatsApp support', 'واٹس ایپ سپورٹ')} ${AppInfo.supportPhone}',
-              style: TextStyle(color: p.textDark, fontWeight: FontWeight.w700, fontSize: 15)),
+              style: TextStyle(color: p.textDark, fontWeight: FontWeight.w700, fontSize: 16)),
         ),
         const SizedBox(height: 8),
         // App update (Hanna Installment jaisa): naya build ho to mobile par APK, PC par Setup khud install.

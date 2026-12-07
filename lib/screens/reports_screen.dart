@@ -5,7 +5,6 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'daily_report_screen.dart';
 import 'balance_sheet_screen.dart';
-import 'due_reminders_screen.dart';
 import 'expiry_report_screen.dart';
 import 'history_screen.dart';
 import 'inventory_insights_screen.dart';
@@ -15,10 +14,8 @@ import 'party_reports_screen.dart';
 import 'payments_screen.dart';
 import 'rate_comparison_screen.dart';
 import 'returns_report_screen.dart';
-import 'stock_audit_screen.dart';
 import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
-import 'stock_taking_screen.dart';
 import 'supplier_performance_screen.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
@@ -142,86 +139,76 @@ class _ReportsBodyState extends State<_ReportsBody> {
                       'دن، ہفتے یا مہینے کی سیل، وصولی، ادھار، خرچہ، کیش اور منافع — واٹس ایپ پر بھیجیں'),
                   p.flatTealFg, () => _open(const DailyReportScreen())),
             ],
-            if (_anyOf(const ['sale_history', 'purchase_history', 'daily_bills', 'monthly', 'rate_comparison']))
-              _section(p, Loc.t('Sale & purchase reports', 'سیل اور خریداری رپورٹس')),
-            if (_can('sale_history'))
-              _row(p, Loc.t('Sale History', 'سیل کی تاریخ'), Loc.t('View all sale transactions', 'تمام سیل لین دین دیکھیں'),
-                  p.flatBlueFg, () => _openG('sale_history', const HistoryScreen(mode: HistoryMode.sales))),
-            if (_can('purchase_history'))
-              _row(p, Loc.t('Purchase History', 'خریداری کی تاریخ'),
-                  Loc.t('View all purchase transactions', 'تمام خریداری لین دین دیکھیں'), const Color(0xFF993C1D),
-                  () => _open(const HistoryScreen(mode: HistoryMode.purchases))),
-            if (_anyOf(const ['sale_history', 'purchase_history']))
-              _row(p, Loc.t('Returns Report', 'واپسی رپورٹ'),
-                  Loc.t('Sale & purchase returns, item by item', 'سیل اور خریداری کی واپسیاں، آئٹم وار'), p.flatPinkFg,
-                  () => _open(const ReturnsReportScreen())),
-            if (_can('daily_bills'))
-              _row(p, Loc.t('Daily Bills', 'روزانہ بلز'),
-                  Loc.t('Har customer ka din ka ek bill + balance', 'ہر کسٹمر کا دن کا ایک بل اور بیلنس'), p.flatTealFg,
-                  () => _open(const DailyBillsScreen())),
-            if (_can('monthly'))
-              _row(p, Loc.t('Sale vs Purchase — Month/Year', 'سیل بمقابلہ خریداری — مہینہ/سال'),
-                  Loc.t('Total sale & purchase, broken down by month or year', 'کل سیل اور خریداری، مہینہ یا سال کے مطابق'),
-                  p.flatBlueFg, () => _open(const MonthlyScreen())),
-            // Supplier kaisa hai: khareed, wapsi %, rate ka rujhan, sasta kitne items par, baqi.
-            if (_can('party_reports'))
-              _row(p, Loc.t('Supplier Performance', 'سپلائر کارکردگی'),
-                  Loc.t('Returns %, rate trend, cheapest items, dues', 'واپسی %، ریٹ کا رجحان، سستے آئٹم، بقایا'),
-                  p.flatAmberFg, () => _open(const SupplierPerformanceScreen())),
-            if (_can('rate_comparison'))
-              _row(p, Loc.t('Rate Comparison', 'ریٹ کا موازنہ'),
-                  Loc.t('Compare supplier rates per item', 'فی آئٹم سپلائرز کے ریٹ کا موازنہ'), p.flatTealFg,
-                  () => _openG('rate_comparison', const RateComparisonScreen())),
-            if (_anyOf(const ['party_reports', 'payments_report', 'due_reminders']))
-              _section(p, Loc.t('Party reports', 'پارٹی رپورٹس')),
-            if (_can('party_reports'))
-              _row(p, Loc.t('Party Reports', 'پارٹی رپورٹس'),
-                  Loc.t('Customer & supplier balances', 'کسٹمر اور سپلائر کا بیلنس'), p.flatBlueFg,
-                  () => _open(const PartyReportsScreen())),
-            if (_can('payments_report'))
-              _row(p, Loc.t('Payments Report', 'ادائیگیوں کی رپورٹ'),
-                  Loc.t('Payments received vs made, by period', 'ادائیگیاں وصول اور ادا، مدت کے مطابق'), p.flatTealFg,
-                  () => _openG('payments_report', const PaymentsScreen())),
-            if (_can('due_reminders'))
-              _row(p, Loc.t('Due Date Reminders', 'ادائیگی کی یاد دہانی'),
-                  Loc.t('Credit sales still owed, by due date', 'ادھار سیلز جو واجب الادا ہیں'), p.flatBlueFg,
-                  () => _open(const DueRemindersScreen())),
-            if (_anyOf(const ['stock_report', 'stock_history', 'cost_history', 'stock_audit', 'inventory_insights']))
-              _section(p, Loc.t('Stock reports', 'اسٹاک رپورٹس')),
-            if (_can('stock_report'))
-              _row(p, Loc.t('Stock Report', 'اسٹاک رپورٹ'), Loc.t('Current inventory levels', 'موجودہ انوینٹری کی سطح'),
-                  p.flatAmberFg, () => _openG('stock_report', const StockReportScreen())),
-            if (_can('stock_history'))
-              _row(p, Loc.t('Stock History', 'اسٹاک کی تاریخ'),
-                  Loc.t('Every purchase, sale & adjustment per item', 'ہر آئٹم کی خریداری، سیل اور ایڈجسٹمنٹ'),
-                  p.flatBlueFg, () => _open(const StockMovementScreen(mode: StockMovementMode.stock))),
-            if (_can('cost_history'))
-              _row(p, Loc.t('Cost History', 'لاگت کی تاریخ'),
-                  Loc.t("How a product's cost changed over time", 'پروڈکٹ کی لاگت وقت کے ساتھ کیسے بدلی'),
-                  p.flatTealFg, () => _open(const StockMovementScreen(mode: StockMovementMode.cost))),
-            if (_can('stock_audit'))
-              _row(p, Loc.t('Stock Audit', 'اسٹاک آڈٹ'),
-                  Loc.t("Find products where stock doesn't match its own history", 'وہ پروڈکٹس جن کا اسٹاک اپنی تاریخ سے میچ نہیں کرتا'),
-                  p.red, () => _open(const StockAuditScreen())),
-            // Stock milan: dukan mein gin kar likhein, farq dikhe, theek karein (Items > Stock Taking wali hi screen).
-            if (_can('stock_taking'))
-              _row(p, Loc.t('Stock Count (Milan)', 'اسٹاک ملان'),
-                  Loc.t('Count the shop, see the difference, fix stock', 'دکان میں گنیں، فرق دیکھیں، اسٹاک درست کریں'),
-                  p.flatTealFg, () => _open(const StockTakingScreen())),
-            if (_can('stock_report'))
-              _row(p, Loc.t('Expiry Report', 'ایکسپائری رپورٹ'),
-                  Loc.t('Stock that has expired or expires in 30 days', 'جو مال ایکسپائر ہو چکا یا 30 دن میں ہوگا'),
-                  p.red, () => _openG('stock_report', const ExpiryReportScreen())),
-            // Reorder / Damage / Margin / Movers ek hi screen ke 4 tab hain — pehle 4 alag rows thin (duplicate).
-            if (_can('inventory_insights'))
-              _row(p, Loc.t('Inventory Insights', 'انوینٹری تجزیہ'),
-                  Loc.t('Reorder, Damage / Loss, Profit Margin & Fast / Slow Movers', 'دوبارہ آرڈر، نقصان، منافع اور تیز / سست چلنے والے'),
-                  p.flatAmberFg, () => _open(const InventoryInsightsScreen(initialMode: InsightsMode.reorder))),
-            if (_can('balance_sheet')) ...[
-              _section(p, Loc.t('Financial reports', 'مالیاتی رپورٹس')),
-              _row(p, Loc.t('Balance Sheet', 'بیلنس شیٹ'), Loc.t('Assets, liabilities & capital', 'اثاثے، واجبات اور سرمایہ'),
-                  p.flatTealFg, () => _openG('balance_sheet', const BalanceSheetScreen())),
-            ],
+            // Baqi reports: lambi list ki jagah GROUP-war 2 / 3 khanon ki grid (icon + naam + ek line).
+            // Stock Audit / Stock Count => Items > "Stock theek karein"; Due Date Reminders => Wasooli > Mazeed
+            // (wahan pehle se — tools hain, report nahi).
+            _group(p, Loc.t('Sale & purchase', 'سیل اور خریداری'), [
+              if (_can('sale_history'))
+                (Icons.receipt_long_outlined, Loc.t('Sale History', 'سیل کی تاریخ'), Loc.t('All sale bills', 'تمام سیل بل'),
+                    p.flatBlueFg, () => _openG('sale_history', const HistoryScreen(mode: HistoryMode.sales))),
+              if (_can('purchase_history'))
+                (Icons.shopping_bag_outlined, Loc.t('Purchase History', 'خریداری کی تاریخ'),
+                    Loc.t('All purchase bills', 'تمام خریداری بل'), p.flatCoralFg,
+                    () => _open(const HistoryScreen(mode: HistoryMode.purchases))),
+              if (_anyOf(const ['sale_history', 'purchase_history']))
+                (Icons.assignment_return_outlined, Loc.t('Returns', 'واپسی'),
+                    Loc.t('Sale & purchase returns, item-wise', 'سیل اور خریداری واپسی، آئٹم وار'), p.flatPinkFg,
+                    () => _open(const ReturnsReportScreen())),
+              if (_can('daily_bills'))
+                (Icons.today_outlined, Loc.t('Daily Bills', 'روزانہ بلز'),
+                    Loc.t("Each customer's day bill + balance", 'ہر کسٹمر کا دن کا بل اور بیلنس'), p.flatTealFg,
+                    () => _open(const DailyBillsScreen())),
+              if (_can('monthly'))
+                (Icons.bar_chart, Loc.t('Month / Year', 'مہینہ / سال'),
+                    Loc.t('Sale vs purchase by month or year', 'مہینے یا سال کی سیل اور خریداری'), p.flatBlueFg,
+                    () => _open(const MonthlyScreen())),
+              if (_can('rate_comparison'))
+                (Icons.compare_arrows, Loc.t('Rate Comparison', 'ریٹ کا موازنہ'),
+                    Loc.t('Supplier rates per item', 'فی آئٹم سپلائرز کے ریٹ'), p.flatTealFg,
+                    () => _openG('rate_comparison', const RateComparisonScreen())),
+            ]),
+            _group(p, Loc.t('Parties', 'پارٹیاں'), [
+              if (_can('party_reports'))
+                (Icons.people_alt_outlined, Loc.t('Party Reports', 'پارٹی رپورٹس'),
+                    Loc.t('Customer & supplier balances', 'کسٹمر اور سپلائر کا بیلنس'), p.flatBlueFg,
+                    () => _open(const PartyReportsScreen())),
+              if (_can('payments_report'))
+                (Icons.payments_outlined, Loc.t('Payments', 'ادائیگیاں'),
+                    Loc.t('Received vs paid, by period', 'وصول اور ادا، مدت کے مطابق'), p.flatTealFg,
+                    () => _openG('payments_report', const PaymentsScreen())),
+              if (_can('party_reports'))
+                (Icons.local_shipping_outlined, Loc.t('Supplier Performance', 'سپلائر کارکردگی'),
+                    Loc.t('Returns %, rate trend, cheapest, dues', 'واپسی %، ریٹ، سستا، بقایا'), p.flatAmberFg,
+                    () => _open(const SupplierPerformanceScreen())),
+            ]),
+            _group(p, Loc.t('Stock', 'اسٹاک'), [
+              if (_can('stock_report'))
+                (Icons.inventory_2_outlined, Loc.t('Stock Report', 'اسٹاک رپورٹ'),
+                    Loc.t('Current stock of every item', 'ہر آئٹم کا موجودہ اسٹاک'), p.flatAmberFg,
+                    () => _openG('stock_report', const StockReportScreen())),
+              if (_can('inventory_insights'))
+                (Icons.insights, Loc.t('Inventory Insights', 'انوینٹری تجزیہ'),
+                    Loc.t('Reorder, loss, margin, fast / slow', 'دوبارہ آرڈر، نقصان، منافع، تیز / سست'), p.flatAmberFg,
+                    () => _open(const InventoryInsightsScreen(initialMode: InsightsMode.reorder))),
+              if (_can('stock_report'))
+                (Icons.event_busy_outlined, Loc.t('Expiry', 'ایکسپائری'),
+                    Loc.t('Expired or expiring in 30 days', 'ایکسپائر یا 30 دن میں'), p.red,
+                    () => _openG('stock_report', const ExpiryReportScreen())),
+              if (_can('stock_history'))
+                (Icons.history, Loc.t('Stock History', 'اسٹاک کی تاریخ'),
+                    Loc.t('Every in / out per item', 'ہر آئٹم کی آمد و رفت'), p.flatBlueFg,
+                    () => _open(const StockMovementScreen(mode: StockMovementMode.stock))),
+              if (_can('cost_history'))
+                (Icons.price_change_outlined, Loc.t('Cost History', 'لاگت کی تاریخ'),
+                    Loc.t('How cost changed over time', 'لاگت وقت کے ساتھ کیسے بدلی'), p.flatTealFg,
+                    () => _open(const StockMovementScreen(mode: StockMovementMode.cost))),
+            ]),
+            if (_can('balance_sheet'))
+              _group(p, Loc.t('Financial', 'مالیاتی'), [
+                (Icons.account_balance_outlined, Loc.t('Balance Sheet', 'بیلنس شیٹ'),
+                    Loc.t('Assets, liabilities & capital', 'اثاثے، واجبات اور سرمایہ'), p.flatTealFg,
+                    () => _openG('balance_sheet', const BalanceSheetScreen())),
+              ]),
             if (_showSummary) ...[
               const SizedBox(height: 4),
               _filterBar(p),
@@ -267,7 +254,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
               Text(Loc.t('Sales, stock & financial overview', 'سیل، اسٹاک اور مالیاتی جائزہ'),
-                  style: TextStyle(fontSize: 11, color: p.textMuted)),
+                  style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -285,6 +272,60 @@ class _ReportsBodyState extends State<_ReportsBody> {
         child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
       );
 
+  /// Ek group: chhota label + tiles ki grid (phone 2, tablet 3, bari screen 4 khane). Khali group => kuch nahi.
+  Widget _group(AppPalette p, String title, List<(IconData, String, String, Color, VoidCallback)> items) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _section(p, title),
+        LayoutBuilder(builder: (_, c) {
+          final cols = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 560 ? 3 : 2);
+          const gap = 10.0;
+          final w = (c.maxWidth - gap * (cols - 1)) / cols;
+          return Wrap(spacing: gap, runSpacing: gap, children: [
+            for (final (icon, name, sub, color, onTap) in items)
+              SizedBox(width: w, child: _tile(p, icon, name, sub, color, onTap)),
+          ]);
+        }),
+        const SizedBox(height: 12),
+      ]),
+    );
+  }
+
+  Widget _tile(AppPalette p, IconData icon, String title, String subtitle, Color accent, VoidCallback onTap) => Material(
+        color: p.cardWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.border)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 104),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+                  child: Icon(icon, size: 19, color: accent),
+                ),
+                const SizedBox(height: 8),
+                Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, height: 1.25, color: p.textMuted)),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   Widget _row(AppPalette p, String title, String subtitle, Color accent, VoidCallback onTap) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: InkWell(
@@ -298,7 +339,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                  Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
                   const SizedBox(height: 3),
                   Text(subtitle, style: TextStyle(fontSize: 11.5, color: p.textMuted)),
                 ]),
@@ -324,7 +365,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
             child: Text(label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.bold, color: active ? Colors.white : p.textMuted)),
+                    fontSize: 12.5, fontWeight: FontWeight.bold, color: active ? Colors.white : p.textMuted)),
           ),
         ),
       );
@@ -382,7 +423,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
               const SizedBox(height: 4),
-              Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
+              Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: accent)),
             ]),
           ),
         ]),
@@ -415,7 +456,7 @@ class _ReportsBodyState extends State<_ReportsBody> {
           Icon(Icons.bar_chart, size: 15, color: p.textDark),
           const SizedBox(width: 8),
           Text(Loc.t('Profit & Loss Statement', 'منافع اور نقصان کا بیان'),
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
         ]),
         const SizedBox(height: 14),
         line(Loc.t('Sales Revenue', 'سیل کی آمدنی'), pl.revenue, p.textDark),
@@ -445,10 +486,10 @@ class _ReportsBodyState extends State<_ReportsBody> {
         padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
         decoration: _box(p, 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+          Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
           const SizedBox(height: 8),
           if (emptyMsg != null)
-            Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(emptyMsg, style: TextStyle(fontSize: 13, color: p.textMuted)))
+            Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(emptyMsg, style: TextStyle(fontSize: 12.5, color: p.textMuted)))
           else
             ...rows,
         ]),

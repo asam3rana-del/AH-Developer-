@@ -221,7 +221,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           title: Text(title),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(hint, style: const TextStyle(fontSize: 12)),
+              Text(hint, style: const TextStyle(fontSize: 12.5)),
               const SizedBox(height: 10),
               TextField(
                 controller: assetsC,
@@ -239,7 +239,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               if (currency == 'Custom')
                 TextField(controller: customC, decoration: InputDecoration(labelText: Loc.t('Custom currency symbol/code', 'اپنی کرنسی لکھیں'))),
               const SizedBox(height: 12),
-              Text(Loc.t('Monthly breakdown shows', 'ماہانہ تفصیل میں دکھائیں'), style: const TextStyle(fontSize: 12)),
+              Text(Loc.t('Monthly breakdown shows', 'ماہانہ تفصیل میں دکھائیں'), style: const TextStyle(fontSize: 12.5)),
               const SizedBox(height: 6),
               SegmentedButton<String>(
                 segments: [
@@ -413,9 +413,9 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(Loc.t('Zakat', 'زکوٰۃ'), style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+              Text(Loc.t('Zakat', 'زکوٰۃ'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
               Text(Loc.t('Ramadan to Ramadan \u2022 auto-calculated', 'رمضان تا رمضان \u2022 خودکار حساب'),
-                  style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                  style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
             ]),
           ),
         ]),
@@ -436,7 +436,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Center(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13))),
+            child: Center(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5))),
           ),
         ),
       );
@@ -449,7 +449,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           recalc ? Loc.t('Recalculate this Zakat year', 'اس زکوٰۃ سال کا دوبارہ حساب') : Loc.t('No active Zakat year', 'کوئی فعال زکوٰۃ سال نہیں'),
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark),
         ),
         Padding(
           padding: EdgeInsets.only(top: 4, bottom: recalc ? 4 : 14),
@@ -479,8 +479,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
   Widget _amountRow(AppPalette p, String label, String value, Color color) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 13.5, color: p.textMuted))),
-          Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: p.textMuted))),
+          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
         ]),
       );
 
@@ -494,7 +494,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         Row(children: [
           Expanded(
             child: Text('${_fmt.format(DateTime.fromMillisecondsSinceEpoch(y.startDate))} \u2014 ${_fmt.format(DateTime.fromMillisecondsSinceEpoch(y.endDate))}',
-                style: TextStyle(fontSize: 12, color: p.textMuted)),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           ),
           TextButton.icon(
             onPressed: () => _guard(() => _editYear(y)),
@@ -510,7 +510,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: pct, minHeight: 8, color: p.teal, backgroundColor: p.border)),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 14),
-          child: Text('${(pct * 100).toStringAsFixed(0)}% ${Loc.t('paid', 'ادا شدہ')}', style: TextStyle(fontSize: 11, color: p.textMuted)),
+          child: Text('${(pct * 100).toStringAsFixed(0)}% ${Loc.t('paid', 'ادا شدہ')}', style: TextStyle(fontSize: 11.5, color: p.textMuted)),
         ),
         if (y.totalPayable <= 0)
           Padding(
@@ -518,13 +518,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
             child: Text(
                 Loc.t('Zakat amount is 0 — tap Edit and enter your assets (or Recalculate). You can still record payments.',
                     'زکوٰۃ کی رقم 0 ہے — Edit دبا کر اثاثے لکھیں (یا دوبارہ حساب کریں)۔ ادائیگی پھر بھی درج ہو سکتی ہے۔'),
-                style: TextStyle(fontSize: 12, color: p.red)),
+                style: TextStyle(fontSize: 12.5, color: p.red)),
           )
         else if (remaining <= 0.0)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text('\u2705 ${Loc.t('Fully paid for this year', 'اس سال کی مکمل ادائیگی ہو چکی ہے')}',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.teal)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.teal)),
           ),
         // Ada karne ka button HAMESHA (zakat andaze se zyada bhi di ja sakti hai; raqam 0 ho to bhi).
         Row(children: [
@@ -552,7 +552,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           child: Text(
               Loc.t('Tap a month to set its amount. "Pay more" adds another payment in the same month.',
                   'رقم مقرر کرنے کے لیے ماہ پر ٹیپ کریں۔ "اور ادا کریں" سے اسی ماہ میں ایک اور ادائیگی۔'),
-              style: TextStyle(fontSize: 12, color: p.textMuted)),
+              style: TextStyle(fontSize: 12.5, color: p.textMuted)),
         ),
         for (final r in rows)
           Padding(
@@ -567,8 +567,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   Row(children: [
                     Icon(r.covered ? Icons.check_circle : Icons.edit, size: 15, color: r.covered ? p.teal : p.textMuted),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(zakatMonthLabel(y, r.month, urdu: Loc.isUrdu), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: p.textDark))),
-                    Text(_money(y.currency, r.payable), style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.flatPurpleFg)),
+                    Expanded(child: Text(zakatMonthLabel(y, r.month, urdu: Loc.isUrdu), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark))),
+                    Text(_money(y.currency, r.payable), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.flatPurpleFg)),
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
@@ -641,8 +641,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text(_fmt.format(DateTime.fromMillisecondsSinceEpoch(pay.paymentDate)), style: TextStyle(fontSize: 12, color: p.textMuted))),
-                  Text(_money(y.currency, pay.amount), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: p.teal)),
+                  Expanded(child: Text(_fmt.format(DateTime.fromMillisecondsSinceEpoch(pay.paymentDate)), style: TextStyle(fontSize: 12.5, color: p.textMuted))),
+                  Text(_money(y.currency, pay.amount), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.teal)),
                 ]),
                 Builder(builder: (_) {
                   final meta = [

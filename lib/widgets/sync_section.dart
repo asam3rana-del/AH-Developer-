@@ -361,7 +361,7 @@ class _SyncSectionState extends State<SyncSection> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(Loc.t('Sync Now', 'ابھی سنک کریں'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+                    Text(Loc.t('Sync Now', 'ابھی سنک کریں'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     const SizedBox(height: 3),
                     Row(children: [
                       Icon(Icons.circle, size: 9, color: dot),
@@ -454,7 +454,7 @@ class _SyncHistoryDialogState extends State<SyncHistoryDialog> {
                         child: Text(
                           Loc.t('${h.stuckCount} item(s) stopped after failing 10 times',
                               '${h.stuckCount} آئٹم 10 بار ناکام ہو کر رک گئے'),
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: ThemeManager.palette.amber),
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.amber),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -742,7 +742,7 @@ class _CloudSyncSetupDialogState extends State<CloudSyncSetupDialog> {
                   Text(
                     Loc.t('Copy the full text of google-services.json (e.g. from the Kotlin app repo: app/google-services.json), then tap this button.',
                         'google-services.json کا پورا متن کاپی کریں (مثلاً Kotlin ایپ ریپو: app/google-services.json)، پھر یہ بٹن دبائیں۔'),
-                    style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+                    style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
                   ),
                   _field('Project ID', _projectId),
                   _field('API Key', _apiKey),
@@ -763,7 +763,7 @@ class _CloudSyncSetupDialogState extends State<CloudSyncSetupDialog> {
                   Text(
                     Loc.t('Device ID (share with admin so this device can be approved for branch access)',
                         'ڈیوائس آئی ڈی (ایڈمن کو دیں تاکہ یہ ڈیوائس برانچ رسائی کے لیے منظور ہو سکے)'),
-                    style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+                    style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
                   ),
                   const SizedBox(height: 4),
                   Row(children: [

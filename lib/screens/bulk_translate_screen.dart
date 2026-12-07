@@ -183,30 +183,30 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
                 '${plan.groups.length} item(s): ${plan.productsToRemove} duplicate row(s) will be removed. Stock is added onto the most recently edited row; sale / purchase / return / stock history move to it. Held bills are not changed.',
                 '${plan.groups.length} آئٹم: ${plan.productsToRemove} دوہری قطاریں ہٹیں گی۔ اسٹاک سب سے تازہ ایڈٹ ہوئی قطار پر جمع ہوگا؛ سیل / پرچیز / ریٹرن / اسٹاک ہسٹری اسی پر منتقل ہوگی۔ ہولڈ بلز نہیں بدلتے۔',
               ),
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 12.5),
             ),
             const SizedBox(height: 10),
             for (final g in shown)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(g.keeper.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                  Text(g.keeper.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   Text(
                     '${g.all.length} ${Loc.t('rows', 'قطاریں')} → ${g.keeper.copyWith(stock: g.combinedStock).formatStockBreakdown()}',
-                    style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted),
+                    style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
                   ),
                 ]),
               ),
             if (plan.groups.length > shown.length)
               Text(Loc.t('…and ${plan.groups.length - shown.length} more', '…اور ${plan.groups.length - shown.length} مزید'),
-                  style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
             if (plan.skippedUnitMismatch > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   Loc.t('${plan.skippedUnitMismatch} name match(es) skipped — different unit setup.',
                       '${plan.skippedUnitMismatch} نام ملتے ہیں مگر یونٹ سیٹ اپ مختلف — چھوڑ دیے گئے۔'),
-                  style: TextStyle(fontSize: 12, color: ThemeManager.palette.orange),
+                  style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.orange),
                 ),
               ),
           ]),
@@ -294,7 +294,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
                   'Type the English name once for each Urdu value — it applies to every product using it. For items, you can type more than one English name separated by a comma (e.g. "sugar, chini").',
                   'ہر اردو ویلیو کا English نام ایک بار لکھیں — یہ ہر متعلقہ پروڈکٹ پر لاگو ہوگا۔ آئٹمز کے لیے کاما سے ایک سے زیادہ English نام لکھ سکتے ہیں (مثلاً "sugar, chini")۔',
                 ),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12.5),
               ),
             ]),
           ),
@@ -320,11 +320,11 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
           Row(children: [
             Icon(icon, size: 16, color: ThemeManager.palette.teal),
             const SizedBox(width: 6),
-            Expanded(child: Text(title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
+            Expanded(child: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
           ]),
           Padding(
             padding: const EdgeInsets.only(top: 6, bottom: 14),
-            child: Text(body, style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+            child: Text(body, style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
           ),
           SizedBox(
             width: double.infinity,
@@ -335,7 +335,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _busy ? null : onTap,
-              child: Text(button, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+              child: Text(button, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
           ),
         ]),
@@ -356,8 +356,8 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
           border: Border.all(color: ThemeManager.palette.border, width: 1.4),
         ),
         child: Row(children: [
-          Expanded(child: Text(old, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
-          Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('→', style: TextStyle(fontSize: 15, color: ThemeManager.palette.textMuted))),
+          Expanded(child: Text(old, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('→', style: TextStyle(fontSize: 16, color: ThemeManager.palette.textMuted))),
           Expanded(
             child: TextField(
               controller: c,
@@ -376,7 +376,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(Loc.t('All items tagged', 'تمام آئٹمز ٹیگ ہو گئیں'), style: TextStyle(fontSize: 13.5, color: ThemeManager.palette.textMuted)),
+          Text(Loc.t('All items tagged', 'تمام آئٹمز ٹیگ ہو گئیں'), style: TextStyle(fontSize: 14, color: ThemeManager.palette.textMuted)),
           const SizedBox(width: 6),
           Icon(Icons.check, size: 16, color: ThemeManager.palette.teal),
         ]),
@@ -386,7 +386,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text('${done + 1} ${Loc.t('of', 'از')} $_untaggedTotal', style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+        child: Text('${done + 1} ${Loc.t('of', 'از')} $_untaggedTotal', style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
       ),
       Container(
         padding: const EdgeInsets.all(18),
@@ -396,7 +396,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
           border: Border.all(color: ThemeManager.palette.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_untaggedQueue.first, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          Text(_untaggedQueue.first, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
           const SizedBox(height: 12),
           TextField(
             controller: _itemTag,
@@ -424,7 +424,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
               ),
               onPressed: _busy ? null : _saveItemAndAdvance,
               icon: const Icon(Icons.save, size: 18),
-              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+              label: Text(Loc.t('SAVE & NEXT', 'محفوظ کریں اور اگلا'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
           ),
         ]),
@@ -500,7 +500,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
                   ),
                   onPressed: _busy ? null : _saveAll,
                   icon: const Icon(Icons.save, size: 18),
-                  label: Text(Loc.t('SAVE TRANSLATIONS', 'ترجمے محفوظ کریں'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+                  label: Text(Loc.t('SAVE TRANSLATIONS', 'ترجمے محفوظ کریں'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ),
           ],

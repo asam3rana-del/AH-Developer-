@@ -52,6 +52,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 10),
               _laterStrip(p),
             ],
+            if (_drift > 0) ...[
+              const SizedBox(height: 10),
+              _driftStrip(p),
+            ],
             const SizedBox(height: 22),
             _homeLabel(p, Loc.t('QUICK ACTIONS', 'فوری کام')),
             const SizedBox(height: 12),
@@ -121,7 +125,7 @@ extension _DashboardHome on _DashboardScreenState {
           const SizedBox(height: 4),
           Text(
             '${_dateLine(DateTime.now())}${roleLabel.isEmpty ? '' : '  ·  $roleLabel'}',
-            style: TextStyle(fontSize: 12, color: p.textMuted),
+            style: TextStyle(fontSize: 12.5, color: p.textMuted),
           ),
         ]),
       ),
@@ -250,7 +254,7 @@ extension _DashboardHome on _DashboardScreenState {
             }),
             icon: Icon(allShown ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 16),
             label: Text(allShown ? Loc.t('Hide all', 'سب چھپاؤ') : Loc.t('Show all', 'سب دکھاؤ'),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           ),
       ]),
       const SizedBox(height: 10),
@@ -343,7 +347,7 @@ extension _DashboardHome on _DashboardScreenState {
                 child: Text(
                   hidden ? 'Rs ••••' : rsText(value),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: hidden ? p.textMuted : valueColor,
                   ),
@@ -387,10 +391,10 @@ extension _DashboardHome on _DashboardScreenState {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(Loc.t('New Sale', 'نئی سیل'),
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: fg)),
+                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: fg)),
                   const SizedBox(height: 2),
                   Text(Loc.t('Long press: Quick Sale', 'دیر تک دبائیں: کوئیک سیل'),
-                      style: TextStyle(fontSize: 12, color: fg.withValues(alpha: 0.75))),
+                      style: TextStyle(fontSize: 12.5, color: fg.withValues(alpha: 0.75))),
                 ]),
               ),
               Icon(Icons.add_rounded, color: fg, size: 26),
@@ -424,13 +428,13 @@ extension _DashboardHome on _DashboardScreenState {
                   Row(children: [
                     Expanded(
                       child: Text(Loc.t("Today's collection", 'آج کی وصولی'),
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: p.textDark)),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: p.textDark)),
                     ),
                     Text(
                       w.total == 0
                           ? Loc.t('Nothing due', 'کچھ نہیں')
                           : '${w.done} / ${w.total} ${Loc.t('parties', 'پارٹیاں')}',
-                      style: TextStyle(fontSize: 12, color: p.textMuted),
+                      style: TextStyle(fontSize: 12.5, color: p.textMuted),
                     ),
                     Icon(_wasooliOpen ? Icons.expand_less : Icons.expand_more, size: 20, color: p.textMuted),
                   ]),
@@ -483,6 +487,39 @@ extension _DashboardHome on _DashboardScreenState {
     );
   }
 
+  /// Admin: kuch parties ka STORED balance asal ledger (bills + payments) se farq. Screens par baqaya ledger se hi
+  /// dikhta hai (sahi), lekin stored number sync / purane hisaab mein jata hai — ek tap mein theek.
+  Widget _driftStrip(AppPalette p) => Material(
+        color: p.flatCoralBg,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          child: Row(children: [
+            Icon(Icons.rule, color: p.flatCoralFg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                Loc.t('Balance check: $_drift part(ies) need fixing', 'حساب چیک: $_drift پارٹی کا بیلنس ٹھیک کرنا ہے'),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: p.flatCoralFg),
+              ),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: p.flatCoralFg, minimumSize: const Size(64, 44)),
+              onPressed: () async {
+                try {
+                  final r = await PartyRepository.instance.recalculateBalances();
+                  _toast(Loc.t('Fixed: ${r.customersFixed + r.suppliersFixed}', 'ٹھیک ہو گئے: ${r.customersFixed + r.suppliersFixed}'));
+                } catch (e) {
+                  _toast('$e');
+                }
+                await _refresh();
+              },
+              child: Text(Loc.t('Fix', 'ٹھیک کریں'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ]),
+        ),
+      );
+
   /// Customers ka "baad mein dena" maal baqi — bhoolna nahi (tap => list).
   Widget _laterStrip(AppPalette p) => Material(
         color: p.flatAmberBg,
@@ -510,7 +547,7 @@ extension _DashboardHome on _DashboardScreenState {
   // ─────────────────────────────── fauri kaam
 
   Widget _homeTile(AppPalette p, _Action a) {
-    final iconBg = p.premium ? const Color(0xFF1A2133) : a.bg;
+    final iconBg = p.premium ? p.accentSoft : a.bg;
     final iconFg = p.premium ? p.accent : a.fg;
     final edge = p.border;
     return Material(
@@ -556,7 +593,7 @@ extension _DashboardHome on _DashboardScreenState {
                   a.badge > 99 ? '99+' : '${a.badge}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w800,
                     color: p.premium ? p.onAccent : Colors.white,
                   ),
@@ -581,7 +618,7 @@ extension _DashboardHome on _DashboardScreenState {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: p.premium ? const Color(0xFF1A2133) : a.bg,
+                  color: p.premium ? p.accentSoft : a.bg,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(a.icon, size: 19, color: p.premium ? p.accent : a.fg),

@@ -14,19 +14,18 @@ void main() {
     expect(c.red, greaterThan(0x0F));
   });
 
-  test('palette follows theme mode (light / dark / premium)', () {
+  test('palette follows theme mode (light / dark — dono premium)', () {
     ThemeManager.mode.value = ThemeManager.lightMode;
     expect(ThemeManager.palette.bg, ThemeManager.light.bg);
+    expect(ThemeManager.palette.premium, isTrue);
     ThemeManager.mode.value = ThemeManager.darkMode;
     expect(ThemeManager.palette.bg, ThemeManager.dark.bg);
-    ThemeManager.mode.value = ThemeManager.premiumMode;
-    expect(ThemeManager.palette.bg, ThemeManager.premium.bg);
     expect(ThemeManager.palette.premium, isTrue);
     ThemeManager.mode.value = ThemeManager.lightMode;
   });
 
   test('migrated palette: dark mode ke text/icon rang card par dikhte hain', () {
-    for (final pal in [ThemeManager.light, ThemeManager.dark, ThemeManager.premium]) {
+    for (final pal in [ThemeManager.light, ThemeManager.dark]) {
       expect(pal.navyInk, isNot(pal.cardWhite));
       expect(pal.textMuted, isNot(pal.cardWhite));
     }

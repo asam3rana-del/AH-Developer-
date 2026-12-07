@@ -10,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
+import 'package:ah_developer_kiryana_store/screens/galla_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/supplier_performance_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/daily_report_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/amanat_loan_screen.dart';
@@ -85,7 +86,7 @@ void main() {
   /// Screen kholo, DB ke async kaam ko asal waqt do, phir dekho koi exception to nahi aaya.
   /// [widthDp]: chhota phone 360, aam 415, tablet / PC 1280.
   Future<void> openScreen(WidgetTester tester, Widget screen, {double widthDp = 415, bool premium = false}) async {
-    ThemeManager.mode.value = premium ? ThemeManager.premiumMode : ThemeManager.lightMode;
+    ThemeManager.mode.value = premium ? ThemeManager.darkMode : ThemeManager.lightMode;
     addTearDown(() => ThemeManager.mode.value = ThemeManager.lightMode);
     tester.view.devicePixelRatio = 2.6;
     tester.view.physicalSize = Size(widthDp * 2.6, (widthDp < 700 ? 900 : 800) * 2.6);
@@ -158,6 +159,8 @@ void main() {
   testWidgets('Wasooli (Collections)', (t) => openScreen(t, const CollectionHubScreen()));
   testWidgets('Wasooli shuru karo (ek ek party)', (t) => openScreen(t, const WasooliRunScreen()));
   testWidgets('Day book', (t) => openScreen(t, const DayBookScreen()));
+  testWidgets('Galla (Cash + Register + Day book tabs)', (t) => openScreen(t, const GallaScreen()));
+  testWidgets('Galla: Cash tab se', (t) => openScreen(t, const GallaScreen(initial: GallaTab.cash)));
   testWidgets('Payments report', (t) => openScreen(t, const PaymentsScreen()));
   testWidgets('Amanat / Qarz', (t) => openScreen(t, const AmanatLoanScreen()));
 }

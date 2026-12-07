@@ -429,7 +429,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
             width: double.maxFinite,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: _p.bg, borderRadius: BorderRadius.circular(8)),
-            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            child: Text(text, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           ),
         ),
         actions: [
@@ -472,7 +472,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
         backgroundColor: _p.navy,
         foregroundColor: Colors.white,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(Loc.t('Purchase History', 'خریداری کی تاریخ'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(Loc.t('Purchase History', 'خریداری کی تاریخ'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           Text(Loc.t('All supplier bills', 'تمام سپلائر بلز'), style: TextStyle(fontSize: 11.5, color: _p.headerSubtitleColor)),
         ]),
         actions: [
@@ -546,7 +546,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
             child: TextField(
               controller: _search,
               onChanged: (v) => setState(() => _query = v),
-              style: TextStyle(fontSize: 14.5, color: _p.textDark),
+              style: TextStyle(fontSize: 14, color: _p.textDark),
               decoration: InputDecoration(
                 hintText: Loc.t('Search supplier, item or bill no.…', 'سپلائر، آئٹم یا بل نمبر تلاش کریں…'),
                 hintStyle: TextStyle(color: _p.textMuted),
@@ -581,7 +581,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Row(children: [
-                  Flexible(child: Text(r.supplierName, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _p.textDark))),
+                  Flexible(child: Text(r.supplierName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark))),
                   if (r.isActive)
                     Container(
                       margin: const EdgeInsets.only(left: 10),
@@ -606,7 +606,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
               ),
               const SizedBox(height: 10),
               Row(children: [
-                Text(_rs(r.total), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: r.isReturned ? _p.red : _p.textDark)),
+                Text(_rs(r.total), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: r.isReturned ? _p.red : _p.textDark)),
                 const Spacer(),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -616,7 +616,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
               const SizedBox(height: 4),
               // Paid bill par "Balance: Rs 0" jagah gherta tha — ab sirf baqaya ho to "Due".
               if (r.isActive && duePill)
-                Text('${Loc.t('Due', 'باقی')}: ${_rs(due)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _p.red)),
+                Text('${Loc.t('Due', 'باقی')}: ${_rs(due)}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.red)),
               if (r.isActive)
                 Align(
                   alignment: Alignment.centerRight,
@@ -667,7 +667,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
     if (items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        child: Text(Loc.t('No items on this purchase.', 'اس خریداری میں کوئی آئٹم نہیں۔'), style: TextStyle(fontSize: 12, color: _p.textMuted)),
+        child: Text(Loc.t('No items on this purchase.', 'اس خریداری میں کوئی آئٹم نہیں۔'), style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
       );
     }
     final itemsTotal = items.fold<double>(0.0, (a, i) => a + i.amount);
@@ -689,7 +689,7 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 24, child: Text('${i + 1}.', style: TextStyle(fontSize: 12, color: _p.textMuted))),
+              SizedBox(width: 24, child: Text('${i + 1}.', style: TextStyle(fontSize: 12.5, color: _p.textMuted))),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(lines[i].name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),

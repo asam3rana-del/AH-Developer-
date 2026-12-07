@@ -19,6 +19,7 @@ import '../widgets/premium_header.dart';
 import '../widgets/slip_share.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// "Aaj ke Bills" — ek din ki saari alag alag (Quick Sale) sales har customer ke ek bill ki tarah,
 /// saath mein pichla balance aur aaj ka balance. Sales/stock/balance ko koi tabdeeli nahi: sirf dikhana,
@@ -273,7 +274,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                 child: Text(
                   '${_isToday ? '${Loc.t('Today', 'آج')} • ' : ''}${_dateFmt.format(_day)}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _p.textDark),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark),
                 ),
               ),
             ),
@@ -301,15 +302,15 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
         child: Column(children: [
           Text(label, style: TextStyle(fontSize: 11.5, color: _p.textMuted)),
           const SizedBox(height: 3),
-          Text(value, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: color)),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: color)),
         ]),
       );
 
   Widget _kv(String k, String v, {Color? color, bool bold = false}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2.5),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(k, style: TextStyle(fontSize: 13, color: _p.textMuted, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
-          Text(v, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: color ?? _p.textDark)),
+          Text(k, style: TextStyle(fontSize: 12.5, color: _p.textMuted, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
+          Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: color ?? _p.textDark)),
         ]),
       );
 
@@ -331,7 +332,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                 PartyAvatar(isCustomer: true, partyId: r.id, name: r.name, radius: 18),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(r.name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _p.textDark)),
+                  child: Text(r.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
                 ),
                 if (_sent.contains(r.id))
                   Padding(
@@ -342,7 +343,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                       Text(Loc.t('PDF sent', 'پی ڈی ایف بھیجی'), style: TextStyle(fontSize: 11.5, color: _p.flatTealFg)),
                     ]),
                   ),
-                Text('${r.billCount} ${Loc.t('bills', 'بلز')}', style: TextStyle(fontSize: 12, color: _p.textMuted)),
+                Text('${r.billCount} ${Loc.t('bills', 'بلز')}', style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
               ]),
               const SizedBox(height: 8),
               _kv(Loc.t('Previous balance', 'پچھلا بیلنس'), _rs(r.previousBalance), color: _balColor(r.previousBalance)),
@@ -358,10 +359,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
 
   // ---- Daily Rent ------------------------------------------------------------------------
 
-  void _toast(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
+  void _toast(String m) => AppToast.show(context, m);
 
   Future<void> _billOff(String invoice) async {
     try {
@@ -466,7 +464,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                 Padding(
                   padding: const EdgeInsets.only(left: 8, top: 8),
                   child: Text(Loc.t('Returned', 'واپسی'),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _p.red)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.red)),
                 ),
                 for (final r in b.returned)
                   Padding(
@@ -478,13 +476,13 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                           Text(r.product,
                               textAlign: TextAlign.left,
                               textDirection: _hasRtl(r.product) ? TextDirection.rtl : TextDirection.ltr,
-                              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _p.red)),
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _p.red)),
                           Text('${formatQty(r.qty)}${r.unit.isEmpty ? '' : ' ${r.unit}'}',
                               textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12.5, color: _p.red)),
                         ]),
                       ),
                       const SizedBox(width: 8),
-                      Text('- ${r.amount.round()}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _p.red)),
+                      Text('- ${r.amount.round()}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _p.red)),
                     ]),
                   ),
                 Padding(
@@ -492,7 +490,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                   child: Row(children: [
                     Expanded(
                         child: Text(Loc.t('Net bill', 'نیٹ بل'),
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark))),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark))),
                     Text(_rs(b.total), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.flatBlueFg)),
                   ]),
                 ),
@@ -593,10 +591,7 @@ class _RentSheetState extends State<_RentSheet> {
     });
   }
 
-  void _toast(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
+  void _toast(String m) => AppToast.show(context, m);
 
   Future<void> _edit({RentConfig? existing}) async {
     final customers = await CustomerRepository.instance.listAll();

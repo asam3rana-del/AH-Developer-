@@ -1,5 +1,6 @@
 
 import 'app_database.dart';
+import 'read_scope.dart';
 import '../models/misc_entities.dart' show CashTransaction;
 import '../sync/device_tag.dart';
 import '../models/party.dart';
@@ -564,7 +565,10 @@ class DueRemindersRepository {
 
   /// SaleDao.dueSales(): customer nahi to 'Walk-in'. Party Dashboard ke "Receivable" se mel: customer ke
   /// bills + bina bill ka balance, aur supplier jinhe dukaan ne advance de rakha hai (closing < 0).
-  Future<List<DueBill>> dueSales() async {
+  /// [ReadScope] ke andar ek hi dafa (Dashboard: Wasooli + Aaj ka kaam + party list teeno yahi maangte the).
+  Future<List<DueBill>> dueSales() async => List.of(await ReadScope.memo('dueSales', _dueSales));
+
+  Future<List<DueBill>> _dueSales() async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
       SELECT s.invoice AS id, s.customerId AS partyId,

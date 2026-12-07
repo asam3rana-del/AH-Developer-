@@ -194,7 +194,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 2, bottom: 16),
                       child: Text(DateFormat('dd MMM yyyy').format(DateTime.now()),
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.textMuted)),
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.textMuted)),
                     ),
                     if (today.register == null)
                       _notOpened(p)
@@ -241,9 +241,9 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(Loc.t('Cash Register', 'کیش رجسٹر'),
-                style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             Text(Loc.t('Daily till open & close', 'روزانہ کیش رجسٹر کھولنا / بند کرنا'),
-                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
           ]),
         ),
       ]),
@@ -266,7 +266,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
 
   Widget _sectionLabel(AppPalette p, String t) => Padding(
         padding: const EdgeInsets.only(bottom: 14),
-        child: Text(t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: p.textDark)),
+        child: Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
       );
 
   Widget _badge(String text, Color color) => Padding(
@@ -274,15 +274,15 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
-          child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+          child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
         ),
       );
 
   Widget _statRow(AppPalette p, String label, String value, [Color? valueColor]) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: p.textMuted))),
-          Text(value, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: valueColor ?? p.textDark)),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: p.textMuted))),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: valueColor ?? p.textDark)),
         ]),
       );
 
@@ -347,7 +347,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 14),
           child: Text(Loc.t('Carried forward from last closing', 'پچھلی بندش سے منتقل شدہ'),
-              style: TextStyle(fontSize: 11, color: p.textMuted)),
+              style: TextStyle(fontSize: 11.5, color: p.textMuted)),
         ),
       _btn(Loc.t('OPEN REGISTER', 'رجسٹر کھولیں'), p.flatTealFg, _open),
     ]);
@@ -383,7 +383,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
               Icon(Icons.edit, size: 13, color: p.teal),
               const SizedBox(width: 6),
               Text(Loc.t('Edit opening balance', 'ابتدائی بیلنس میں ترمیم کریں'),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.teal)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.teal)),
             ]),
           ),
         ),
@@ -397,7 +397,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
           padding: const EdgeInsets.only(left: 2, bottom: 14),
           child: Text(
               Loc.t("Enter actual counted amounts to close today's register", 'بند کرنے کے لیے اصل گنی گئی رقم درج کریں'),
-              style: TextStyle(fontSize: 12, color: p.textMuted)),
+              style: TextStyle(fontSize: 12.5, color: p.textMuted)),
         ),
         _field(p, _countCash, Loc.t('Counted Cash', 'گنا گیا کیش')),
         const SizedBox(height: 14),
@@ -443,7 +443,7 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
       decoration: _cardDeco(p, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(r.date, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: p.textDark))),
+          Expanded(child: Text(r.date, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark))),
           Text(diffText, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: diffColor)),
         ]),
         const SizedBox(height: 4),

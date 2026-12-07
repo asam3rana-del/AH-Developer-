@@ -127,7 +127,7 @@ class _ExpiryClaimScreenState extends State<ExpiryClaimScreen> {
                           Loc.t(
                               'Pending amount = what the supplier should return (value − cut). Stock already removed.',
                               'باقی رقم = سپلائر سے جو ملنا ہے (قیمت − کٹوتی)۔ اسٹاک پہلے ہی نکال دیا گیا۔'),
-                          style: TextStyle(fontSize: 12, color: p.textMuted),
+                          style: TextStyle(fontSize: 12.5, color: p.textMuted),
                         ),
                         const SizedBox(height: 8),
                         SegmentedButton<bool>(
@@ -167,7 +167,7 @@ class _ExpiryClaimScreenState extends State<ExpiryClaimScreen> {
           Text(label, style: TextStyle(color: p.textMuted, fontSize: 12.5, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color ?? p.textDark)),
-          if (sub != null) Text(sub, style: TextStyle(fontSize: 12, color: p.textMuted)),
+          if (sub != null) Text(sub, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
         ]),
       );
 
@@ -270,7 +270,7 @@ class _NewClaimSheetState extends State<_NewClaimSheet> {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(Loc.t('New expiry claim', 'نیا ایکسپائری کلیم'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           Autocomplete<Product>(
             displayStringForOption: (x) => x.name,
@@ -303,7 +303,7 @@ class _NewClaimSheetState extends State<_NewClaimSheet> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text('${Loc.t('In stock', 'اسٹاک')}: ${p.formatStockBreakdown()}',
-                  style: TextStyle(fontSize: 12, color: pal.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: pal.textMuted)),
             ),
           const SizedBox(height: 12),
           TextField(
@@ -429,7 +429,7 @@ class _SettleSheetState extends State<_SettleSheet> {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${Loc.t('Settle', 'مکمل کریں')}: ${c.productName}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text('${Loc.t('To receive', 'ملنا ہے')}: ${_rs(c.expected)}  (${_q(c.qty)} ${c.unit})'),
           const SizedBox(height: 12),
@@ -468,7 +468,7 @@ class _SettleSheetState extends State<_SettleSheet> {
             Text(
               Loc.t('Supplier cut it from his bill instead of paying cash? Untick this, then in the supplier\'s account use "Adjust balance (no cash)".',
                   'سپلائر نے کیش نہیں دیا بلکہ اپنے بل میں کاٹا؟ یہ ٹک ہٹائیں، پھر سپلائر کے کھاتے میں "بقایا ایڈجسٹ کریں (بغیر کیش)"۔'),
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12.5),
             ),
           ],
           if (_how == _How.nothing)

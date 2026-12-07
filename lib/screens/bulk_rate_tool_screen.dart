@@ -214,7 +214,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
               Text(
                 Loc.t('Set (or remove) bulk rate, or set Shopkeeper rate (Wholesale minus %), on many products at once. Preview first, then confirm.',
                     'کئی پروڈکٹس پر ایک ساتھ بلک ریٹ لگائیں/ہٹائیں یا دکاندار ریٹ (ہول سیل منفی ٪) لگائیں۔ پہلے پریویو، پھر تصدیق۔'),
-                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12),
+                style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 12.5),
               ),
             ]),
           ),
@@ -229,12 +229,12 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.product.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.textDark)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.textDark)),
             Text(
                 _clearMode
                     ? '${Loc.t('Now', 'ابھی')}: ${_n(r.oldBulkPrice)} @ ${_n(r.oldMinQty)}+'
                     : '${Loc.t('Rate', 'ریٹ')} ${_n(r.baseRate)}  →  ${_n(r.newBulkPrice)}  (${_n(r.newMinQty)}+)',
-                style: TextStyle(fontSize: 12, color: p.textMuted)),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
           ]),
         ),
         if (!_clearMode && r.oldBulkPrice > 0)
@@ -251,9 +251,9 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.product.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.textDark)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.textDark)),
             Text('${Loc.t('Wholesale', 'ہول سیل')} ${_n(r.baseRate)}  →  ${Loc.t('Shopkeeper', 'دکاندار')} ${_n(r.newRate)}',
-                style: TextStyle(fontSize: 12, color: p.textMuted)),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             if (r.belowCost)
               Text('⚠ ${Loc.t('below cost', 'لاگت سے کم')} (${_n(r.product.cost)})',
                   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: p.red)),
@@ -290,7 +290,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
                 if (plan.skippedAlreadySet > 0) Loc.t('${plan.skippedAlreadySet} skipped (shopkeeper rate already set)', '${plan.skippedAlreadySet} چھوڑی (دکاندار ریٹ پہلے سے سیٹ)'),
                 if (plan.skippedInvalid > 0) Loc.t('${plan.skippedInvalid} skipped (rate would be 0 or not lower)', '${plan.skippedInvalid} چھوڑی (ریٹ 0 یا کم نہیں)'),
               ].join(' • '),
-              style: TextStyle(fontSize: 12, color: p.textMuted),
+              style: TextStyle(fontSize: 12.5, color: p.textMuted),
             ),
           ),
         if (inputReady && plan.belowCostCount > 0)
@@ -308,7 +308,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(Loc.t('…and ${plan.rows.length - 60} more', '…اور ${plan.rows.length - 60} مزید'),
-                  style: TextStyle(fontSize: 12, color: p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             ),
         ],
         const SizedBox(height: 14),
@@ -323,7 +323,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
             onPressed: (_saving || !inputReady || plan.rows.isEmpty) ? null : () => _applyShopkeeper(plan),
             icon: const Icon(Icons.check, size: 18),
             label: Text(Loc.t('SET SHOPKEEPER RATES', 'دکاندار ریٹ لگائیں'),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           ),
         ),
       ]),
@@ -396,14 +396,14 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
                         _shopkeeperMode
                             ? Loc.t('Only products without shopkeeper rate', 'صرف جن کا دکاندار ریٹ سیٹ نہیں')
                             : Loc.t('Only products without bulk rate', 'صرف جن کا بلک ریٹ سیٹ نہیں'),
-                        style: TextStyle(fontSize: 13, color: p.textDark)),
+                        style: TextStyle(fontSize: 12.5, color: p.textDark)),
                     value: _onlyUnset,
                     onChanged: (v) => setState(() => _onlyUnset = v),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,
-                    title: Text(Loc.t('Round to whole rupee', 'پورے روپے تک راؤنڈ'), style: TextStyle(fontSize: 13, color: p.textDark)),
+                    title: Text(Loc.t('Round to whole rupee', 'پورے روپے تک راؤنڈ'), style: TextStyle(fontSize: 12.5, color: p.textDark)),
                     value: _roundToRupee,
                     onChanged: (v) => setState(() => _roundToRupee = v),
                   ),
@@ -453,7 +453,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
                         if (plan.skippedAlreadySet > 0) Loc.t('${plan.skippedAlreadySet} skipped (bulk already set)', '${plan.skippedAlreadySet} چھوڑی (بلک پہلے سے سیٹ)'),
                         if (plan.skippedInvalid > 0) Loc.t('${plan.skippedInvalid} skipped (bulk rate would be 0 or not lower)', '${plan.skippedInvalid} چھوڑی (بلک ریٹ 0 یا کم نہیں)'),
                       ].join(' • '),
-                      style: TextStyle(fontSize: 12, color: p.textMuted),
+                      style: TextStyle(fontSize: 12.5, color: p.textMuted),
                     ),
                   ),
                 if (inputReady) ...[
@@ -463,7 +463,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(Loc.t('…and ${plan.rows.length - 60} more', '…اور ${plan.rows.length - 60} مزید'),
-                          style: TextStyle(fontSize: 12, color: p.textMuted)),
+                          style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                     ),
                 ],
                 const SizedBox(height: 14),
@@ -479,7 +479,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
                     icon: Icon(_clearMode ? Icons.delete_outline : Icons.check, size: 18),
                     label: Text(
                         _clearMode ? Loc.t('REMOVE BULK RATES', 'بلک ریٹ ہٹائیں') : Loc.t('APPLY TO ALL', 'سب پر لگائیں'),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   ),
                 ),
               ]),

@@ -141,7 +141,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _p.cardWhite,
         title: Text(Loc.t('Confirm Stock Take', 'اسٹاک گنتی کی تصدیق کریں'), style: TextStyle(color: _p.textDark)),
-        content: SingleChildScrollView(child: Text(summary, style: TextStyle(fontSize: 13.5, color: _p.textDark))),
+        content: SingleChildScrollView(child: Text(summary, style: TextStyle(fontSize: 14, color: _p.textDark))),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(Loc.t('Cancel', 'منسوخ'))),
           TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(Loc.t('Confirm & Save', 'تصدیق کریں'))),
@@ -212,7 +212,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
       ),
       Expanded(
         child: filtered.isEmpty
-            ? Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 13, color: p.textMuted)))
+            ? Center(child: Text(Loc.t('No items found', 'کوئی آئٹم نہیں ملا'), style: TextStyle(fontSize: 12.5, color: p.textMuted)))
             : ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -243,7 +243,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: p.textDark)),
               const SizedBox(height: 4),
               Text(Loc.t('Physical count vs system stock', 'اصل گنتی بمقابلہ سسٹم اسٹاک'),
-                  style: TextStyle(fontSize: 11, color: p.textMuted)),
+                  style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ]),
           ),
         ]),
@@ -259,7 +259,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 14.5, color: p.textDark),
+              style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
@@ -283,9 +283,9 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
             Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
             const SizedBox(height: 3),
             Text('${Loc.t('System: ', 'سسٹم: ')}${pr.formatStockBreakdown()}',
-                style: TextStyle(fontSize: 12, color: p.textMuted)),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             const SizedBox(height: 2),
-            Text(Loc.t('Count in $unit', 'گنتی $unit میں'), style: TextStyle(fontSize: 11, color: p.textMuted)),
+            Text(Loc.t('Count in $unit', 'گنتی $unit میں'), style: TextStyle(fontSize: 11.5, color: p.textMuted)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -344,7 +344,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
               child: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(Loc.t('Review & Save Stock Take', 'جائزہ لیں اور محفوظ کریں'),
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white)),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
             ),
           ),
         ]),

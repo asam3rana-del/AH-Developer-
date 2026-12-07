@@ -316,7 +316,7 @@ extension _PurchaseDialogs on _PurchaseScreenState {
               children: [
                 Text(
                   Loc.t('Bill Total: Rs ${billTotal.round()}', 'بل کل: Rs ${billTotal.round()}'),
-                  style: TextStyle(fontSize: 13, color: ThemeManager.palette.textMuted),
+                  style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
                 ),
                 const SizedBox(height: 8),
                 for (var i = 0; i < amountCtrls.length; i++)

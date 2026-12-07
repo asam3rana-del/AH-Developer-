@@ -150,9 +150,9 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(Loc.t('Shop Rents', 'دکانوں کا کرایہ'),
-                style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
             Text(Loc.t('Monthly rent, advance & landlords', 'ماہانہ کرایہ، ایڈوانس اور مالک'),
-                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
           ]),
         ),
         IconButton(
@@ -176,7 +176,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
         padding: const EdgeInsets.all(12),
         decoration: _card(p, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: p.textMuted)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: p.textMuted)),
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -217,7 +217,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(shop.shopName, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold, color: p.textDark)),
+                Text(shop.shopName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
                 const SizedBox(height: 2),
                 Text(
                   [
@@ -250,7 +250,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
                       style: TextStyle(fontSize: 12.5, color: p.textDark),
                     ),
                   ),
-                  Text(_rs(d.due), style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: p.red)),
+                  Text(_rs(d.due), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.red)),
                 ]),
               ),
           ],
@@ -268,7 +268,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
                     child: Text(
                       Loc.t('Rent has not changed for a year — time to review it. Tap to change.',
                           'کرایہ ایک سال سے وہی ہے — اب بدلنے کا وقت ہے۔ بدلنے کے لیے دبائیں۔'),
-                      style: TextStyle(fontSize: 12, color: p.flatAmberFg, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 12.5, color: p.flatAmberFg, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ]),
@@ -449,7 +449,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
                 value: auto,
                 onChanged: (v) => setD(() => auto = v),
                 title: Text(Loc.t('Deduct new rent from advance automatically', 'نیا کرایہ ایڈوانس سے خود کاٹیں'),
-                    style: const TextStyle(fontSize: 13.5)),
+                    style: const TextStyle(fontSize: 14)),
               ),
               TextField(controller: note, decoration: _deco(p, Loc.t('Note (optional)', 'نوٹ (اختیاری)'))),
             ]),
@@ -654,7 +654,7 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
               ]),
               const SizedBox(height: 6),
               Text(Loc.t('Past months stay as they were.', 'پچھلے مہینے ویسے ہی رہیں گے۔'),
-                  style: TextStyle(fontSize: 12, color: p.textMuted)),
+                  style: TextStyle(fontSize: 12.5, color: p.textMuted)),
             ]),
           ),
           actions: [
@@ -929,7 +929,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                     style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark, fontSize: 12.5)),
               ]),
               const SizedBox(height: 4),
-              Text(Loc.t('Rent / Paid / Due', 'کرایہ / ادا / باقی'), style: TextStyle(fontSize: 11, color: p.textMuted)),
+              Text(Loc.t('Rent / Paid / Due', 'کرایہ / ادا / باقی'), style: TextStyle(fontSize: 11.5, color: p.textMuted)),
             ],
           ]),
         ),

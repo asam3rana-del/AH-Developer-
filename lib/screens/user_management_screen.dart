@@ -246,7 +246,7 @@ class _UserManagementBodyState extends State<_UserManagementBody> {
             title: Text(Loc.t(d.en, d.ur)),
             subtitle: isDefault
                 ? null
-                : Text(Loc.t('Custom', 'کسٹم'), style: TextStyle(color: ThemeManager.palette.blue, fontSize: 11)),
+                : Text(Loc.t('Custom', 'کسٹم'), style: TextStyle(color: ThemeManager.palette.blue, fontSize: 11.5)),
             value: values[d.key] ?? false,
             onChanged: (v) => setD(() => values[d.key] = v),
           ));
@@ -374,14 +374,14 @@ class _UserManagementBodyState extends State<_UserManagementBody> {
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${u.displayName}  (${u.username})', style: const TextStyle(fontWeight: FontWeight.bold)),
-                if (u.phone.isNotEmpty) Text(u.phone, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12)),
+                if (u.phone.isNotEmpty) Text(u.phone, style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 8, children: [
-                  Chip(label: Text(u.role[0].toUpperCase() + u.role.substring(1)), labelStyle: TextStyle(color: _roleColor(u.role), fontSize: 11)),
+                  Chip(label: Text(u.role[0].toUpperCase() + u.role.substring(1)), labelStyle: TextStyle(color: _roleColor(u.role), fontSize: 11.5)),
                   if (u.permissions.isNotEmpty)
-                    Chip(label: Text(Loc.t('Custom access', 'کسٹم رسائی')), labelStyle: TextStyle(color: ThemeManager.palette.blue, fontSize: 11)),
+                    Chip(label: Text(Loc.t('Custom access', 'کسٹم رسائی')), labelStyle: TextStyle(color: ThemeManager.palette.blue, fontSize: 11.5)),
                   Chip(label: Text(u.active ? Loc.t('Active', 'فعال') : Loc.t('Inactive', 'غیر فعال')),
-                      labelStyle: TextStyle(color: u.active ? ThemeManager.palette.teal : ThemeManager.palette.textMuted, fontSize: 11)),
+                      labelStyle: TextStyle(color: u.active ? ThemeManager.palette.teal : ThemeManager.palette.textMuted, fontSize: 11.5)),
                 ]),
                 Wrap(spacing: 8, children: [
                   TextButton.icon(onPressed: () => _resetPassword(u), icon: const Icon(Icons.key, size: 16), label: Text(Loc.t('Reset PW', 'پاس ورڈ ری سیٹ'))),

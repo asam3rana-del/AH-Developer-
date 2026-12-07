@@ -61,7 +61,7 @@ extension _PurchaseUi on _PurchaseScreenState {
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 220),
         onChanged: onChanged,
         onSubmitted: (_) => onSubmitted?.call(),
-        style: TextStyle(fontSize: 15.5, color: ThemeManager.palette.textDark),
+        style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(color: ThemeManager.palette.textMuted),
@@ -98,7 +98,7 @@ extension _PurchaseUi on _PurchaseScreenState {
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: vPad),
             child: Center(
-              child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5)),
+              child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5)),
             ),
           ),
         ),
@@ -140,7 +140,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
                 child: Text(Loc.t('History', 'ہسٹری'),
-                    style: const TextStyle(color: _kBlue, fontWeight: FontWeight.bold, fontSize: 13.5)),
+                    style: const TextStyle(color: _kBlue, fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ),
             const SizedBox(width: 8),
@@ -300,10 +300,10 @@ extension _PurchaseUi on _PurchaseScreenState {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('📅  ', style: TextStyle(fontSize: 13)),
+                const Text('📅  ', style: TextStyle(fontSize: 12.5)),
                 Text(DateFormat('dd/MM/yyyy').format(_purchaseDate),
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
-                const Text('  ›', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _kGreen)),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                Text('  ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kGreenText)),
               ],
             ),
           ),
@@ -316,7 +316,7 @@ extension _PurchaseUi on _PurchaseScreenState {
   Widget _buildFirmCard() {
     final bal = _supplierBalance;
     var balColor = ThemeManager.palette.textMuted;
-    if (bal != null && bal.abs() > 0.009) balColor = bal > 0 ? ThemeManager.palette.red : _kGreen;
+    if (bal != null && bal.abs() > 0.009) balColor = bal > 0 ? ThemeManager.palette.red : _kGreenText;
     return _kCard(
       child: Row(
         children: [
@@ -326,7 +326,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               children: [
                 _kLabel(Loc.t('Firm Name', 'فرم کا نام'), size: 9.5),
                 Text(_firmName,
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
               ],
             ),
           ),
@@ -456,7 +456,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                     controller: controller,
                     focusNode: focusNode,
                     textInputAction: TextInputAction.next,
-                    style: TextStyle(fontSize: 15.5, color: ThemeManager.palette.textDark),
+                    style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark),
                     onChanged: (v) {
                       _refreshSupplierBalance(v);
                       _saveDraftSoon();
@@ -540,7 +540,7 @@ extension _PurchaseUi on _PurchaseScreenState {
     return Padding(
       padding: const EdgeInsets.only(top: 6, left: 4),
       child: Text(text,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: ThemeManager.palette.orange)),
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.orange)),
     );
   }
 
@@ -569,7 +569,7 @@ extension _PurchaseUi on _PurchaseScreenState {
     }
     return Padding(
       padding: const EdgeInsets.only(top: 6, left: 4),
-      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+      child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: color)),
     );
   }
 
@@ -597,7 +597,7 @@ extension _PurchaseUi on _PurchaseScreenState {
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(
               editing ? '✏️  ${Loc.t('Edit Line', 'لائن میں ترمیم')}' : '➕  ${Loc.t('Add Item', 'آئٹم شامل کریں')}',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kGreen),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kGreenText),
             ),
           ),
           _kInner(
@@ -622,7 +622,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                         textDirection: _nameDirection(value.text),
                         textAlign: _nameDirection(value.text) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
                         textInputAction: TextInputAction.next,
-                        style: TextStyle(fontSize: 15.5, color: ThemeManager.palette.textDark),
+                        style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark),
                         // Default "next" focus ko agle button (rate history / +) par le jata tha; focus khud set hota hai.
                         onEditingComplete: () {},
                         onSubmitted: (_) {
@@ -683,7 +683,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               child: Text(
                 'In stock: ${picked.formatStockBreakdown()}'
                 '${_lastPurchaseMainRate > 0 ? '   •   Last purchase: Rs ${picked.fromPrimaryUnitRate(_lastPurchaseMainRate, unitValue).toStringAsFixed(2)} / $unitValue' : ''}',
-                style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted),
+                style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
               ),
             ),
           const SizedBox(height: 10),
@@ -810,7 +810,7 @@ extension _PurchaseUi on _PurchaseScreenState {
             padding: const EdgeInsets.fromLTRB(6, 14, 0, 10),
             child: Text(
               'Total Amount: Rs $lineTotalText',
-              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _kBlue),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _kBlueText),
             ),
           ),
           Row(
@@ -900,7 +900,7 @@ extension _PurchaseUi on _PurchaseScreenState {
     final paid = _effectivePaid;
     final due = (total - paid) < 0 ? 0.0 : (total - paid);
     final split = _splitPayments.isNotEmpty;
-    final dueColor = total <= 0.009 ? _kBlue : (due > 0.009 ? ThemeManager.palette.red : _kGreen);
+    final dueColor = total <= 0.009 ? _kBlueText : (due > 0.009 ? ThemeManager.palette.red : _kGreenText);
 
     Widget summaryCard(String label, String value, Color valueColor, double valueSize) => Container(
           margin: const EdgeInsets.only(bottom: 14),
@@ -914,7 +914,7 @@ extension _PurchaseUi on _PurchaseScreenState {
           child: Row(children: [
             Expanded(
               child: Text(label.toUpperCase(),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: ThemeManager.palette.textMuted)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: ThemeManager.palette.textMuted)),
             ),
             Text(value, style: TextStyle(fontSize: valueSize, fontWeight: FontWeight.bold, color: valueColor)),
           ]),
@@ -924,7 +924,7 @@ extension _PurchaseUi on _PurchaseScreenState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        summaryCard(Loc.t('Total Amount', 'کل رقم'), 'Rs ${_fmtMoney(total)}', _kBlue, 21),
+        summaryCard(Loc.t('Total Amount', 'کل رقم'), 'Rs ${_fmtMoney(total)}', _kBlueText, 21),
         _kCard(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
           child: Column(
@@ -933,7 +933,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               Row(
                 children: [
                   Expanded(child: _kLabel(Loc.t('Paid Amount', 'ادا شدہ رقم'), size: 12)),
-                  const Text('Rs ', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: _kGreen)),
+                  Text('Rs ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kGreenText)),
                   SizedBox(
                     width: 120,
                     child: TextField(
@@ -943,7 +943,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                       textAlign: TextAlign.end,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.done,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _kGreen),
+                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: _kGreenText),
                       onSubmitted: (_) {
                         FocusScope.of(context).unfocus();
                         if (!_saving) _save();
@@ -996,7 +996,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Text(
                         Loc.t('+ Split Payment (multiple methods)', '+ ادائیگی تقسیم کریں (ایک سے زیادہ طریقے)'),
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _kBlue),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _kBlueText),
                       ),
                     ),
                   ),
@@ -1007,7 +1007,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                     Expanded(
                       child: Text(
                         '${Loc.t('Split', 'تقسیم')}: ${splitBreakdown(_splitPayments)}',
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kBlue),
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kBlueText),
                       ),
                     ),
                     TextButton(onPressed: _openSplitPaymentDialog, child: Text(Loc.t('Edit', 'ترمیم'))),
@@ -1025,14 +1025,14 @@ extension _PurchaseUi on _PurchaseScreenState {
                   child: Text(
                       Loc.t('Rs ${_fmtMoney(paid - total)} extra — can go to old balance',
                           'Rs ${_fmtMoney(paid - total)} زیادہ — پرانے کھاتے میں جمع ہو سکتے ہیں'),
-                      style: const TextStyle(color: _kGreen, fontSize: 12, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: _kGreenText, fontSize: 12.5, fontWeight: FontWeight.bold)),
                 ),
               // Kotlin paidWarningText: Paid khali + total > 0.
               if (total > 0 && !split && _paidCtrl.text.trim().isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text('⚠ Paid khali hai - Ye Udhaar me jayega',
-                      style: TextStyle(color: ThemeManager.palette.red, fontSize: 11, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: ThemeManager.palette.red, fontSize: 11.5, fontWeight: FontWeight.bold)),
                 ),
             ],
           ),

@@ -1,5 +1,6 @@
 import '../models/wasooli_plan.dart';
 import 'app_database.dart';
+import 'read_scope.dart';
 import 'due_followup_repository.dart';
 import 'due_reminders_repository.dart';
 
@@ -35,7 +36,10 @@ class WasooliRepository {
     }
   }
 
-  Future<WasooliDay> load({int? nowMillis}) async {
+  /// Ek [ReadScope] daur mein (dueSales / ledger ek dafa).
+  Future<WasooliDay> load({int? nowMillis}) => ReadScope.run(() => _load(nowMillis: nowMillis));
+
+  Future<WasooliDay> _load({int? nowMillis}) async {
     final now = nowMillis ?? DateTime.now().millisecondsSinceEpoch;
     final bills = await DueRemindersRepository.instance.dueSales();
     final followUps = await DueFollowUpRepository.instance.allByParty(backfillSync: true);

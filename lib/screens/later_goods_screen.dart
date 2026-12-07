@@ -6,6 +6,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart' show formatQty;
 import 'pack_check_screen.dart';
+import '../widgets/app_ui.dart';
 
 /// "BAQI MAAL — DENA HAI": har customer ka wo maal jo bill par hai lekin abhi diya nahi ("Baad mein dena").
 /// Customer-war; har line par "De diya" (poora) ya lamba daba kar kuch hissa. [customerId] => sirf us ka.
@@ -40,10 +41,7 @@ class _LaterGoodsScreenState extends State<LaterGoodsScreen> {
     }
   }
 
-  void _toast(String m) =>
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(m)));
+  void _toast(String m) => AppToast.show(context, m);
 
   Future<void> _giveAll(LaterItem i) async {
     try {
@@ -121,7 +119,7 @@ class _LaterGoodsScreenState extends State<LaterGoodsScreen> {
                             Loc.t('In "Check items" after a sale, long-press an item to mark it "give later".',
                                 'سیل کے بعد "مال ملاؤ" میں آئٹم کو دیر تک دبائیں — "بعد میں دینا"۔'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: p.textMuted),
+                            style: TextStyle(fontSize: 12.5, color: p.textMuted),
                           ),
                         ]),
                       ),
@@ -135,7 +133,7 @@ class _LaterGoodsScreenState extends State<LaterGoodsScreen> {
                               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
                               child: Text(
                                 name.isEmpty ? Loc.t('Walk-in', 'واک ان') : name,
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: p.textDark),
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.textDark),
                               ),
                             ),
                           for (final i in list) _tile(p, i),
@@ -165,7 +163,7 @@ class _LaterGoodsScreenState extends State<LaterGoodsScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(i.product, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: p.textDark)),
+                Text(i.product, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.textDark)),
                 const SizedBox(height: 3),
                 Text(
                   '${formatQty(i.laterQty)} ${i.unit}  ·  ${Loc.t('Bill', 'بل')} ${i.invoice}'

@@ -23,7 +23,7 @@ extension _SaleUi on _SaleScreenState {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-            child: Text(label, style: TextStyle(color: pal.blue, fontSize: 13.5, fontWeight: FontWeight.bold)),
+            child: Text(label, style: TextStyle(color: pal.blue, fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         );
     final returned = _originalSale?.status == 'returned';
@@ -140,7 +140,7 @@ extension _SaleUi on _SaleScreenState {
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
           'F2 Item · F3 Customer · F4 Discount · F6 Paid · F7 Retail/Wholesale · F8 Rs · F9/Ctrl+S Save · Ctrl+H Hold · Ctrl+R Recall · Ctrl+Q Quick · Esc Clear',
-          style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+          style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
         ),
       );
 
@@ -177,7 +177,7 @@ extension _SaleUi on _SaleScreenState {
           Text(Loc.t('Firm Name', 'فرم کا نام').toUpperCase(),
               style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: ThemeManager.palette.textMuted)),
           const SizedBox(height: 2),
-          Text(_firmName, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          Text(_firmName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
         ]),
       );
 
@@ -217,13 +217,13 @@ extension _SaleUi on _SaleScreenState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(Loc.t('Sale Type', 'سیل کی قسم').toUpperCase(),
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: pal.textMuted)),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: pal.textMuted)),
           DropdownButtonHideUnderline(
             child: DropdownButton<int>(
               key: _saleTypeKey,
               isExpanded: true,
               value: _isShopkeeper ? 2 : (_isWholesale ? 1 : 0),
-              style: TextStyle(fontSize: 18, color: pal.textDark),
+              style: TextStyle(fontSize: 19, color: pal.textDark),
               items: [
                 DropdownMenuItem(value: 0, child: Text(Loc.t('Retail', 'ریٹیل'))),
                 DropdownMenuItem(value: 1, child: Text(Loc.t('Wholesale', 'ہول سیل'))),
@@ -264,7 +264,7 @@ extension _SaleUi on _SaleScreenState {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(Loc.t('Customer', 'کسٹمر').toUpperCase(),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: ThemeManager.palette.textMuted)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: ThemeManager.palette.textMuted)),
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -329,7 +329,7 @@ extension _SaleUi on _SaleScreenState {
         Expanded(
           child: Text(
             '${Loc.t('Balance', 'بقایا')}: Rs ${formatRound(r.closing)}',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: pal.flatCoralFg),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: pal.flatCoralFg),
           ),
         ),
         TextButton.icon(
@@ -472,7 +472,7 @@ extension _SaleUi on _SaleScreenState {
     }
     return Padding(
       padding: const EdgeInsets.only(top: 8, left: 4),
-      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+      child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: color)),
     );
   }
 
@@ -601,7 +601,7 @@ extension _SaleUi on _SaleScreenState {
               padding: const EdgeInsets.only(top: 8, left: 4),
               child: Text(
                 'In stock: ${picked.formatStockBreakdown()}',
-                style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+                style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
               ),
             ),
           const SizedBox(height: 12),
@@ -686,7 +686,7 @@ extension _SaleUi on _SaleScreenState {
                   "$_customerRateName's usual rate applied: Rs ${price.toStringAsFixed(2)} / $unitValue",
                   '$_customerRateName کا معمول کا ریٹ لگا دیا گیا: روپے ${price.toStringAsFixed(2)} / $unitValue',
                 ),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: ThemeManager.palette.blue),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.blue),
               ),
             ),
           if (_customerRateSkipNote != null)
@@ -694,14 +694,14 @@ extension _SaleUi on _SaleScreenState {
               padding: const EdgeInsets.only(top: 8, left: 4),
               child: Text(
                 _customerRateSkipNote!,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: ThemeManager.palette.flatAmberFg),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.flatAmberFg),
               ),
             ),
           _buildMarginWarning(),
           Padding(
             padding: const EdgeInsets.only(top: 10, left: 4),
             child: Text(_itemTotalText(qty, price, unitValue),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -742,7 +742,7 @@ extension _SaleUi on _SaleScreenState {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              const Text('🧾', style: TextStyle(fontSize: 18)),
+              const Text('🧾', style: TextStyle(fontSize: 19)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -896,7 +896,7 @@ extension _SaleUi on _SaleScreenState {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(Loc.t('Total', 'ٹوٹل'), style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
-              Text(totals.total.toStringAsFixed(0), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: ThemeManager.palette.navyInk)),
+              Text(totals.total.toStringAsFixed(0), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: ThemeManager.palette.navyInk)),
             ],
           ),
           const SizedBox(height: 12),
@@ -959,7 +959,7 @@ extension _SaleUi on _SaleScreenState {
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 child: Text(
                   '${Loc.t('Split', 'تقسیم')}: ${splitBreakdown(_splitPayments)}   ✕',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk, fontSize: 13),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk, fontSize: 12.5),
                 ),
               ),
             ),
@@ -968,7 +968,7 @@ extension _SaleUi on _SaleScreenState {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text('⚠ Paid khali hai - Rs ${formatRound(totals.due)} Udhaar jayega',
-                  style: TextStyle(color: ThemeManager.palette.red, fontSize: 11, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: ThemeManager.palette.red, fontSize: 11.5, fontWeight: FontWeight.bold)),
             ),
           // Bill se zyada diya: customer => purane khate mein (save par poochha jata hai); walk-in => wapas (change).
           if (!_isEdit)
@@ -983,7 +983,7 @@ extension _SaleUi on _SaleScreenState {
                   cust
                       ? Loc.t('Rs ${formatRound(extra)} extra — can go to old balance', 'Rs ${formatRound(extra)} زیادہ — پرانے کھاتے میں جمع ہو سکتے ہیں')
                       : Loc.t('Give change: Rs ${formatRound(extra)}', 'واپس دیں: Rs ${formatRound(extra)}'),
-                  style: TextStyle(color: ThemeManager.palette.teal, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: ThemeManager.palette.teal, fontSize: 12.5, fontWeight: FontWeight.bold),
                 ),
               );
             }),
@@ -1000,11 +1000,11 @@ extension _SaleUi on _SaleScreenState {
             child: Row(children: [
               Expanded(
                 child: Text(Loc.t('Due Amount', 'باقی رقم').toUpperCase(),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: ThemeManager.palette.textMuted)),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: ThemeManager.palette.textMuted)),
               ),
               Text('Rs ${formatRound(totals.due)}',
                   style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                       color: totals.due > 0.009 ? ThemeManager.palette.red : ThemeManager.palette.teal)),
             ]),
@@ -1013,7 +1013,7 @@ extension _SaleUi on _SaleScreenState {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(Loc.t('Customer required for due amount', 'باقی رقم کے لیے کسٹمر ضروری ہے'),
-                  style: TextStyle(color: ThemeManager.palette.red, fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: ThemeManager.palette.red, fontSize: 12.5, fontWeight: FontWeight.bold)),
             ),
         ],
       ),

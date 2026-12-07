@@ -358,9 +358,9 @@ class _ShellLedgerScreenState extends State<ShellLedgerScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(Loc.t('Bottle Shell Ledger', 'بوتل شیل لیجر'), style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                Text(Loc.t('Bottle Shell Ledger', 'بوتل شیل لیجر'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
                 Text(Loc.t('Filled bottles given & shells returned', 'دی گئی بھری بوتلیں اور واپس شیل'),
-                    style: TextStyle(color: p.headerSubtitleColor, fontSize: 11)),
+                    style: TextStyle(color: p.headerSubtitleColor, fontSize: 11.5)),
               ]),
             ),
           ]),
@@ -446,7 +446,7 @@ class _ShellLedgerScreenState extends State<ShellLedgerScreen> {
                       child: Row(children: [
                         Icon(Icons.history, size: 14, color: p.teal),
                         const SizedBox(width: 6),
-                        Text(Loc.t('Shop Stock History', 'دکان اسٹاک کی تاریخ'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: p.teal)),
+                        Text(Loc.t('Shop Stock History', 'دکان اسٹاک کی تاریخ'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: p.teal)),
                       ]),
                     ),
                   ),

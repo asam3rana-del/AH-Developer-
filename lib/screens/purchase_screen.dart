@@ -35,6 +35,7 @@ import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
+import '../widgets/app_ui.dart';
 
 part 'purchase_screen_dialogs.dart';
 part 'purchase_screen_ui.dart';
@@ -66,6 +67,10 @@ class PurchaseScreen extends StatefulWidget {
 // Kotlin-style UI ke rang (top-level taa ke part files ki extensions bhi dekh sakein).
 const Color _kBlue = Color(0xFF1450C7);
 const Color _kGreen = Color(0xFF0E8A52);
+
+// Card par LIKHAI ke liye (theme se — dark mein bhi parhi jaye). Upar wale do sirf bhare dabbe / button (safed likhai).
+Color get _kBlueText => AppTone.info.fg;
+Color get _kGreenText => AppTone.good.fg;
 
 class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObserver {
   /// Part files (extensions) ke liye: `setState` @protected hai, extension seedha nahi bula sakta.
@@ -225,10 +230,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
 
   double get _effectivePaid => effectivePaidInput(_splitPayments, double.tryParse(_paidCtrl.text.trim()) ?? 0.0);
 
-  void _toast(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 3)));
-  }
+  void _toast(String message) => AppToast.show(context, message);
 
   // -------------------------------------------------------------------- draft
 
@@ -1000,7 +1002,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
                         ),
                         Text(
                           'Low ${r(row.minRate)}  •  High ${r(row.maxRate)}  •  ${row.timesPurchased}x',
-                          style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted),
+                          style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
                         ),
                       ],
                     );

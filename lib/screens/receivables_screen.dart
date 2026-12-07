@@ -10,6 +10,7 @@ import '../widgets/party_avatar.dart';
 import '../widgets/permission_guard.dart';
 import '../widgets/premium_header.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Receivables: customers se kitna lena hai, aur wo paisa KITNE DIN SE phansa hai.
 ///
@@ -104,7 +105,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
       case AgingBucket.late31to60:
         return _p.red;
       case AgingBucket.late60plus:
-        return const Color(0xFF8E0000);
+        return _p.redDark; // sab se purana — gehra laal
       case AgingBucket.noDate:
         return _p.textMuted;
     }
@@ -170,7 +171,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
                   '${_rs(s.lateAmount)} لیٹ ہے ($latePct%) • ${s.totalParties} پارٹیاں')
               : Loc.t('Nothing is late • ${s.totalParties} parties', 'کچھ لیٹ نہیں • ${s.totalParties} پارٹیاں'),
           style: TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w600, color: s.lateAmount > 0.009 ? _p.red : _p.flatTealFg),
+              fontSize: 12.5, fontWeight: FontWeight.w600, color: s.lateAmount > 0.009 ? _p.red : _p.flatTealFg),
         ),
       ]),
     );
@@ -202,10 +203,10 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
           Row(children: [
             Expanded(
               child: Text(_bucketLabel(b),
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
             ),
             Text(amt <= 0.009 ? '—' : _rs(amt),
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: amt <= 0.009 ? _p.textMuted : color)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: amt <= 0.009 ? _p.textMuted : color)),
           ]),
           const SizedBox(height: 5),
           ClipRRect(
@@ -271,9 +272,9 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
             Text(r.party.partyName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: _p.textDark)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _p.textDark)),
             const SizedBox(height: 2),
-            Text(_rs(r.total), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _p.textDark)),
+            Text(_rs(r.total), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _p.textDark)),
             Text('${_partyStatus(r)}$extra',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -281,7 +282,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
           ]),
         ),
         if (hasPhone) ...[
-          _circle(Icons.send, const Color(0xFF25D366), const Color(0xFFDDF6E8), () => _whatsApp(r)),
+          _circle(Icons.send, AppTone.whatsApp, AppTone.whatsAppSoft, () => _whatsApp(r)),
           const SizedBox(width: 6),
           _circle(Icons.phone, _p.flatPurpleFg, _p.flatPurpleBg, () => _call(r)),
         ],
@@ -307,7 +308,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
         child: Row(children: [
           Expanded(
             child: Text(title.toUpperCase(),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: _p.textMuted)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: _p.textMuted)),
           ),
           if (f != null)
             InkWell(
@@ -315,7 +316,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
               child: Padding(
                 padding: const EdgeInsets.all(4),
                 child: Text(Loc.t('Show all', 'سب دکھائیں'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _p.flatPurpleFg)),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _p.flatPurpleFg)),
               ),
             ),
         ]),
@@ -354,7 +355,7 @@ class _ReceivablesBodyState extends State<_ReceivablesBody> {
                 Padding(
                   padding: const EdgeInsets.only(top: 40),
                   child: Text(Loc.t('Nothing to collect — all credit is paid', 'کوئی بقایا نہیں — سب ادا ہو چکا'),
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: _p.textMuted)),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: _p.textMuted)),
                 )
               else ...[
                 _totalCard(),

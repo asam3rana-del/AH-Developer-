@@ -236,7 +236,7 @@ class _QuickSaleDialogState extends State<_QuickSaleDialog> {
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text, style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted)),
+        child: Text(text, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
       );
 
   @override
@@ -286,7 +286,7 @@ class _QuickSaleDialogState extends State<_QuickSaleDialog> {
                   child: Text(
                     Loc.t('Available: ${formatQty(availableInUnit(p, unitValue))} $unitValue',
                         'دستیاب: ${formatQty(availableInUnit(p, unitValue))} $unitValue'),
-                    style: TextStyle(fontSize: 12, color: ThemeManager.palette.teal),
+                    style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.teal),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -375,7 +375,7 @@ class _QuickSaleDialogState extends State<_QuickSaleDialog> {
               ),
               const SizedBox(height: 12),
               Text('${Loc.t('Total', 'ٹوٹل')}: Rs ${total.round()}',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

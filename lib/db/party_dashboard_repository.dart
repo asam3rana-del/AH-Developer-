@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../models/product.dart';
 import '../services/session.dart';
 import 'app_database.dart';
+import 'read_scope.dart';
 import 'customer_repository.dart';
 import 'due_reminders_repository.dart';
 import 'party_repository.dart';
@@ -201,7 +202,10 @@ class PartyDashboardRepository {
 
   /// Parties tab + summary cards. Customer aur supplier ki id-spaces alag hain, is liye
   /// last-activity ke maps bhi alag rakhe gaye hain.
-  Future<List<PartyRow>> loadParties() async {
+  /// Ek [ReadScope] daur mein: customers ka ledger yahan aur `customerDueStatus` (dueSales) dono ek hi dafa.
+  Future<List<PartyRow>> loadParties() => ReadScope.run(_loadParties);
+
+  Future<List<PartyRow>> _loadParties() async {
     final db = await AppDatabase.instance.database;
     final customers = await CustomerRepository.instance.listAll();
     final suppliers = await SupplierRepository.instance.listAll();

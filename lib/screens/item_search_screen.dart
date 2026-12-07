@@ -123,7 +123,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
   Widget _sectionHeader(String label, Color c, String subtitle) => Padding(
         padding: const EdgeInsets.only(top: 6, bottom: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: c)),
+          Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: c)),
           Text(subtitle, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
         ]),
       );
@@ -137,7 +137,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
           Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted))),
-          Flexible(child: Text(value, textAlign: TextAlign.end, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: color))),
+          Flexible(child: Text(value, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: color))),
         ]),
       );
 
@@ -155,7 +155,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
           onTap: () => _open(p),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(p.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
+              Expanded(child: Text(p.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
               Text('${Loc.t('Stock', 'اسٹاک')}: ${p.formatStockBreakdown()}', style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
             ]),
             const SizedBox(height: 6),
@@ -212,7 +212,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(t.unit, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
                 Text('Rs ${_fmtRate(p.fromPrimaryUnitRate(p.wholesalePrice, t.unit))}',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ThemeManager.palette.orange)),
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ThemeManager.palette.orange)),
               ]),
           ]),
         ],
@@ -226,7 +226,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(t.unit, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
                 Text('Rs ${_fmtRate(p.fromPrimaryUnitRate(p.shopkeeperPrice, t.unit))}',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ThemeManager.palette.blue)),
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ThemeManager.palette.blue)),
               ])
           ])
         else
@@ -242,7 +242,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
     final last = d.sales.isEmpty ? null : d.sales.first;
     return _card(
       border: ThemeManager.palette.navyInk,
-      fill: const Color(0xFFF0F4FA),
+      fill: ThemeManager.palette.fieldFill,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(Loc.t('QUICK SUMMARY', 'خلاصہ'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.navyInk)),
         const SizedBox(height: 10),
@@ -320,7 +320,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
         final pct = margin / lastCost * 100;
         extra.add(_statRow(Loc.t('Profit Margin', 'منافع'),
             '${p.unitLadder().length <= 1 ? '${margin >= 0 ? '+' : ''}Rs ${margin.toStringAsFixed(2)} / ${p.unit}' : _costTierLine(p, margin, prefix: margin >= 0 ? '+' : '')}  (${pct.toStringAsFixed(1)}%)',
-            margin >= 0 ? ThemeManager.palette.teal : const Color(0xFFD9534F)));
+            margin >= 0 ? ThemeManager.palette.teal : ThemeManager.palette.red));
       }
     }
 
@@ -356,7 +356,7 @@ class _ItemSearchScreenState extends State<ItemSearchScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         IconButton(onPressed: () => setState(() => _detail = null), icon: const Icon(Icons.arrow_back)),
-        Expanded(child: Text(p.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
+        Expanded(child: Text(p.name, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark))),
       ]),
       _saleRateCard(p),
       _quickSummary(d),

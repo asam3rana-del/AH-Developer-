@@ -76,8 +76,8 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
         backgroundColor: p.navy,
         foregroundColor: Colors.white,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.customerName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-          Text(Loc.t('Account by name', 'نام وار حساب'), style: const TextStyle(fontSize: 12, color: Colors.white70)),
+          Text(widget.customerName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(Loc.t('Account by name', 'نام وار حساب'), style: const TextStyle(fontSize: 12.5, color: Colors.white70)),
         ]),
         actions: [
           IconButton(
@@ -161,11 +161,11 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: p.textDark)),
+                  Text(r.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.textDark)),
                   Text(
                     Loc.t('${r.bills.length} bill(s) · ${_rs(r.billed)} · got ${_rs(r.paid)}',
                         '${r.bills.length} بل · ${_rs(r.billed)} · ملا ${_rs(r.paid)}'),
-                    style: TextStyle(fontSize: 12, color: p.textMuted),
+                    style: TextStyle(fontSize: 12.5, color: p.textMuted),
                   ),
                 ]),
               ),
@@ -183,7 +183,7 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
               child: Row(children: [
                 Expanded(
                   child: Text('${_fmt.format(DateTime.fromMillisecondsSinceEpoch(b.createdAt))} · ${b.invoice}',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: p.textMuted)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                 ),
                 Text(_rs(b.total), style: TextStyle(fontSize: 12.5, color: p.textDark, fontWeight: FontWeight.w600)),
                 const SizedBox(width: 8),
@@ -191,7 +191,7 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
                   width: 78,
                   child: Text(b.due > 0.009 ? '${Loc.t('due', 'باقی')} ${_rs(b.due)}' : Loc.t('paid', 'ادا'),
                       textAlign: TextAlign.end,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: b.due > 0.009 ? p.red : p.flatTealFg)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: b.due > 0.009 ? p.red : p.flatTealFg)),
                 ),
               ]),
             ),

@@ -97,12 +97,12 @@ class PremiumHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.w800, letterSpacing: 0.2),
+                  style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: 0.2),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 11),
+                  style: TextStyle(color: ThemeManager.palette.headerSubtitleColor, fontSize: 11.5),
                 ),
               ],
             ),
@@ -139,7 +139,7 @@ class PremiumHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (actionEmoji != null) ...[
-                      Text(actionEmoji!, style: const TextStyle(fontSize: 12)),
+                      Text(actionEmoji!, style: const TextStyle(fontSize: 12.5)),
                       const SizedBox(width: 4),
                     ],
                     Text(

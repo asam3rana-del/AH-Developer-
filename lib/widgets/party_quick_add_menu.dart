@@ -62,7 +62,7 @@ Future<void> showPartyMenuSheet(
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: p.textDark)),
+                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: p.textDark)),
                   Text(subtitle, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
                 ]),
               ),
@@ -85,8 +85,8 @@ Future<void> showPartyMenuSheet(
                     child: Icon(it.icon, color: it.color, size: 20),
                   ),
                   title: Text(it.title, style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),
-                  subtitle: Text(it.subtitle, style: TextStyle(fontSize: 12, color: p.textMuted)),
-                  trailing: Text('\u203A', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: it.color)),
+                  subtitle: Text(it.subtitle, style: TextStyle(fontSize: 12.5, color: p.textMuted)),
+                  trailing: Text('\u203A', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: it.color)),
                   onTap: () {
                     Navigator.pop(ctx);
                     it.onTap();
@@ -187,7 +187,7 @@ class _PartyPickerDialogState extends State<_PartyPickerDialog> {
                 ? Center(
                     child: Text(
                       forC ? Loc.t('No customers found', 'کوئی کسٹمر نہیں ملا') : Loc.t('No suppliers found', 'کوئی سپلائر نہیں ملا'),
-                      style: TextStyle(fontSize: 13.5, color: p.textMuted),
+                      style: TextStyle(fontSize: 14, color: p.textMuted),
                     ),
                   )
                 : ListView.builder(
@@ -202,7 +202,7 @@ class _PartyPickerDialogState extends State<_PartyPickerDialog> {
                             Expanded(
                               child: Text(
                                 r.name + (r.phone.trim().isNotEmpty ? '  \u00B7  ${r.phone}' : ''),
-                                style: TextStyle(fontSize: 14.5, color: p.textDark),
+                                style: TextStyle(fontSize: 14, color: p.textDark),
                               ),
                             ),
                             if (r.closing.abs() > 0.009)
@@ -211,7 +211,7 @@ class _PartyPickerDialogState extends State<_PartyPickerDialog> {
                                     ? 'Rs ${r.closing.toStringAsFixed(0)}'
                                     : '${Loc.t('Adv', 'ایڈوانس')} ${(-r.closing).toStringAsFixed(0)}',
                                 style: TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: r.closing > 0 ? p.flatCoralFg : p.textMuted),
                               ),

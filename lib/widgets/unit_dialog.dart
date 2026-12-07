@@ -120,7 +120,7 @@ Future<UnitSelection?> showUnitDialog(
                   }),
                   decoration: InputDecoration(
                     hintText: hint,
-                    hintStyle: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 13),
+                    hintStyle: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12.5),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -224,7 +224,7 @@ Future<UnitSelection?> showUnitDialog(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(Loc.t('Add Item Unit', 'آئٹم یونٹ شامل کریں'),
-                                  style: TextStyle(color: Colors.white, fontSize: 18.5, fontWeight: FontWeight.bold)),
+                                  style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
                               SizedBox(height: 5),
                               Text(
                                 Loc.t("Set how this product's units convert into each other", 'یہ پروڈکٹ کے یونٹس ایک دوسرے میں کیسے تبدیل ہوں گے، ترتیب دیں'),
@@ -303,7 +303,7 @@ Future<UnitSelection?> showUnitDialog(
                           if (errorText != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 12),
-                              child: Text(errorText!, style: TextStyle(color: ThemeManager.palette.red, fontSize: 12)),
+                              child: Text(errorText!, style: TextStyle(color: ThemeManager.palette.red, fontSize: 12.5)),
                             ),
                         ],
                       ),
@@ -380,7 +380,7 @@ class _UnitCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: ThemeManager.palette.navyInk, letterSpacing: 0.3),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: ThemeManager.palette.navyInk, letterSpacing: 0.3),
                 ),
               ),
             ],

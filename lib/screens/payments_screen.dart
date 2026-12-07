@@ -418,7 +418,7 @@ Future<void> _offerForWhomReceipt(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(Loc.t('Send receipt?', 'رسید بھیجیں؟')),
-        content: SingleChildScrollView(child: Text(text, style: const TextStyle(fontSize: 13))),
+        content: SingleChildScrollView(child: Text(text, style: const TextStyle(fontSize: 12.5))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Skip', 'رہنے دیں'))),
           FilledButton.icon(
@@ -514,7 +514,7 @@ class _RecordTabState extends State<_RecordTab> {
             alignment: Alignment.centerLeft,
             child: Text(
               _isCustomer ? Loc.t('From a customer', 'کسٹمر سے') : Loc.t('To a supplier', 'سپلائر کو'),
-              style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted),
+              style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
             ),
           ),
           const SizedBox(height: 8),
@@ -563,7 +563,7 @@ class _RecordTabState extends State<_RecordTab> {
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: ChoiceChip(
-          label: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: sel ? Colors.white : c)),
+          label: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: sel ? Colors.white : c)),
           selected: sel,
           selectedColor: c,
           showCheckmark: false,
@@ -580,7 +580,7 @@ class _RecordTabState extends State<_RecordTab> {
             _isCustomer
                 ? Loc.t('To collect: ${_rs(dueTotal)} from ${dueList.length}', 'لینا ہے: ${_rs(dueTotal)} — ${dueList.length} سے')
                 : Loc.t('To pay: ${_rs(dueTotal)} to ${dueList.length}', 'دینا ہے: ${_rs(dueTotal)} — ${dueList.length} کو'),
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: pal.redDark),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: pal.redDark),
           ),
         const SizedBox(height: 4),
         SingleChildScrollView(
@@ -652,7 +652,7 @@ class _RecordTabState extends State<_RecordTab> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.name, style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
-                  if (p.phone.isNotEmpty) Text(p.phone, style: TextStyle(fontSize: 12, color: ThemeManager.palette.textMuted)),
+                  if (p.phone.isNotEmpty) Text(p.phone, style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted)),
                 ]),
               ),
               Text(label,
@@ -824,7 +824,7 @@ class _HistoryTabState extends State<_HistoryTab> {
                 label: SizedBox(width: double.infinity, child: Text(e.value, textAlign: TextAlign.center)),
                 selected: _period == e.key,
                 selectedColor: ThemeManager.palette.teal,
-                labelStyle: TextStyle(color: _period == e.key ? Colors.white : ThemeManager.palette.textMuted, fontWeight: FontWeight.bold, fontSize: 12),
+                labelStyle: TextStyle(color: _period == e.key ? Colors.white : ThemeManager.palette.textMuted, fontWeight: FontWeight.bold, fontSize: 12.5),
                 showCheckmark: false,
                 onSelected: (_) {
                   setState(() => _period = e.key);
@@ -876,7 +876,7 @@ class _HistoryTabState extends State<_HistoryTab> {
             selected: _filter == e.key,
             selectedColor: e.value.$2,
             showCheckmark: false,
-            labelStyle: TextStyle(color: _filter == e.key ? Colors.white : ThemeManager.palette.textMuted, fontWeight: FontWeight.bold, fontSize: 12),
+            labelStyle: TextStyle(color: _filter == e.key ? Colors.white : ThemeManager.palette.textMuted, fontWeight: FontWeight.bold, fontSize: 12.5),
             onSelected: (_) => setState(() => _filter = e.key),
           ),
       ]),
@@ -912,13 +912,13 @@ class _HistoryTabState extends State<_HistoryTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(r.partyName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: ThemeManager.palette.textDark)),
+                      Text(r.partyName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: ThemeManager.palette.textDark)),
                       Text(
                         fmt.format(DateTime.fromMillisecondsSinceEpoch(r.payment.createdAt)) +
                             '  \u2022  ${r.payment.method.toUpperCase()}' +
                             (r.payment.billReference.isNotEmpty ? '  \u2022  ${r.payment.billReference}' : '') +
                             (r.payment.note.isNotEmpty ? '  \u2022  ${r.payment.note}' : ''),
-                        style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted),
+                        style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted),
                       ),
                     ]),
                   ),
@@ -935,9 +935,9 @@ class _HistoryTabState extends State<_HistoryTab> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: ThemeManager.palette.cardWhite, borderRadius: BorderRadius.circular(16), border: Border.all(color: ThemeManager.palette.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 11, color: ThemeManager.palette.textMuted)),
+          Text(label, style: TextStyle(fontSize: 11.5, color: ThemeManager.palette.textMuted)),
           const SizedBox(height: 6),
-          Text(_rs(v), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+          Text(_rs(v), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
         ]),
       );
 }
