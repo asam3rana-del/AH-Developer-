@@ -138,7 +138,30 @@ class DailyReport {
 final NumberFormat _money = NumberFormat('#,##0');
 String dailyMoney(double v) => 'Rs ${_money.format(v.round())}';
 
-/// WhatsApp / share ke liye saada text (Roman Urdu ya Urdu, Loc ke mutabiq). PURE — test/daily_report_test.dart.
+/// SAADA report ki lines (screen aur WhatsApp dono yahi): (label, raqam, khaas?). Sirf kaam ki baatein — sale,
+/// udhaar, wasooli, wapsi, khareed, supplier ko diya, kharcha, nuqsan; phir cash aaya / gaya / bacha; aakhir mein
+/// ek line munafa. Khali (0) wali ikhtiyari lines nahi. PURE — test/daily_report_test.dart.
+List<(String, String, bool)> dailyReportLines(DailyReport d) {
+  final r = d.report;
+  final net = r.pl.netProfit;
+  return [
+    (Loc.t('Sale', 'سیل'), '${dailyMoney(r.totalSales)}  (${r.saleCount} ${Loc.t('bills', 'بل')})', true),
+    (Loc.t('Credit given', 'ادھار دیا'), dailyMoney(d.creditGiven), false),
+    (Loc.t('Collection', 'وصولی'), dailyMoney(d.customerReceived), false),
+    if (r.saleReturns > 0) (Loc.t('Sale returns', 'سیل واپسی'), dailyMoney(r.saleReturns), false),
+    (Loc.t('Purchase', 'خریداری'), '${dailyMoney(r.totalPurchases)}  (${d.purchaseCount} ${Loc.t('bills', 'بل')})', false),
+    if (r.purchaseReturns > 0) (Loc.t('Purchase returns', 'خریداری واپسی'), dailyMoney(r.purchaseReturns), false),
+    (Loc.t('Paid to suppliers', 'سپلائرز کو دیا'), dailyMoney(d.supplierPaid), false),
+    (Loc.t('Expenses', 'اخراجات'), dailyMoney(r.totalExpenses), false),
+    if (r.pl.stockLoss > 0.009) (Loc.t('Stock loss', 'اسٹاک نقصان'), dailyMoney(r.pl.stockLoss), false),
+    (Loc.t('Cash in', 'کیش آیا'), dailyMoney(d.cash.cashIn), false),
+    (Loc.t('Cash out', 'کیش گیا'), dailyMoney(d.cash.cashOutWithExpenses), false),
+    (Loc.t('Cash left', 'کیش بچا'), dailyMoney(d.cash.net), true),
+    (net < 0 ? Loc.t('Loss', 'نقصان') : Loc.t('Profit', 'منافع'), dailyMoney(net.abs()), true),
+  ];
+}
+
+/// WhatsApp / share ke liye SAADA text (Roman Urdu ya Urdu, Loc ke mutabiq). PURE — test/daily_report_test.dart.
 String dailyReportText(DailyReport d, {String shopName = ''}) {
   final r = d.report;
   final date = reportSpanLabel(d.span, d.day);
@@ -146,48 +169,14 @@ String dailyReportText(DailyReport d, {String shopName = ''}) {
   b.writeln('*${shopName.trim().isEmpty ? 'Hanna POS' : shopName.trim()}*');
   b.writeln('${reportSpanTitle(d.span)} — $date');
   b.writeln();
-  b.writeln('*${Loc.t('SALE', 'سیل')}*');
-  b.writeln('${Loc.t('Total sale', 'کل سیل')}: ${dailyMoney(r.totalSales)}  (${r.saleCount} ${Loc.t('bills', 'بل')})');
-  b.writeln('${Loc.t('Cash at sale', 'سیل پر وصول')}: ${dailyMoney(d.cashAtSale)}');
-  b.writeln('${Loc.t('Credit given', 'ادھار دیا')}: ${dailyMoney(d.creditGiven)}');
-  if (r.saleReturns > 0) b.writeln('${Loc.t('Sale returns', 'سیل واپسی')}: ${dailyMoney(r.saleReturns)}');
-  b.writeln('${Loc.t('Collection (old dues)', 'وصولی (پرانا بقایا)')}: ${dailyMoney(d.customerReceived)}');
-  b.writeln();
-  b.writeln('*${Loc.t('PURCHASE & EXPENSE', 'خریداری اور خرچہ')}*');
-  b.writeln('${Loc.t('Purchase', 'خریداری')}: ${dailyMoney(r.totalPurchases)}  (${d.purchaseCount} ${Loc.t('bills', 'بل')})');
-  if (d.purchaseCredit > 0) b.writeln('${Loc.t('Purchase on credit', 'ادھار خریداری')}: ${dailyMoney(d.purchaseCredit)}');
-  if (r.purchaseReturns > 0) b.writeln('${Loc.t('Purchase returns', 'خریداری واپسی')}: ${dailyMoney(r.purchaseReturns)}');
-  b.writeln('${Loc.t('Paid to suppliers', 'سپلائرز کو ادا')}: ${dailyMoney(d.supplierPaid)}');
-  b.writeln('${Loc.t('Expenses', 'اخراجات')}: ${dailyMoney(r.totalExpenses)}');
-  if (r.pl.stockLoss > 0.009) {
-    b.writeln('${Loc.t('Stock loss (damage / expiry)', 'اسٹاک نقصان (ٹوٹا / ایکسپائر)')}: ${dailyMoney(r.pl.stockLoss)}');
-  } else if (r.pl.stockLoss < -0.009) {
-    b.writeln('${Loc.t('Claim recovery', 'کلیم واپسی')}: ${dailyMoney(-r.pl.stockLoss)}');
-  }
-  b.writeln();
-  b.writeln('*${Loc.t('CASH', 'کیش')}*');
-  b.writeln('${Loc.t('Cash in', 'کیش آیا')}: ${dailyMoney(d.cash.cashIn)}');
-  b.writeln('${Loc.t('Cash out (incl. expenses)', 'کیش گیا (خرچہ سمیت)')}: ${dailyMoney(d.cash.cashOutWithExpenses)}');
-  b.writeln('${Loc.t('Net cash', 'خالص کیش')}: ${dailyMoney(d.cash.net)}');
-  b.writeln();
-  b.writeln('*${Loc.t('PROFIT', 'منافع')}*');
-  b.writeln('${Loc.t('Gross profit', 'مجموعی منافع')}: ${dailyMoney(r.pl.grossProfit)}');
-  b.writeln('${r.pl.isLoss ? Loc.t('Net loss', 'خالص نقصان') : Loc.t('Net profit', 'خالص منافع')}: ${dailyMoney(r.pl.netProfit.abs())}');
-  final cmp = <String>[
-    // Sale ka % farq nahi dikhate (user ki marzi) — sirf munafa / kharcha.
-    if (d.netChange != null) '${Loc.t('Net profit', 'خالص منافع')} ${changeText(d.netChange!)}',
-    if (d.expenseChange != null) '${Loc.t('Expenses', 'اخراجات')} ${changeText(d.expenseChange!)}',
-  ];
-  if (cmp.isNotEmpty) {
-    b.writeln();
-    b.writeln('*${vsPrevLabel(d.span).toUpperCase()}*');
-    b.writeln(cmp.join('  |  '));
+  for (final (label, value, bold) in dailyReportLines(d)) {
+    b.writeln(bold ? '*$label: $value*' : '$label: $value');
   }
   if (r.topProducts.isNotEmpty) {
     b.writeln();
     b.writeln('*${Loc.t('TOP ITEMS', 'زیادہ بکنے والے')}*');
     var i = 1;
-    for (final t in r.topProducts) {
+    for (final t in r.topProducts.take(5)) {
       final q = t.totalQty == t.totalQty.roundToDouble() ? t.totalQty.toInt().toString() : t.totalQty.toStringAsFixed(2);
       b.writeln('${i++}. ${t.product} — $q');
     }

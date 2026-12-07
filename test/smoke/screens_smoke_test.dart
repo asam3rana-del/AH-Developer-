@@ -10,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
+import 'package:ah_developer_kiryana_store/screens/supplier_performance_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/daily_report_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/amanat_loan_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/cash_screen.dart';
@@ -128,6 +129,7 @@ void main() {
   testWidgets('Sale screen khulti hai', (t) => openScreen(t, const SaleScreen()));
   // Premium (Executive) theme — gehre rang / sunehre button: koi screen na toote.
   testWidgets('Premium: Sale', (t) => openScreen(t, const SaleScreen(), premium: true));
+  testWidgets('Supplier Performance khulti hai', (t) => openScreen(t, const SupplierPerformanceScreen()));
   testWidgets('Premium: Reports', (t) => openScreen(t, const ReportsScreen(), premium: true));
   testWidgets('Premium: Customer ka khata', (t) => openScreen(t,
       const PartyTransactionScreen(partyId: 1, partyName: 'Ali', isCustomer: true), premium: true));

@@ -208,3 +208,15 @@ Tests: `test/stock_loss_test.dart`, `test/party_adjustment_test.dart` (asal DB),
   heartbeat nahi => har sync poori pull (ziada reads), (2) role spelling ("Cashier " / "casher") = poori ijazat.
   Wajah: `tools/deploy_rules_live.sh` mein rules ki purani copy. Ab script == `firebase/firestore.device-roles.rules`
   (test: `test/rules_deploy_script_test.dart`). Dobara publish karna hai.
+- 2026-12-06 (12):
+  - **Dashboard**: Aaj ki sale ka bara card hata — ab Lene / Dene jaisa chhota card ("Aaj ki sale · bills"); **Munafa
+    Dashboard se khatam**.
+  - **Daily Report saada** (`dailyReportLines`, screen + WhatsApp dono): Sale, Udhaar diya, Wasooli, (wapsi),
+    Khareed, Supplier ko diya, Kharcha, (nuqsan), Cash aaya / gaya / **bacha**, **Munafa** — ek card, % muqabla /
+    gross / "sale par cash" / "udhaar khareed" nahi. Top items 5.
+  - **Sync fail recovery tests** (`two_device_sync_test`, test_migration copy bhi): pull se pehle net gaya
+    (checkpoint wahi, agli sync sab lati hai), beech mein net gaya (baqi retry 0, double nahi), kharab entry baqi ko
+    nahi rokti aur 10 ke baad stuck.
+  - **Supplier Performance** (Reports > Party, `supplier_performance_repository.dart`): khareed, bills, ausat,
+    wapsi %, rate ka rujhan (pehli -> aakhri, chhoti unit par), sasta kitne items par (2+ supplier wale), aakhri
+    khareed, dena baqi; 3 / 6 / 12 mahine / sab. Test: `test/supplier_performance_test.dart` + smoke.

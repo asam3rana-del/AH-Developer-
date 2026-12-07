@@ -19,6 +19,7 @@ import 'stock_audit_screen.dart';
 import 'stock_movement_screen.dart';
 import 'stock_report_screen.dart';
 import 'stock_taking_screen.dart';
+import 'supplier_performance_screen.dart';
 import '../services/permissions.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
@@ -162,6 +163,11 @@ class _ReportsBodyState extends State<_ReportsBody> {
               _row(p, Loc.t('Sale vs Purchase — Month/Year', 'سیل بمقابلہ خریداری — مہینہ/سال'),
                   Loc.t('Total sale & purchase, broken down by month or year', 'کل سیل اور خریداری، مہینہ یا سال کے مطابق'),
                   p.flatBlueFg, () => _open(const MonthlyScreen())),
+            // Supplier kaisa hai: khareed, wapsi %, rate ka rujhan, sasta kitne items par, baqi.
+            if (_can('party_reports'))
+              _row(p, Loc.t('Supplier Performance', 'سپلائر کارکردگی'),
+                  Loc.t('Returns %, rate trend, cheapest items, dues', 'واپسی %، ریٹ کا رجحان، سستے آئٹم، بقایا'),
+                  p.flatAmberFg, () => _open(const SupplierPerformanceScreen())),
             if (_can('rate_comparison'))
               _row(p, Loc.t('Rate Comparison', 'ریٹ کا موازنہ'),
                   Loc.t('Compare supplier rates per item', 'فی آئٹم سپلائرز کے ریٹ کا موازنہ'), p.flatTealFg,

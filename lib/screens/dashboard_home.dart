@@ -221,8 +221,8 @@ extension _DashboardHome on _DashboardScreenState {
 
   Widget _todayBlock(AppPalette p, bool hide) {
     final s = _summary;
-    final showProfit = s.profit != null;
-    final keys = ['sale', if (showProfit) 'profit', 'get', 'give'];
+    final keys = ['sale', 'get', 'give'];
+    final saleLabel = Loc.t("Today's sale", 'آج کی سیل');
     final allShown = keys.every(_shown.contains);
     void openReport() {
       if (Permissions.can('reports_summary')) _push(const DailyReportScreen());
@@ -255,22 +255,22 @@ extension _DashboardHome on _DashboardScreenState {
       ]),
       const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (showProfit) ...[
-          Expanded(
-            child: _miniCard(
-              p,
-              label: Loc.t('Profit', 'منافع'),
-              icon: Icons.trending_up,
-              iconBg: p.flatTealBg,
-              iconFg: p.flatTealFg,
-              value: s.profit!,
-              valueColor: s.profit! < 0 ? p.red : p.flatTealFg,
-              hidden: _isHidden(hide, 'profit'),
-              onTap: () => _tapAmount(hide, 'profit', openReport),
-            ),
+        // Aaj ki sale: baqi do jaisa chhota card (pehle bara card tha). Munafa Dashboard par nahi.
+        Expanded(
+          child: _miniCard(
+            p,
+            label: '$saleLabel · ${s.bills}',
+            icon: Icons.point_of_sale,
+            iconBg: p.flatTealBg,
+            iconFg: p.flatTealFg,
+            value: s.sale,
+            valueColor: p.textDark,
+            hidden: _isHidden(hide, 'sale'),
+            onTap: () => _tapAmount(hide, 'sale', openReport),
+            onLongPress: openReport,
           ),
-          const SizedBox(width: 10),
-        ],
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: _miniCard(
             p,
@@ -301,74 +301,7 @@ extension _DashboardHome on _DashboardScreenState {
           ),
         ),
       ]),
-      const SizedBox(height: 10),
-      _saleCard(p, hide, openReport),
     ]);
-  }
-
-  Widget _saleCard(AppPalette p, bool hide, VoidCallback openReport) {
-    final s = _summary;
-    final hidden = _isHidden(hide, 'sale');
-    const soft = Color(0xFFC9D3E3);
-    final edge = p.premium ? p.accent.withValues(alpha: 0.30) : Colors.transparent;
-    return Material(
-      color: p.navy,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: edge)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _tapAmount(hide, 'sale', openReport),
-        onLongPress: openReport,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(Loc.t("Today's total sale", 'آج کی کل سیل'),
-                    style: const TextStyle(fontSize: 13, color: soft, fontWeight: FontWeight.w600)),
-              ),
-              if (hide)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.accentGold.withValues(alpha: 0.45)),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        size: 13, color: AppTheme.accentGold),
-                    const SizedBox(width: 4),
-                    Text(hidden ? Loc.t('Tap to see', 'دیکھنے کو ٹیپ') : Loc.t('Tap to hide', 'چھپانے کو ٹیپ'),
-                        style: TextStyle(fontSize: 11, color: AppTheme.accentGold, fontWeight: FontWeight.w600)),
-                  ]),
-                ),
-            ]),
-            const SizedBox(height: 10),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                dashboardAmount(s.sale, hidden: hidden),
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: hidden ? 3 : -0.5,
-                  color: hidden ? const Color(0xFF6B7590) : Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            if (hidden)
-              Text(Loc.t('Amount hidden — tap to see', 'رقم چھپی ہے — دیکھنے کے لیے ٹیپ کریں'),
-                  style: const TextStyle(fontSize: 12, color: soft))
-            else
-              Wrap(spacing: 16, runSpacing: 6, children: [
-                Text('${s.bills} ${Loc.t('bills', 'بل')}', style: const TextStyle(fontSize: 12.5, color: soft)),
-                Text('${Loc.t('Cash', 'کیش')}: ${rsText(s.cashNet)}', style: const TextStyle(fontSize: 12.5, color: soft)),
-              ]),
-          ]),
-        ),
-      ),
-    );
   }
 
   Widget _miniCard(

@@ -144,6 +144,8 @@ class Phone {
   bool online = true;
   bool loseNextReply = false;
   bool pushDown = false; // pushes fail, pulls still work
+  bool pullDown = false; // pushes work, then the network drops before the pull
+  int pushesLeft = -1; // -1 = unlimited; N = the network drops after N more pushes (mid-queue)
   Phone(this.tag, this.db);
 }
 
@@ -154,7 +156,8 @@ class PhoneBackend implements SyncBackend {
 
   @override
   Future<bool> push(SyncQueueEntry entry) async {
-    if (!phone.online || phone.pushDown) throw const SyncOfflineException('no internet');
+    if (!phone.online || phone.pushDown || phone.pushesLeft == 0) throw const SyncOfflineException('no internet');
+    if (phone.pushesLeft > 0) phone.pushesLeft--;
     final collection = collectionFor(entry.entityType);
     if (collection == null) throw SyncPushException('Unknown entity type: ${entry.entityType}');
     final col = cloud.docs.putIfAbsent(collection, () => {});
@@ -202,7 +205,7 @@ class PhoneBackend implements SyncBackend {
 
   @override
   Future<PullResult> pull(int since) async {
-    if (!phone.online) throw const SyncOfflineException('no internet');
+    if (!phone.online || phone.pullDown) throw const SyncOfflineException('no internet');
     final byCollection = <String, List<SyncDoc>>{};
     cloud.docs.forEach((collection, rows) {
       final overlap = stockPullCollections.contains(collection) ? stockPullOverlapMs : pullOverlapMs;
@@ -275,8 +278,6 @@ void main() {
   late Phone b;
 
   setUp(() async {
-    // test_migration/ "test" folder nahi maana jata — ye istemal sahi hai.
-    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     _clock = 2000000000000;
     SyncRepository.isCloudReady = () async => true;
@@ -412,5 +413,72 @@ void main() {
 
     await _syncPhone(cloud, a);
     expect(await _balance(a), 1140);
+  });
+
+  // ---------------------------------------------------------------- sync fail hone ke baad recovery
+
+  test('push ho gaya, phir pull se pehle net gaya: checkpoint nahi barha, agli sync doosre phone ka bill bhi lati hai', () async {
+    await _billCustomer(b, 20);
+    await _syncPhone(cloud, b); // B ka bill cloud par (1020)
+    await _billCustomer(a, 100);
+    final before = a.checkpoint;
+    a.pullDown = true;
+    final r = await _syncPhone(cloud, a);
+    expect(r.pulledOk, isFalse);
+    expect(cloud.number('customers', 'C1', 'balance'), 1120, reason: 'A ka push pahunch gaya');
+    expect(await _pendingCount(a), 0, reason: 'pahuncha hua dobara nahi bheja jayega');
+    expect(a.checkpoint, before, reason: 'pull nakaam => checkpoint wahi (kuch chhoot na jaye)');
+    expect(await _balance(a), 1100, reason: 'B ka bill abhi nahi aaya');
+
+    a.pullDown = false;
+    await _syncPhone(cloud, a);
+    expect(await _balance(a), 1120, reason: 'agli sync ne chhoota hua B ka bill bhi la diya');
+    expect(cloud.number('customers', 'C1', 'balance'), 1120, reason: 'kuch do dafa nahi laga');
+  });
+
+  test('beech mein net gaya (3 mein se 1 gaya): baqi retry 0 ke saath ruke, agli sync par sirf wohi, kuch double nahi', () async {
+    await _billCustomer(a, 10);
+    await _billCustomer(a, 20);
+    await _sellProduct(a, 3);
+    a.pushesLeft = 1;
+    final r = await _syncPhone(cloud, a);
+    expect(r.pushedCount, 1);
+    expect(cloud.number('customers', 'C1', 'balance'), 1010);
+    final left = await SyncQueueDao(a.db).pending();
+    expect(left, hasLength(2));
+    expect(left.every((e) => e.retryCount == 0), isTrue, reason: 'net ki ghalti retries nahi khati');
+    expect(await _balance(a), 1030, reason: 'phone par bill wese hi');
+    expect(await _stock(a), 7);
+
+    a.pushesLeft = -1;
+    await _syncPhone(cloud, a);
+    await _syncPhone(cloud, b);
+    expect(cloud.number('customers', 'C1', 'balance'), 1030);
+    expect(cloud.number('products', 'P1', 'stock'), 7);
+    expect(await _balance(b), 1030);
+    expect(await _stock(b), 7);
+    expect(await _pendingCount(a), 0);
+  });
+
+  test('ek kharab entry baqi ko nahi rokti; 10 dafa fail ho kar alag (stuck) ho jati hai', () async {
+    await SyncQueueDao(a.db).enqueue(SyncQueueEntry(
+      entityType: 'mystery_thing',
+      entityId: 'X1',
+      operation: 'upsert',
+      payloadJson: jsonEncode({'updatedAt': _clock}),
+      createdAt: _clock++,
+    ));
+    await _billCustomer(a, 100);
+    final r = await _syncPhone(cloud, a);
+    expect(r.failedCount, 1);
+    expect(cloud.number('customers', 'C1', 'balance'), 1100, reason: 'achhi entry chali gayi');
+    for (var i = 0; i < 12; i++) {
+      await _syncPhone(cloud, a);
+    }
+    expect(await _pendingCount(a), 0, reason: '10 retry ke baad pending se bahar (stuck list mein)');
+    final stuck = await a.db.query('sync_queue', where: "entityType = 'mystery_thing'");
+    expect((stuck.single['retryCount'] as num).toInt(), greaterThanOrEqualTo(10));
+    expect(stuck.single['lastError'], contains('Unknown entity type'));
+    expect(stuck.single['syncedAt'], isNull, reason: 'mitayi nahi — stuck list se dekhi / dobara chalayi ja sakti hai');
   });
 }

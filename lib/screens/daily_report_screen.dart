@@ -257,109 +257,42 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
     }
     final d = _data!;
     final r = d.report;
-    final wide = MediaQuery.of(context).size.width >= 700;
-
-    // Pichle arse se farq: ▲ / ▼ %. [goodUp] false = barhna bura (kharcha).
-    Widget change(double? pct, {bool goodUp = true}) {
-      if (pct == null) return const SizedBox.shrink();
-      final up = pct >= 0;
-      final good = up == goodUp;
-      final c = pct.round() == 0 ? p.textMuted : (good ? p.flatTealFg : p.red);
-      return Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text('${up ? '▲' : '▼'} ${changeText(pct).replaceFirst('+', '').replaceFirst('-', '')} ${vsPrevLabel(d.span)}',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c)),
-      );
-    }
-
-    Widget tile(String label, double v, {Color? color, String? sub, Widget? extra}) => Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: p.cardWhite,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: p.border),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(label, style: TextStyle(color: p.textMuted, fontSize: 12.5, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(dailyMoney(v),
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color ?? p.textDark)),
-            ),
-            if (sub != null) ...[
-              const SizedBox(height: 2),
-              Text(sub, style: TextStyle(color: p.textMuted, fontSize: 12)),
-            ],
-            if (extra != null) extra,
-          ]),
-        );
-
-    Widget section(String title, List<Widget> tiles) {
-      final cols = wide ? 3 : 2;
-      final rows = <Widget>[];
-      for (var i = 0; i < tiles.length; i += cols) {
-        final chunk = tiles.sublist(i, i + cols > tiles.length ? tiles.length : i + cols);
-        rows.add(Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (var j = 0; j < cols; j++) ...[
-                if (j > 0) const SizedBox(width: 10),
-                Expanded(child: j < chunk.length ? chunk[j] : const SizedBox.shrink()),
-              ],
-            ]),
-          ),
-        ));
-      }
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-          child: Text(title,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: p.textMuted)),
-        ),
-        ...rows,
-      ]);
-    }
-
-    final net = r.pl.netProfit;
+    final lines = dailyReportLines(d);
+    // SAADA: ek card, har line "naam ..... raqam"; khaas lines (Sale, Cash bacha, Munafa) motay.
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
         children: [
-          section(Loc.t('SALE', 'سیل'), [
-            tile(Loc.t('Total sale', 'کل سیل'), r.totalSales,
-                sub: '${r.saleCount} ${Loc.t('bills', 'بل')}'), // sale ka % nahi (user ki marzi)
-            tile(Loc.t('Cash at sale', 'سیل پر وصول'), d.cashAtSale, color: p.flatTealFg),
-            tile(Loc.t('Credit given', 'ادھار دیا'), d.creditGiven, color: p.red),
-            tile(Loc.t('Collection (old dues)', 'وصولی (پرانا بقایا)'), d.customerReceived, color: p.flatTealFg),
-            if (r.saleReturns > 0) tile(Loc.t('Sale returns', 'سیل واپسی'), r.saleReturns, color: p.red),
-          ]),
-          section(Loc.t('PURCHASE & EXPENSE', 'خریداری اور خرچہ'), [
-            tile(Loc.t('Purchase', 'خریداری'), r.totalPurchases, sub: '${d.purchaseCount} ${Loc.t('bills', 'بل')}'),
-            tile(Loc.t('Purchase on credit', 'ادھار خریداری'), d.purchaseCredit),
-            tile(Loc.t('Paid to suppliers', 'سپلائرز کو ادا'), d.supplierPaid),
-            tile(Loc.t('Expenses', 'اخراجات'), r.totalExpenses, color: p.red, extra: change(d.expenseChange, goodUp: false)),
-            if (r.purchaseReturns > 0) tile(Loc.t('Purchase returns', 'خریداری واپسی'), r.purchaseReturns),
-            if (r.pl.stockLoss > 0.009)
-              tile(Loc.t('Stock loss (damage / expiry)', 'اسٹاک نقصان (ٹوٹا / ایکسپائر)'), r.pl.stockLoss, color: p.red),
-            if (r.pl.stockLoss < -0.009)
-              tile(Loc.t('Claim recovery', 'کلیم واپسی'), -r.pl.stockLoss, color: p.flatTealFg),
-          ]),
-          section(Loc.t('CASH', 'کیش'), [
-            tile(Loc.t('Cash in', 'کیش آیا'), d.cash.cashIn, color: p.flatTealFg),
-            tile(Loc.t('Cash out (incl. expenses)', 'کیش گیا (خرچہ سمیت)'), d.cash.cashOutWithExpenses, color: p.red),
-            tile(Loc.t('Net cash', 'خالص کیش'), d.cash.net, color: d.cash.net < 0 ? p.red : p.flatTealFg),
-          ]),
-          section(Loc.t('PROFIT', 'منافع'), [
-            tile(Loc.t('Gross profit', 'مجموعی منافع'), r.pl.grossProfit, extra: change(d.grossChange)),
-            tile(net < 0 ? Loc.t('Net loss', 'خالص نقصان') : Loc.t('Net profit', 'خالص منافع'), net.abs(),
-                color: net < 0 ? p.red : p.flatTealFg,
-                sub: Loc.t('after expenses', 'خرچے کے بعد'),
-                extra: change(d.netChange)),
-          ]),
+          Container(
+            decoration: BoxDecoration(
+              color: p.cardWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.border),
+            ),
+            child: Column(children: [
+              for (var i = 0; i < lines.length; i++) ...[
+                if (i > 0) Divider(height: 1, color: p.border),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(lines[i].$1,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: lines[i].$3 ? FontWeight.w800 : FontWeight.w500,
+                              color: p.textDark)),
+                    ),
+                    Text(lines[i].$2,
+                        style: TextStyle(
+                            fontSize: lines[i].$3 ? 16.5 : 15,
+                            fontWeight: lines[i].$3 ? FontWeight.w800 : FontWeight.w600,
+                            color: p.textDark)),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
           if (r.topProducts.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),

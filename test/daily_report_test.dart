@@ -47,7 +47,7 @@ void main() {
     expect(t, contains('01 Dec 2026'));
     expect(t, contains('Rs 10,000'));
     expect(t, contains('(42 '));
-    expect(t, contains('Rs 7,500')); // cash at sale
+    expect(t, isNot(contains('Gross'))); // saada: gross / % / sale par cash nahi
     expect(t, contains('Rs 2,500')); // udhaar
     expect(t, contains('Rs 1,500')); // wasooli
     expect(t, contains('Rs 300')); // purchase return dikhti hai
@@ -135,14 +135,13 @@ void main() {
       expect(changeText(0.2), '0%');
     });
 
-    test('report + text mein muqabla', () {
+    test('muqabla hisaab hota hai lekin SAADA report mein % nahi', () {
       final d = _report(sales: 10000, prev: rd(8000, 500), span: ReportSpan.month, day: DateTime(2026, 12, 1));
       expect(d.saleChange, closeTo(25, 0.001));
       expect(d.expenseChange, closeTo(0, 0.001));
       final t = dailyReportText(d);
-      expect(t, contains('VS LAST MONTH'));
-      expect(t, isNot(contains('Sale +25%'))); // sale ka % nahi dikhate
-      expect(t, contains('Expenses 0%'));
+      expect(t, isNot(contains('VS LAST MONTH')));
+      expect(t, isNot(contains('%')));
     });
 
     test('pichla na ho to muqabla nahi', () {
@@ -150,5 +149,13 @@ void main() {
       expect(d.saleChange, isNull);
       expect(dailyReportText(d), isNot(contains('VS ')));
     });
+  });
+
+  test('dailyReportLines: saada lines, khaas wali motay, wapsi sirf jab ho', () {
+    final lines = dailyReportLines(_report());
+    expect(lines.first.$1, 'Sale');
+    expect(lines.first.$3, isTrue);
+    expect(lines.map((l) => l.$1), containsAllInOrder(['Sale', 'Credit given', 'Collection', 'Purchase', 'Expenses', 'Cash left', 'Profit']));
+    expect(lines.where((l) => l.$3).map((l) => l.$1), ['Sale', 'Cash left', 'Profit']);
   });
 }
