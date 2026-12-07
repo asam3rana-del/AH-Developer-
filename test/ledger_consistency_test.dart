@@ -9,6 +9,7 @@ import 'package:ah_developer_kiryana_store/db/daily_bills_repository.dart';
 import 'package:ah_developer_kiryana_store/db/party_reports_repository.dart';
 import 'package:ah_developer_kiryana_store/db/party_repository.dart';
 import 'package:ah_developer_kiryana_store/db/read_scope.dart';
+import 'package:ah_developer_kiryana_store/services/session.dart';
 
 /// HISAAB KA CROSS-CHECK: customer ka baqaya 3 jagah alag code se banta hai —
 ///  (1) khata / party list (live ledger + opening + stuck),
@@ -27,6 +28,9 @@ void main() {
   int at(int daysAgo) => today.subtract(Duration(days: daysAgo)).millisecondsSinceEpoch;
 
   setUp(() async {
+    // Party reports (Daily Bill ka data) sirf admin / manager — app jaisa.
+    Session.username = 'ledger-test-admin';
+    Session.role = 'admin';
     SharedPreferences.setMockInitialValues({});
     tempDir = await Directory.systemTemp.createTemp('ah_ledger_');
     await AppDatabase.instance.close();
@@ -65,6 +69,11 @@ void main() {
   tearDown(() async {
     await AppDatabase.instance.close();
     await tempDir.delete(recursive: true);
+  });
+
+  tearDown(() {
+    Session.username = null;
+    Session.role = 'cashier';
   });
 
   test('khata = pichhla baqaya + bill = Daily Bill + stuck', () async {
