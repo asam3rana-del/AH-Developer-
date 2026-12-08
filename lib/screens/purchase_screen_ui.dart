@@ -291,7 +291,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                 const Text('📅  ', style: TextStyle(fontSize: 12.5)),
                 Text(DateFormat('dd/MM/yyyy').format(_purchaseDate),
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
-                Text('  ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kGreenText)),
+                Text('  ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kBlueText)),
               ],
             ),
           ),
@@ -585,7 +585,7 @@ extension _PurchaseUi on _PurchaseScreenState {
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(
               editing ? '✏️  ${Loc.t('Edit Line', 'لائن میں ترمیم')}' : '➕  ${Loc.t('Add Item', 'آئٹم شامل کریں')}',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kGreenText),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kBlueText),
             ),
           ),
           _kInner(
@@ -921,7 +921,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               Row(
                 children: [
                   Expanded(child: _kLabel(Loc.t('Paid Amount', 'ادا شدہ رقم'), size: 12)),
-                  Text('Rs ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kGreenText)),
+                  Text('Rs ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kBlueText)),
                   SizedBox(
                     width: 120,
                     child: TextField(
@@ -931,7 +931,7 @@ extension _PurchaseUi on _PurchaseScreenState {
                       textAlign: TextAlign.end,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.done,
-                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: _kGreenText),
+                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: _kBlueText),
                       onSubmitted: (_) {
                         FocusScope.of(context).unfocus();
                         if (!_saving) _save();

@@ -91,7 +91,7 @@ extension _SaleUi on _SaleScreenState {
     );
   }
 
-  Widget _holdRecallCard(String label, VoidCallback onTap, {required bool left}) => Expanded(
+  Widget _holdRecallCard(String label, IconData icon, VoidCallback onTap, {required bool left}) => Expanded(
         child: Padding(
           padding: EdgeInsets.only(left: left ? 0 : 6, right: left ? 6 : 0),
           child: InkWell(
@@ -100,7 +100,11 @@ extension _SaleUi on _SaleScreenState {
             child: _softCard(
               margin: EdgeInsets.zero,
               padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: Text(label, style: TextStyle(color: AppBrand.ink, fontSize: 14, fontWeight: FontWeight.bold))),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 20, color: AppBrand.ink),
+                const SizedBox(width: 8),
+                Text(label, style: TextStyle(color: AppBrand.ink, fontSize: 14, fontWeight: FontWeight.bold)),
+              ]),
             ),
           ),
         ),
@@ -116,8 +120,8 @@ extension _SaleUi on _SaleScreenState {
           if (wideScreen) _shortcutHint(),
           if (!_isEdit)
             Row(children: [
-              _holdRecallCard('⏸  ${Loc.t('Hold', 'روکیں')}', _holdBill, left: true),
-              _holdRecallCard('↺  ${Loc.t('Recall', 'واپس لائیں')}', _openRecall, left: false),
+              _holdRecallCard(Loc.t('Hold', 'روکیں'), Icons.pause_circle_outline_rounded, _holdBill, left: true),
+              _holdRecallCard(Loc.t('Recall', 'واپس لائیں'), Icons.history_rounded, _openRecall, left: false),
             ]),
         ],
       ),
@@ -500,14 +504,14 @@ extension _SaleUi on _SaleScreenState {
     final price = double.tryParse(_priceCtrl.text.trim()) ?? 0.0;
 
     return PremiumCard(
-      accentTop: ThemeManager.palette.amber,
+      accentTop: AppBrand.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionLabel(
             emoji: '➕',
             label: 'Add Item',
-            accent: ThemeManager.palette.amber,
+            accent: AppBrand.ink,
             // Barcode se seedha bill mein: har scan = 1 qty add, camera agle item ke liye khula rehta hai.
             trailing: BarcodeScan.supported
                 ? FilledButton.tonalIcon(
@@ -599,7 +603,7 @@ extension _SaleUi on _SaleScreenState {
                 child: PremiumLabeledField(
                   emoji: _qtyIsAmountMode ? '₨' : '🔢',
                   label: _qtyIsAmountMode ? Loc.t('Amount (Rs)', 'رقم (روپے)') : 'Quantity',
-                  accent: ThemeManager.palette.amber,
+                  accent: AppBrand.ink,
                   controller: _qtyCtrl,
                   hint: _qtyIsAmountMode ? Loc.t('Amount in Rs', 'روپے میں رقم') : '0',
                   focusNode: _qtyFocus,
@@ -722,7 +726,7 @@ extension _SaleUi on _SaleScreenState {
     if (inline) return _buildInlineLines();
     if (_lines.isEmpty) return const SizedBox.shrink();
     return PremiumCard(
-      accentTop: ThemeManager.palette.navy,
+      accentTop: AppBrand.primary,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: _openBilledItemsDialog,
@@ -758,14 +762,14 @@ extension _SaleUi on _SaleScreenState {
       );
     }
     return PremiumCard(
-      accentTop: ThemeManager.palette.navy,
+      accentTop: AppBrand.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionLabel(
               emoji: '🧾',
               label: '${Loc.t('Billed Items', 'بل کردہ آئٹمز')} (${_lines.length})',
-              accent: ThemeManager.palette.navyInk),
+              accent: AppBrand.ink),
           for (var i = 0; i < _lines.length; i++)
             _billedLineTile(i, _lines[i], onEdit: () => _editLine(i), onDelete: () => _removeLine(i)),
         ],
@@ -835,9 +839,9 @@ extension _SaleUi on _SaleScreenState {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: beingEdited ? ThemeManager.palette.amber.withValues(alpha: 0.12) : ThemeManager.palette.fieldFill,
+        color: beingEdited ? AppBrand.primary.withValues(alpha: 0.12) : ThemeManager.palette.fieldFill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: beingEdited ? ThemeManager.palette.amber : ThemeManager.palette.border),
+        border: Border.all(color: beingEdited ? AppBrand.primary : ThemeManager.palette.border),
       ),
       child: Row(
         children: [

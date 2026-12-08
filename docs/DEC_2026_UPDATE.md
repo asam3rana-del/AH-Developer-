@@ -316,3 +316,9 @@ Part files (`part of`) — ek hi library, is liye private cheezein wese hi chalt
   - Dobara banana: `tools/app_icon_svg.py` (design) + `bash tools/make_app_icon.sh` (saari sizes). README: `app_icon/README.md`.
 - **Party Dashboard:** neeli patti => AppBrand patti (sunehra kinara); Parties / Transactions / Items tab aur filter sunehre
   (pehle laal); "+ New Party" navy; neeche Add Purchase navy, + gol sunehra, Add Sale SONA (pehle neela / laal).
+- Sale: "Add Item" card ki patti / heading / Quantity (pehle narangi), bill lines aur doosre cards ki navy patti, edit wali line =>
+  sona (AppBrand). Purchase: "Add Item" heading, date ka ›, "Paid Rs" (pehle hara) => sunehri; hara sirf baqaya / zyada raqam par.
+- **Emoji => premium icon:** `BadgeIcon` (Quantity, Discount, Paid, Unit price, Billing, Add item … har jagah) ab bhara rangeen
+  gola + rangeen emoji NAHI — narm daira (halka rang + bareek kinara) mein EK rang ka saaf icon (`premiumIconFor`: 🔢 => pin,
+  ➖ => discount, 💵 => payments, 💰 => wallet, 💾 => save …). `GradientButton` ka emoji bhi icon. Sale ke Hold / Recall par
+  ⏸ / ↺ ki jagah sunehre icon. Jo emoji map mein nahi wo wese hi.

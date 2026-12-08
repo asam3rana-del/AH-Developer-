@@ -55,6 +55,36 @@ class PremiumCard extends StatelessWidget {
 
 /// Mirrors `badgeIcon()`: a small round colored gradient badge with an emoji
 /// / icon centered inside, with a soft shadow.
+/// Ultra premium: rangeen emoji ki jagah EK RANG ka saaf icon (sunehra / accent). Jo emoji map mein nahi, wo emoji hi.
+IconData? premiumIconFor(String emoji) => const <String, IconData>{
+      '📏': Icons.straighten_rounded,
+      '🧾': Icons.receipt_long_outlined,
+      '📦': Icons.inventory_2_outlined,
+      '💾': Icons.save_outlined,
+      '💵': Icons.payments_outlined,
+      '💰': Icons.account_balance_wallet_outlined,
+      '₨': Icons.currency_rupee_rounded,
+      '🔢': Icons.pin_outlined,
+      '✔': Icons.check_rounded,
+      '✓': Icons.check_rounded,
+      '✚': Icons.add_rounded,
+      '➕': Icons.add_rounded,
+      '➖': Icons.discount_outlined,
+      '🧺': Icons.shopping_basket_outlined,
+      '🤝': Icons.handshake_outlined,
+      '🛒': Icons.shopping_cart_outlined,
+      '🗑️': Icons.delete_outline_rounded,
+      '🗃️': Icons.inventory_outlined,
+      '🗂️': Icons.folder_outlined,
+      '🔹': Icons.label_outline_rounded,
+      '🔸': Icons.label_outline_rounded,
+      '🏷️': Icons.sell_outlined,
+      '🏪': Icons.storefront_outlined,
+      '⚡': Icons.bolt_rounded,
+      '⚠️': Icons.warning_amber_rounded,
+    }[emoji.trim()];
+
+/// Gol nishan: narm (halka rang + bareek kinara) daire mein accent rang ka icon — bhara rangeen gola nahi.
 class BadgeIcon extends StatelessWidget {
   final String emoji;
   final Color color;
@@ -64,28 +94,23 @@ class BadgeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final icon = premiumIconFor(emoji);
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [color, AppColors.fadeDark(color)],
-        ),
-        boxShadow: [
-          BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 6, offset: const Offset(0, 2)),
-        ],
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color.withValues(alpha: 0.45), width: 1.2),
       ),
-      child: Text(emoji, style: const TextStyle(fontSize: 14)),
+      child: icon != null
+          ? Icon(icon, size: size * 0.52, color: color)
+          : Text(emoji, style: TextStyle(fontSize: size * 0.42)),
     );
   }
 }
 
-/// Mirrors `sectionLabel()`: badge + uppercase bold label, used as each
-/// card's header.
 class SectionLabel extends StatelessWidget {
   final String emoji;
   final String label;
@@ -270,7 +295,12 @@ class GradientButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 12.5)), const SizedBox(width: 6)],
+              if (emoji != null) ...[
+                premiumIconFor(emoji!) != null
+                    ? Icon(premiumIconFor(emoji!), size: 18, color: AppBrand.onFill(start))
+                    : Text(emoji!, style: const TextStyle(fontSize: 12.5)),
+                const SizedBox(width: 8),
+              ],
               Text(
                 label,
                 style: TextStyle(
