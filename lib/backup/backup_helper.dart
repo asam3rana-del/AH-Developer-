@@ -172,11 +172,21 @@ class BackupHelper {
     final verifyTmp = File('${dest.path}.verify_tmp');
     try {
       // 1) Consistent snapshot (VACUUM INTO) — chalti writes ke beech adhoori copy nahi banti.
-      await _makeSnapshot(dbFile, snapshot);
-
       // 2) Snapshot khud theek hai? (header + quick_check) — kharab DB ka backup na banao.
-      if (!await _isValidSqliteDb(snapshot) || !await _quickCheckOk(snapshot.path)) {
-        lastError = 'Live database ka snapshot integrity check mein fail — backup nahi banaya';
+      // Fail ho to EK dafa naya snapshot (lamhati masla: file lock / WAL / storage). Asal wajah ab chhupti nahi.
+      String? why;
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        await _makeSnapshot(dbFile, snapshot);
+        why = await _isValidSqliteDb(snapshot) ? await _snapshotProblem(snapshot.path) : 'snapshot file SQLite nahi';
+        if (why == null) break;
+        ErrorLog.note('backup snapshot check (koshish $attempt)', StateError(why));
+      }
+      if (why != null) {
+        // Live DB khud theek hai? Farq batao — "data kharab" ka jhoota dar na ho.
+        final live = await _liveQuickCheck();
+        lastError = live == null
+            ? 'Backup ki copy check mein fail ($why) — live database THEEK hai; dobara koshish karein'
+            : 'Database check mein kharabi ($live) — backup nahi banaya; support se rabta karein';
         return null;
       }
 
@@ -569,18 +579,44 @@ class BackupHelper {
     await dbFile.copy(out.path);
   }
 
-  static Future<bool> _quickCheckOk(String path) async {
+  /// Snapshot ka quick_check. Null => theek; warna ASAL wajah (quick_check ki line ya khulne ki ghalti).
+  /// Snapshot hamari apni temp copy hai — isay read-write kholte hain aur rollback journal par le aate hain:
+  /// WAL-mode copy read-only khulne par (-shm na ho) kuch phones par "unable to open" deti thi aur pehle
+  /// yahi "integrity fail" ban kar backup rok deti thi (jhoota alarm; Dec 2026 error log).
+  static Future<String?> _snapshotProblem(String path) async {
     Database? db;
     try {
-      db = await openDatabase(path, readOnly: true, singleInstance: false);
-      final check = await db.rawQuery('PRAGMA quick_check');
-      return check.isNotEmpty && check.first.values.first.toString().toLowerCase() == 'ok';
-    } catch (_) {
-      return false;
+      db = await openDatabase(path, singleInstance: false);
+      try {
+        await db.rawQuery('PRAGMA journal_mode=DELETE');
+      } catch (_) {}
+      final check = await db.rawQuery('PRAGMA quick_check(5)');
+      final lines = [for (final r in check) ...r.values.map((v) => '$v')];
+      if (lines.length == 1 && lines.single.toLowerCase() == 'ok') return null;
+      return lines.isEmpty ? 'quick_check khali' : lines.take(3).join(' | ');
+    } catch (e) {
+      return 'snapshot khula nahi: $e';
     } finally {
       try {
         await db?.close();
       } catch (_) {}
+      for (final ext in const ['-wal', '-shm', '-journal']) {
+        await _deleteQuietly(File('$path$ext'));
+      }
+    }
+  }
+
+  /// Live DB ka quick_check (sirf parhta hai). Null => theek ya check na chal saka.
+  static Future<String?> _liveQuickCheck() async {
+    try {
+      final db = await AppDatabase.instance.database;
+      final check = await db.rawQuery('PRAGMA quick_check(5)');
+      final lines = [for (final r in check) ...r.values.map((v) => '$v')];
+      if (lines.length == 1 && lines.single.toLowerCase() == 'ok') return null;
+      return lines.take(3).join(' | ');
+    } catch (e, st) {
+      ErrorLog.note('backup live quick_check', e, st);
+      return null;
     }
   }
 

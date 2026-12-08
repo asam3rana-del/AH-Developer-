@@ -425,3 +425,12 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
 - Jaan boojh kar wese hi: bill ke column (ITEM / QTY / RATE — chhapi receipt jaise), LED ticker ke rang / Roman likhai,
   navy patti par halke rang, dashboard ke khata rang (dono themes mein parhe jate).
 - Fix (CI): din band ka check ab har function mein input ki validation ke BAAD aur database ke kaam se PEHLE (sale / purchase / payment / khata item). Pehle shuru mein tha — ghalat input (khali bill, 0 raqam) par bhi pehle DB parhta tha; `sale_save_validation_test` (DB ke baghair ArgumentError) isi se fail hua.
+
+### 2026-12-08 — Fix: auto backup "snapshot integrity check mein fail" (asal phone ka error log, 07/12)
+- Pehle: snapshot (VACUUM INTO) ko **read-only** khol kar quick_check; KOI bhi ghalti (sirf file na khulna bhi) `catch (_)`
+  mein chhup kar "integrity fail" ban jati aur backup ruk jata. Error log ek jaisi line dobara nahi likhta — is liye
+  shayad har auto backup fail ho raha tha. VACUUM fail ki line log mein nahi thi => copy bani thi; live DB kharab hota to
+  VACUUM khud fail hota — sab se mumkin wajah: WAL-mode copy read-only (-shm ke baghair) na khulna = jhoota alarm.
+- Ab: snapshot (hamari temp copy) read-write khul kar `journal_mode=DELETE`, phir `quick_check(5)`; asal wajah
+  (quick_check line / khulne ki ghalti) Error log mein; fail par EK dafa naya snapshot; phir bhi fail to live DB ka alag
+  quick_check — paigham saaf: "copy fail, live database THEEK hai" ya "database mein kharabi — support".
