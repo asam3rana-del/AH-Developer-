@@ -589,7 +589,9 @@ class BackupHelper {
       db = await openDatabase(path, singleInstance: false);
       try {
         await db.rawQuery('PRAGMA journal_mode=DELETE');
-      } catch (_) {}
+      } catch (e, st) {
+        ErrorLog.note('backup snapshot journal_mode', e, st); // na badle to bhi quick_check chalta hai
+      }
       final check = await db.rawQuery('PRAGMA quick_check(5)');
       final lines = [for (final r in check) ...r.values.map((v) => '$v')];
       if (lines.length == 1 && lines.single.toLowerCase() == 'ok') return null;

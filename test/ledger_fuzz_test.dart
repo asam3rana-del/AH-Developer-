@@ -45,13 +45,13 @@ void main() {
     Session.role = 'admin';
     for (final (i, n) in customers.indexed) {
       await db.insert('customers', {
-        'name': n, 'phone': '', 'creditLimit': 0.0, 'openingBalance': i * 125.5, 'balance': i * 125.5,
+        'name': n, 'phone': '', 'creditLimit': 0.0, 'openingBalance': i * 125.5, 'balance': 0.0, // app jaisa: stored = sirf running, opening alag
         'stuckBalance': 0.0, 'updatedAt': t0, 'dirty': 1,
       });
     }
     for (final (i, n) in suppliers.indexed) {
       await db.insert('suppliers', {
-        'name': n, 'phone': '', 'openingBalance': i * 300.25, 'balance': i * 300.25, 'updatedAt': t0, 'dirty': 1,
+        'name': n, 'phone': '', 'openingBalance': i * 300.25, 'balance': 0.0, 'updatedAt': t0, 'dirty': 1,
       });
     }
     for (final b in products) {
