@@ -211,16 +211,6 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         ]),
       );
 
-  Widget _btn(String label, IconData icon, Color color, VoidCallback? onTap) => SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: onTap,
-          icon: Icon(icon, size: 18),
-          label: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          style: FilledButton.styleFrom(backgroundColor: color, padding: const EdgeInsets.symmetric(vertical: 14)),
-        ),
-      );
-
   // ------------------------------------------------------------ Kotlin "Purchase Saved" screen
 
   String _savedDate(DateTime t) {
@@ -230,28 +220,101 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     return hasTime ? '$day $mon ${t.year}, ${DateFormat('hh:mm a').format(t).toLowerCase()}' : '$day $mon ${t.year}';
   }
 
-  Widget _gBtn(String label, IconData icon, List<Color> colors, VoidCallback? onTap) => Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: colors),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3))],
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: SizedBox(
-              height: 56,
-              child: Stack(alignment: Alignment.center, children: [
-                Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 6), child: Icon(icon, color: Colors.white, size: 20))),
-                Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 19)),
-              ]),
+  /// Ek line mein chhota button: card + bareek kinara, upar icon (brand rang), neeche naam. Rush kam, premium.
+  Widget _tileBtn(String label, IconData icon, Color iconColor, VoidCallback? onTap) {
+    final p = ThemeManager.palette;
+    return Material(
+      color: p.cardWhite,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.border)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: 74,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), shape: BoxShape.circle),
+              child: Icon(icon, size: 20, color: onTap == null ? p.textMuted : iconColor),
             ),
+            const SizedBox(height: 6),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: AppText.small, fontWeight: FontWeight.bold, color: p.textDark)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// Dono preview (sale / purchase) ke neeche ke button — ek jaise:
+  /// 1) WhatsApp · PDF · Print ek line; 2) (sale) Maal milao; 3) Done (navy) + Naya bill (sona) ek line.
+  Widget _actions({required bool isPurchase, required bool newBill, required VoidCallback onDone}) {
+    const gap = SizedBox(width: 10);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: _tileBtn(Loc.t('WhatsApp', 'واٹس ایپ'), Icons.send_rounded, AppTone.whatsApp, _whatsApp)),
+        gap,
+        Expanded(child: _tileBtn(Loc.t('PDF', 'پی ڈی ایف'), Icons.picture_as_pdf_outlined, AppTone.pdf, _sharePdf)),
+        gap,
+        Expanded(
+          child: _tileBtn(_printing ? Loc.t('Printing…', 'پرنٹ…') : Loc.t('Print', 'پرنٹ'), Icons.print_outlined,
+              AppBrand.ink, _printing ? null : _print),
+        ),
+      ]),
+      // Maal dete waqt har item tick / scan — kuch reh na jaye; jo abhi na diya "baad mein dena".
+      if (!isPurchase) ...[
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            foregroundColor: AppBrand.ink,
+            side: BorderSide(color: AppBrand.ink.withValues(alpha: 0.6)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onPressed: _openPackCheck,
+          icon: const Icon(Icons.fact_check_outlined, size: 20),
+          label: Text(Loc.t('Check items (match the bag)', 'مال ملاؤ (تھیلا چیک کریں)'),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+      ],
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(54),
+              backgroundColor: newBill ? AppBrand.secondary : AppBrand.primary,
+              foregroundColor: newBill ? Colors.white : AppBrand.onPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: onDone,
+            icon: const Icon(Icons.check_rounded, size: 20),
+            label: Text(Loc.t('Done', 'مکمل'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppText.body)),
           ),
         ),
-      );
+        if (newBill) ...[
+          gap,
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(54),
+                backgroundColor: AppBrand.primary,
+                foregroundColor: AppBrand.onPrimary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => Navigator.of(context).pop('new'),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: Text(isPurchase ? Loc.t('New purchase', 'نئی خریداری') : Loc.t('New sale', 'نئی سیل'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppText.body)),
+            ),
+          ),
+        ],
+      ]),
+    ]);
+  }
 
   Widget _sKv(String k, String v, {bool bold = false, Color? color, double size = 15}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -286,17 +349,23 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
         child: ListView(padding: const EdgeInsets.all(12), children: [
           Container(
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFEF6C00), Color(0xFFC2570C)]),
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: AppBrand.header(radius: BorderRadius.circular(18)),
             child: Column(children: [
-              const Icon(Icons.check, color: Colors.white, size: 28),
-              const SizedBox(height: 4),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppBrand.champagne.withValues(alpha: 0.15),
+                  border: Border.all(color: AppBrand.champagne, width: 1.5),
+                ),
+                child: const Icon(Icons.check_rounded, color: AppBrand.champagne, size: 26),
+              ),
+              const SizedBox(height: 8),
               Text(Loc.t('Purchase Saved', 'خریداری محفوظ ہو گئی'),
-                  style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 2),
-              Text(d.ref, style: const TextStyle(color: Colors.white, fontSize: 16)),
+              Text(d.ref, style: TextStyle(color: AppBrand.headerSub, fontSize: AppText.body, letterSpacing: 0.4)),
             ]),
           ),
           const SizedBox(height: 12),
@@ -372,24 +441,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
             ]),
           ),
           const SizedBox(height: 14),
-          _gBtn(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں'), Icons.send,
-              const [Color(0xFF25D366), Color(0xFF1DA851)], _whatsApp),
-          const SizedBox(height: 12),
-          _gBtn(Loc.t('Share as PDF', 'پی ڈی ایف شیئر کریں'), Icons.picture_as_pdf,
-              const [Color(0xFFE05252), Color(0xFFC03A3A)], _sharePdf),
-          const SizedBox(height: 12),
-          _gBtn(Loc.t('+ NEW PURCHASE BILL', '+ نیا خریداری بل'), Icons.check,
-              const [Color(0xFF16915F), Color(0xFF0F7A55)], () => Navigator.of(context).pop('new')),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-                child: _gBtn(_printing ? Loc.t('Printing…', 'پرنٹ ہو رہا ہے…') : Loc.t('PRINT', 'پرنٹ'), Icons.print,
-                    const [Color(0xFF2F73E8), Color(0xFF1D4FBF)], _printing ? null : _print)),
-            const SizedBox(width: 12),
-            Expanded(
-                child: _gBtn(Loc.t('DONE', 'مکمل'), Icons.check, const [Color(0xFF4B3CFF), Color(0xFF3623D4)],
-                    () => Navigator.of(context).pop('done'))),
-          ]),
+          _actions(isPurchase: true, newBill: true, onDone: () => Navigator.of(context).pop('done')),
           const SizedBox(height: 30),
         ]),
       ),
@@ -405,7 +457,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
     final title = d.isPurchase ? Loc.t('Purchase Bill', 'خریداری بل') : Loc.t('Bill Preview', 'بل پری ویو');
     return Scaffold(
       backgroundColor: ThemeManager.palette.bg,
-      appBar: AppBar(backgroundColor: ThemeManager.palette.navy, foregroundColor: Colors.white, title: Text(title)),
+      appBar: AppBar(title: Text(title)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(
           padding: const EdgeInsets.all(16),
@@ -474,26 +526,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
           ]),
         ),
         const SizedBox(height: 16),
-        _btn(_printing ? Loc.t('Printing…', 'پرنٹ ہو رہا ہے…') : Loc.t('PRINT', 'پرنٹ'), Icons.print, ThemeManager.palette.blue, _printing ? null : _print),
-        const SizedBox(height: 10),
-        _btn(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں'), Icons.send, AppTone.whatsApp, _whatsApp),
-        const SizedBox(height: 10),
-        _btn(Loc.t('Share as PDF', 'پی ڈی ایف شیئر کریں'), Icons.picture_as_pdf, AppTone.pdf, _sharePdf),
-        const SizedBox(height: 10),
-        // Maal dete waqt har item tick / scan — kuch reh na jaye; jo abhi na diya "baad mein dena".
-        if (!d.isPurchase) ...[
-          _btn(Loc.t('CHECK ITEMS (match the bag)', 'مال ملاؤ (تھیلا چیک کریں)'), Icons.fact_check_outlined,
-              const Color(0xFFB85C00), _openPackCheck),
-          const SizedBox(height: 10),
-        ],
-        Row(children: [
-          Expanded(child: _btn(Loc.t('DONE', 'مکمل'), Icons.check, ThemeManager.palette.teal, () => Navigator.of(context).pop())),
-        ]),
-        if (widget.showNewBill) ...[
-          const SizedBox(height: 10),
-          _btn(d.isPurchase ? Loc.t('+ NEW PURCHASE BILL', '+ نیا خریداری بل') : Loc.t('+ NEW SALE BILL', '+ نیا سیل بل'),
-              Icons.add, ThemeManager.palette.navyInk, () => Navigator.of(context).pop('new')),
-        ],
+        _actions(isPurchase: d.isPurchase, newBill: widget.showNewBill, onDone: () => Navigator.of(context).pop()),
         const SizedBox(height: 30),
       ]),
     );

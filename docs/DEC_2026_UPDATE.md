@@ -337,3 +337,12 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
   (ginti ke saath) + Home par patti; supplier ke khate mein "Goods to receive: n" tile.
 - Test: `test/purchase_later_test.dart` (had, supplier-war, kuch / poora, raqam / balance nahi badalte, returned bahar,
   billLines / billInfo, sync payload); smoke mein dono screens.
+
+### 2026-12-08 — Bill Preview (sale + purchase) premium, buttons ka rush kam
+- Dono previews ke neeche ab EK jaisa `_actions`:
+  1) **WhatsApp · PDF · Print** ek line mein chhote card-button (icon brand rang mein, naam neeche);
+  2) (sirf sale) **Maal milao** — sunehre kinare wala halka button;
+  3) **Done** (navy) + **Naya bill** (SONA) ek line mein. Naya bill na ho to Done akela sunehra.
+  Pehle 6 alag rang ke poori chaurai wale button the (neela, hara, laal, narangi, teal, purple).
+- Purchase Saved: narangi patti => AppBrand navy patti + sunehra ✓ daira.
+- Sale Bill Preview ka unwan navy patti par gehri likhai ki wajah se nazar nahi aata tha => theme wali AppBar.
