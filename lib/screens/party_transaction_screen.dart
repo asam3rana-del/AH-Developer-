@@ -600,9 +600,9 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
 
   // ------------------------------------------------------------------- build
 
-  static const _lightBlue = Color(0xFFE3F0FC);
-  static const _actionBlue = Color(0xFF0A6FE0);
-  static const _actionRed = Color(0xFFEE1B3B);
+  // Ultra premium brand (AppBrand): link / icon sunehre, "Add Sale" sona, "Take Payment" navy.
+  static Color get _actionBlue => AppBrand.ink;
+  static Color get _actionRed => AppBrand.primary;
 
   BoxDecoration _cardDeco(AppPalette p) => BoxDecoration(
         color: p.cardWhite,
@@ -855,10 +855,9 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
       );
     }
 
-    final dark = ThemeManager.isDark.value;
     final visible = filterTxEntries(_entries, _filter, _searchCtrl.text);
     return Scaffold(
-      backgroundColor: dark ? p.bg : _lightBlue,
+      backgroundColor: p.bg,
       appBar: AppBar(
         backgroundColor: p.cardWhite,
         foregroundColor: p.textDark,

@@ -10,7 +10,7 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: color,
-                foregroundColor: Colors.white,
+                foregroundColor: AppBrand.onFill(color),
                 elevation: 4,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
               ),
@@ -22,16 +22,16 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(children: [
-        pill(widget.isCustomer ? Loc.t('Take Payment', 'ادائیگی لیں') : Loc.t('Make Payment', 'ادائیگی کریں'), _PartyTransactionScreenState._actionBlue, () => _payment()),
+        pill(widget.isCustomer ? Loc.t('Take Payment', 'ادائیگی لیں') : Loc.t('Make Payment', 'ادائیگی کریں'), AppBrand.secondary, () => _payment()),
         const SizedBox(width: 10),
         Material(
-          color: Colors.white,
-          shape: const CircleBorder(side: BorderSide(color: _PartyTransactionScreenState._actionBlue, width: 2)),
+          color: p.cardWhite,
+          shape: CircleBorder(side: BorderSide(color: _PartyTransactionScreenState._actionBlue, width: 2)),
           elevation: 4,
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: _showPlusMenu,
-            child: const SizedBox(width: 52, height: 52, child: Icon(Icons.add, color: _PartyTransactionScreenState._actionBlue, size: 32)),
+            child: SizedBox(width: 52, height: 52, child: Icon(Icons.add, color: _PartyTransactionScreenState._actionBlue, size: 32)),
           ),
         ),
         if (_canAddBill) ...[
@@ -71,7 +71,7 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
                 InkWell(
                   onTap: _editPhone,
                   child: Text(noPhone ? Loc.t('Add Phone', 'فون شامل کریں') : _phone,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _PartyTransactionScreenState._actionBlue)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _PartyTransactionScreenState._actionBlue)),
                 ),
               ]),
             ),
@@ -100,7 +100,7 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
           ]),
         ),
         Container(
-          color: const Color(0xFFF3F6F8).withValues(alpha: ThemeManager.isDark.value ? 0.06 : 1),
+          color: p.fieldFill,
           child: IntrinsicHeight(
             child: Row(children: [
               Expanded(
@@ -138,7 +138,7 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
         padding: const EdgeInsets.only(left: 14, right: 10),
         decoration: BoxDecoration(color: p.cardWhite, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
         child: Row(children: [
-          const Icon(Icons.search, color: _PartyTransactionScreenState._actionBlue, size: 28),
+          Icon(Icons.search, color: _PartyTransactionScreenState._actionBlue, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -308,11 +308,11 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color: active ? _accent : p.border.withValues(alpha: 0.5),
+              color: active ? AppBrand.primary : p.border.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(label,
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: active ? Colors.white : p.textMuted)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: active ? AppBrand.onPrimary : p.textMuted)),
           ),
         ),
       );

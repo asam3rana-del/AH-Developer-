@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_manager.dart';
+import 'app_ui.dart';
 
 /// Mirrors `premiumCard()` in ProductActivity.kt: white rounded card with an
 /// optional colored two-tone gradient accent strip along the top edge.
@@ -272,8 +273,8 @@ class GradientButton extends StatelessWidget {
               if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 12.5)), const SizedBox(width: 6)],
               Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppBrand.onFill(start),
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
                 ),

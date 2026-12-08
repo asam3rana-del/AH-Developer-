@@ -40,6 +40,7 @@ import '../utils/split_payment.dart';
 import '../utils/stock_touch_policy.dart';
 import '../utils/stock_policy.dart';
 import '../utils/rate_mode.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/autocomplete_options.dart';
 import '../widgets/held_bills_dialog.dart';
 import '../widgets/premium_widgets.dart';

@@ -65,11 +65,12 @@ class PurchaseScreen extends StatefulWidget {
 }
 
 // Kotlin-style UI ke rang (top-level taa ke part files ki extensions bhi dekh sakein).
-const Color _kBlue = Color(0xFF1450C7);
-const Color _kGreen = Color(0xFF0E8A52);
+// Ultra premium brand (widgets/app_ui.dart AppBrand) — Sale / Khata jaisa: asal button SONA, doosra NAVY.
+Color get _kBlue => AppBrand.primary;
+Color get _kGreen => AppBrand.secondary;
 
 // Card par LIKHAI ke liye (theme se — dark mein bhi parhi jaye). Upar wale do sirf bhare dabbe / button (safed likhai).
-Color get _kBlueText => AppTone.info.fg;
+Color get _kBlueText => AppBrand.ink;
 Color get _kGreenText => AppTone.good.fg;
 
 class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObserver {

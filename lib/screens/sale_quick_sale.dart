@@ -10,6 +10,7 @@ import '../utils/loc.dart';
 import '../utils/sale_cart.dart';
 import '../widgets/autocomplete_options.dart';
 import '../theme/theme_manager.dart';
+import '../widgets/app_ui.dart';
 
 /// What the Quick Sale dialog hands back when the cashier taps SAVE.
 /// The caller saves it (SaleRepository.saveQuickSale) so it can also handle
@@ -388,7 +389,7 @@ class _QuickSaleDialogState extends State<_QuickSaleDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(Loc.t('Cancel', 'منسوخ'))),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal),
+          style: FilledButton.styleFrom(backgroundColor: AppBrand.primary),
           onPressed: _save,
           child: Text(Loc.t('SAVE', 'محفوظ کریں')),
         ),

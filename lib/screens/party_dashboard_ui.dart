@@ -5,10 +5,11 @@ part of 'party_dashboard_screen.dart';
 extension _PartyDashboardUi on _PartyDashboardScreenState {
   Widget _header(AppPalette p) {
     return Container(
-      color: p.navy,
+      // Ultra premium patti (Sale / Purchase jaisi): navy gradient + sunehra kinara, neeche gol.
+      decoration: AppBrand.header(radius: const BorderRadius.vertical(bottom: Radius.circular(22))),
       padding: EdgeInsets.fromLTRB(8, MediaQuery.of(context).padding.top + 8, 8, 16),
       child: Row(children: [
-        IconButton(icon: const Icon(Icons.menu, color: Colors.white), onPressed: _showMainMenu),
+        IconButton(icon: const Icon(Icons.menu, color: AppBrand.champagne), onPressed: _showMainMenu),
         Expanded(
           child: Text(Loc.t('Dashboard', 'ڈیش بورڈ'),
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
@@ -23,7 +24,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
           icon: const Icon(Icons.notifications_none, color: Colors.white),
           onPressed: () => _toast(Loc.t('No new notifications', 'کوئی نئی اطلاع نہیں')),
         ),
-        IconButton(icon: const Icon(Icons.share, color: Color(0xFFFF5252)), onPressed: _copySummary),
+        IconButton(icon: Icon(Icons.share, color: AppBrand.champagne), onPressed: _copySummary),
       ]),
     );
   }
@@ -134,14 +135,14 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
               decoration: BoxDecoration(
                 color: p.cardWhite,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _tab == entries[i].$1 ? _red : p.border),
+                border: Border.all(color: _tab == entries[i].$1 ? AppBrand.ink : p.border, width: _tab == entries[i].$1 ? 1.6 : 1),
               ),
               child: Text(
                 entries[i].$2,
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: _tab == entries[i].$1 ? FontWeight.bold : FontWeight.normal,
-                  color: _tab == entries[i].$1 ? _red : p.textMuted,
+                  color: _tab == entries[i].$1 ? AppBrand.ink : p.textMuted,
                 ),
               ),
             ),
@@ -191,7 +192,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+          child: Text(label, style: TextStyle(color: AppBrand.onFill(color), fontSize: 12.5, fontWeight: FontWeight.bold)),
         ),
       ),
     );
@@ -210,15 +211,15 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: _filter == PartyFilter.all ? p.cardWhite : _red.withValues(alpha: 0.12),
+                color: _filter == PartyFilter.all ? p.cardWhite : AppBrand.ink.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
-                border: Border.all(color: _filter == PartyFilter.all ? p.border : _red),
+                border: Border.all(color: _filter == PartyFilter.all ? p.border : AppBrand.ink),
               ),
-              child: Icon(Icons.filter_list, size: 20, color: _filter == PartyFilter.all ? p.textMuted : _red),
+              child: Icon(Icons.filter_list, size: 20, color: _filter == PartyFilter.all ? p.textMuted : AppBrand.ink),
             ),
           ),
           const SizedBox(width: 10),
-          _accentButton('+ ${Loc.t('New Party', 'نئی پارٹی')}', _blue, () => _push(const PartyScreen())),
+          _accentButton('+ ${Loc.t('New Party', 'نئی پارٹی')}', AppBrand.secondary, () => _push(const PartyScreen())),
         ]);
       case _Tab.transactions:
         return Row(children: [
@@ -230,7 +231,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
           _searchField(p, _itemQ, Loc.t('Search item', 'آئٹم تلاش کریں')),
           if (Session.isAdmin) ...[
             const SizedBox(width: 10),
-            _accentButton('+ ${Loc.t('Add Item', 'آئٹم شامل کریں')}', _blue,
+            _accentButton('+ ${Loc.t('Add Item', 'آئٹم شامل کریں')}', AppBrand.secondary,
                 () => _push(const RoleGuard(allowed: {'admin'}, child: ProductScreen()))),
           ],
         ]);
@@ -495,7 +496,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
                 padding: const EdgeInsets.symmetric(vertical: 17),
                 child: Center(
                   child: Text(label,
-                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: AppBrand.onFill(color), fontSize: 14, fontWeight: FontWeight.bold)),
                 ),
               ),
             ),
@@ -511,21 +512,21 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
       ),
       child: Row(children: [
         if (Session.isAdmin) ...[
-          pill(Loc.t('Add Purchase', 'خریداری شامل کریں'), _blue,
+          pill(Loc.t('Add Purchase', 'خریداری شامل کریں'), AppBrand.secondary,
               () => _push(const RoleGuard(allowed: {'admin'}, child: PurchaseScreen()))),
           const SizedBox(width: 10),
         ],
         Material(
-          color: _blue,
-          shape: const CircleBorder(),
+          color: p.cardWhite,
+          shape: CircleBorder(side: BorderSide(color: AppBrand.ink, width: 2)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: _showQuickAdd,
-            child: const SizedBox(width: 52, height: 52, child: Icon(Icons.add, color: Colors.white)),
+            child: SizedBox(width: 52, height: 52, child: Icon(Icons.add, color: AppBrand.ink, size: 30)),
           ),
         ),
         const SizedBox(width: 10),
-        pill(Loc.t('Add Sale', 'سیل شامل کریں'), _red, () => _push(const SaleScreen())),
+        pill(Loc.t('Add Sale', 'سیل شامل کریں'), AppBrand.primary, () => _push(const SaleScreen())),
       ]),
     );
   }

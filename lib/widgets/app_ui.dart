@@ -57,6 +57,58 @@ class AppTone {
   static Color get whatsAppSoft => ThemeManager.isDark.value ? const Color(0xFF14291F) : const Color(0xFFDDF6E8);
 }
 
+/// ULTRA PREMIUM brand (Sale / Purchase / Khata — sab ek jaisa): navy patti + sunehra kinara, asal kaam ka button
+/// SONA, doosra button NAVY, link / heading sunehri. Laal / hara sirf paise ke matlab (baqi / mila) ke liye — AppTone.
+class AppBrand {
+  AppBrand._();
+  static AppPalette get _p => ThemeManager.palette;
+  static bool get _dark => ThemeManager.isDark.value;
+
+  /// Navy patti par sona (dono themes) — champagne.
+  static const champagne = Color(0xFFE2C27D);
+
+  /// Asal kaam (Save, Add Sale, Add item): sona.
+  static Color get primary => _p.accent;
+  static Color get primaryDeep => _dark ? const Color(0xFFC9A55C) : const Color(0xFF6E5417);
+  static Color get onPrimary => _p.onAccent;
+
+  /// Doosra kaam (Take Payment, chhote gol button): navy.
+  static Color get secondary => _dark ? _p.navyLight : _p.navy;
+  static Color get secondaryDeep => _dark ? const Color(0xFF151D33) : const Color(0xFF060D1A);
+
+  /// Link / heading / khaas raqam ki likhai (card par): sona.
+  static Color get ink => _p.accent;
+
+  /// Bhare rang par likhai: halka rang => gehri, gehra rang => safed.
+  static Color onFill(Color c) => c.computeLuminance() > 0.35 ? const Color(0xFF1A1406) : Colors.white;
+
+  /// Screen ki upar wali patti: navy gradient, bareek sunehra kinara, saaya.
+  static BoxDecoration header({BorderRadius? radius}) => BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_p.navy, _p.navyLight]),
+        borderRadius: radius ?? const BorderRadius.vertical(bottom: Radius.circular(26)),
+        border: Border.all(color: champagne.withValues(alpha: 0.35)),
+        boxShadow: [BoxShadow(color: _p.navy.withValues(alpha: 0.30), blurRadius: 14, offset: const Offset(0, 5))],
+      );
+
+  /// Patti ka chhota unwan (BILL / RETAIL …).
+  static Color get headerSub => _p.headerSubtitleColor;
+
+  /// Patti par "History / Quick Sale" jaisa button: sheesha + sunehra kinara + sunehri likhai.
+  static Widget headerChip(String label, VoidCallback onTap) => InkWell(
+        borderRadius: BorderRadius.circular(30),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: champagne.withValues(alpha: 0.6)),
+          ),
+          child: Text(label, style: const TextStyle(color: champagne, fontSize: AppText.body, fontWeight: FontWeight.bold)),
+        ),
+      );
+}
+
 enum ToastKind { info, success, error }
 
 class AppToast {

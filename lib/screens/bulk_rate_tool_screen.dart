@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/bulk_rate_planner.dart';
 import '../utils/loc.dart';
+import '../widgets/app_ui.dart';
 
 /// Bulk Rate Tool: sab products (ya ek category) par ek saath Retail ya Wholesale BULK RATE lagao ya hatao.
 /// Rate asal rate se % ya Rs kam; min qty (main unit) sab par ek jaisi. Pehle preview, phir confirm.
@@ -316,7 +317,7 @@ class _BulkRateToolScreenState extends State<BulkRateToolScreen> {
           width: double.infinity,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: p.teal,
+              backgroundColor: AppBrand.primary,
               padding: const EdgeInsets.symmetric(vertical: 18),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),

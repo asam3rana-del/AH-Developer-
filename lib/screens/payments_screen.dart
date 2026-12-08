@@ -12,6 +12,7 @@ import '../services/whatsapp_sender.dart';
 import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Home-screen "Payments" tile (Kotlin: PartyDashboardActivity quickPayment +
 /// PartyTransactionActivity.showPaymentDialog + PaymentsReportActivity).
@@ -376,7 +377,7 @@ Future<bool> showPaymentDialog(
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal),
+            style: FilledButton.styleFrom(backgroundColor: AppBrand.primary),
             onPressed: saving ? null : submit,
             child: Text(Loc.t('Save', 'محفوظ کریں')),
           ),

@@ -18,6 +18,7 @@ import '../services/session.dart';
 import '../widgets/role_guard.dart';
 import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
+import '../widgets/app_ui.dart';
 part 'product_card.dart';
 part 'product_screen_ui.dart';
 

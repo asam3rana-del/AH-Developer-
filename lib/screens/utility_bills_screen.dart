@@ -6,6 +6,7 @@ import '../db/utility_bill_repository.dart';
 import '../services/bill_reminder_service.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../widgets/app_ui.dart';
 
 /// Utility Bills: bijli, gas, pani, internet, mobile ke mahana bills — due date, "Paid" ka nishan aur
 /// reminder (ek din pehle + due din, BillReminderService). Sirf Admin/Manager (Settings mein row aur RoleGuard).
@@ -314,7 +315,7 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
             if (!v.status.paid) ...[
               const SizedBox(width: 8),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: p.teal, padding: const EdgeInsets.symmetric(horizontal: 14)),
+                style: FilledButton.styleFrom(backgroundColor: AppBrand.primary, padding: const EdgeInsets.symmetric(horizontal: 14)),
                 onPressed: () => _pay(v),
                 child: Text(Loc.t('Pay', 'ادا کریں')),
               ),
@@ -331,8 +332,8 @@ class _UtilityBillsScreenState extends State<UtilityBillsScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: p.teal,
-        foregroundColor: Colors.white,
+        backgroundColor: AppBrand.primary,
+        foregroundColor: AppBrand.onPrimary,
         onPressed: () => _addOrEdit(),
         icon: const Icon(Icons.add),
         label: Text(Loc.t('Add Bill', 'بل شامل کریں')),
@@ -478,7 +479,7 @@ class _BillFormState extends State<_BillForm> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(Loc.t('Cancel', 'منسوخ'))),
-        FilledButton(style: FilledButton.styleFrom(backgroundColor: p.teal), onPressed: _submit, child: Text(Loc.t('Save', 'محفوظ کریں'))),
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: AppBrand.primary), onPressed: _submit, child: Text(Loc.t('Save', 'محفوظ کریں'))),
       ],
     );
   }
@@ -566,7 +567,7 @@ class _PayDialogState extends State<_PayDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(Loc.t('Cancel', 'منسوخ'))),
-        FilledButton(style: FilledButton.styleFrom(backgroundColor: p.teal), onPressed: _submit, child: Text(Loc.t('Mark Paid', 'ادا شدہ'))),
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: AppBrand.primary), onPressed: _submit, child: Text(Loc.t('Mark Paid', 'ادا شدہ'))),
       ],
     );
   }

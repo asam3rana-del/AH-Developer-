@@ -7,6 +7,7 @@ import '../utils/duplicate_unit_fix.dart';
 import '../utils/loc.dart';
 import '../utils/merge_duplicate_products.dart';
 import '../theme/theme_manager.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors BulkTranslateActivity.kt — Urdu -> English ek dafa ka tool.
 /// Categories / Units: har Urdu value ek baar, saamne English field; "Save" master table aur har product
@@ -214,7 +215,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(Loc.t('Cancel', 'منسوخ'))),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal),
+            style: FilledButton.styleFrom(backgroundColor: AppBrand.primary),
             onPressed: () => Navigator.pop(c, true),
             child: Text(Loc.t('Backup & Merge', 'بیک اپ اور ملائیں')),
           ),
@@ -330,7 +331,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
             width: double.infinity,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: ThemeManager.palette.teal,
+                backgroundColor: AppBrand.primary,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
@@ -418,7 +419,7 @@ class _BulkTranslateScreenState extends State<BulkTranslateScreen> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: ThemeManager.palette.teal,
+                backgroundColor: AppBrand.primary,
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

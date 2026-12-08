@@ -69,8 +69,8 @@ extension _ProductScreenUi on _ProductScreenState {
                 GradientButton(
                   label: Loc.t('Select Unit', 'یونٹ منتخب کریں'),
                   emoji: '📏',
-                  start: ThemeManager.palette.teal,
-                  end: ThemeManager.palette.tealDark,
+                  start: AppBrand.primary,
+                  end: AppBrand.primaryDeep,
                   onTap: _openUnitDialog,
                 ),
               ],

@@ -292,3 +292,27 @@ Part files (`part of`) — ek hi library, is liye private cheezein wese hi chalt
 - Naya test `test/file_size_guard_test.dart`: lib/screens + lib/widgets mein koi file 1100 lines se bari na ho.
 - Fix (CI): dashboard Quick Actions (Low Stock, Logout) mein hataya hua `_partyRedBg` reh gaya tha => `AppTone.bad.bg`.
 - Fix (CI test): `ledger_consistency_test` mein Daily Bill ka data party reports se aata hai jo sirf admin ke liye hai — test ab admin role se chalta hai (app jaisa), baad mein cashier wapas.
+
+### 2026-12-08 — Ultra premium: Sale / Purchase / Khata ek jaise (AppBrand)
+- Naya `AppBrand` (widgets/app_ui.dart) — poori app ke liye EK rang-qaida:
+  - **Patti** (`AppBrand.header`): navy gradient + bareek sunehra (champagne) kinara + saaya; chhota unwan champagne.
+  - **Patti ke button** (`headerChip`): sheesha + sunehra kinara + sunehri likhai (History / Quick Sale).
+  - **Asal kaam = SONA** (`primary` / `primaryDeep`): Save Sale, Save Purchase, Add Sale, "Rs" mode, Total.
+  - **Doosra kaam = NAVY** (`secondary`): Add item / Add to Bill, Take Payment, naya customer / supplier (+).
+  - **Link / heading likhai = sona** (`ink`). Laal / hara sirf paise ke matlab (baqi / mila) ke liye.
+  - `onFill()` — bhare rang par likhai khud: halka rang => gehri, gehra => safed (Dark mein sunehre button par gehri likhai).
+- **Purchase:** neeli patti => navy-sona patti; Save sona, Add item / gol button navy; heading raqam sunehri.
+- **Sale:** Purchase jaisi patti; pehle 4 rang (teal, purple, orange, amber) => sona + navy. Billing card, Discount, Paid, Unit price sab sunehre; Total bara aur sunehra; Save SONA (pehle navy).
+- **Khata (Party Details):** halka neela pas-manzar => theme ka; "Add Sale" sona, "Take Payment" navy, + gol button sunehra; Send Reminder / Statement / search sunehre; All / Bills / Payments chip sunehra.
+- `GradientButton` ki likhai `AppBrand.onFill` se (Dark mein sunehre button par bhi parhi jaye).
+- **Baqi app:** 22 button jo apna teal rang laga kar theme ka sona mita dete the (Workers, Utility bills, Payments, Quick sale, Shop rent, Login, Bulk tools, Product, Rate edit, Unit dialog) => `AppBrand.primary`.
+- Hisaab / numbers ka koi code nahi chheda.
+
+### 2026-12-08 — Ultra premium HD app icon + Party Dashboard
+- **App icon (naya, HD):** gehra navy-kala gradient, sunehre metal jaisa H (saaya + chamak), ivory-champagne barcode, bareek
+  sunehra daira. Pehchan wahi (H + barcode).
+  - Android 8+ adaptive: pas-manzar ab gradient PNG (`mipmap-*/ic_launcher_background.png`), H + barcode mehfooz daire mein
+    chhota (pehle gol mask mein H ke sire kat jate the). Purane phones, iOS (alpha nahi), Windows .ico (16–256), About card — sab naye.
+  - Dobara banana: `tools/app_icon_svg.py` (design) + `bash tools/make_app_icon.sh` (saari sizes). README: `app_icon/README.md`.
+- **Party Dashboard:** neeli patti => AppBrand patti (sunehra kinara); Parties / Transactions / Items tab aur filter sunehre
+  (pehle laal); "+ New Party" navy; neeche Add Purchase navy, + gol sunehra, Add Sale SONA (pehle neela / laal).

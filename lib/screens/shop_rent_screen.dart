@@ -8,6 +8,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/contact_pick_button.dart';
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Shop Rents — jo dukaneen hum kiraye par lete hain: har dukaan ka malik, mahana rent, advance, advance se rent
 /// katna, saal baad rent badalna, history aur mahine ki report. Admin/Manager (RoleGuard se kholein).
@@ -90,8 +91,8 @@ class _ShopRentScreenState extends State<ShopRentScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: p.teal,
-        foregroundColor: Colors.white,
+        backgroundColor: AppBrand.primary,
+        foregroundColor: AppBrand.onPrimary,
         onPressed: _busy ? null : _addShopDialog,
         icon: const Icon(Icons.add),
         label: Text(Loc.t('Add Shop', 'دکان شامل کریں')),

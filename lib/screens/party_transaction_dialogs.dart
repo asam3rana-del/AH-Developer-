@@ -7,10 +7,10 @@ class _StatementLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.assignment_outlined, size: 24, color: _PartyTransactionScreenState._actionBlue),
+        Icon(Icons.assignment_outlined, size: 24, color: _PartyTransactionScreenState._actionBlue),
         const SizedBox(width: 10),
         Text(Loc.t('Send Statement', 'سٹیٹمنٹ بھیجیں'),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _PartyTransactionScreenState._actionBlue)),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _PartyTransactionScreenState._actionBlue)),
       ]);
 }
 

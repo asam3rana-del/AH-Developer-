@@ -83,7 +83,7 @@ extension _PurchaseUi on _PurchaseScreenState {
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Text(glyph, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: size * 0.55, height: 1.0)),
+              child: Text(glyph, style: TextStyle(color: AppBrand.onFill(color), fontWeight: FontWeight.bold, fontSize: size * 0.55, height: 1.0)),
             ),
           ),
         ),
@@ -98,7 +98,7 @@ extension _PurchaseUi on _PurchaseScreenState {
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: vPad),
             child: Center(
-              child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5)),
+              child: Text(label, style: TextStyle(color: AppBrand.onFill(color), fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5)),
             ),
           ),
         ),
@@ -108,11 +108,7 @@ extension _PurchaseUi on _PurchaseScreenState {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.fromLTRB(24, 22, 14, 20),
-      decoration: BoxDecoration(
-        color: _kBlue,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(26)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))],
-      ),
+      decoration: AppBrand.header(radius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(26))),
       child: Row(
         children: [
           const DesktopBackButton(), // PC: wapas (phone par system back)
@@ -127,22 +123,14 @@ extension _PurchaseUi on _PurchaseScreenState {
                 const SizedBox(height: 4),
                 Text(
                   _isEdit ? 'BILL ${widget.editBillNo}' : 'STOCK IN · SUPPLIER BILLING',
-                  style: const TextStyle(color: Color(0xFFA7B4CC), fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                  style: TextStyle(color: AppBrand.headerSub, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                 ),
               ],
             ),
           ),
           if (Session.isAdmin) ...[
-            InkWell(
-              borderRadius: BorderRadius.circular(30),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PurchaseHistoryScreen())),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-                child: Text(Loc.t('History', 'ہسٹری'),
-                    style: const TextStyle(color: _kBlue, fontWeight: FontWeight.bold, fontSize: 14)),
-              ),
-            ),
+            AppBrand.headerChip(Loc.t('History', 'ہسٹری'),
+                () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PurchaseHistoryScreen()))),
             const SizedBox(width: 8),
           ],
           // Print / Share = saved bill ka Bill Preview (naya bill => "Save the purchase first").

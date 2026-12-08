@@ -16,6 +16,7 @@ import '../utils/loc.dart';
 import '../utils/password_hasher.dart';
 import 'dashboard_screen.dart';
 import '../theme/theme_manager.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors LoginActivity.kt (password + "none" login method + pehli dafa admin setup).
 /// Login methods: password, none, fingerprint, both (local_auth), otp (Firebase Phone Auth — `lib/services/otp_login.dart`).
@@ -537,7 +538,7 @@ class _LoginScreenState extends State<LoginScreen> {
           width: double.infinity,
           height: 50,
           child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            style: FilledButton.styleFrom(backgroundColor: AppBrand.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             onPressed: _busy ? null : _sendOtp,
             child: Text(_verificationId == null ? Loc.t('SEND OTP', 'OTP بھیجیں') : Loc.t('RESEND OTP', 'دوبارہ OTP بھیجیں')),
           ),
@@ -594,7 +595,7 @@ class _LoginScreenState extends State<LoginScreen> {
           width: double.infinity,
           height: 50,
           child: FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            style: FilledButton.styleFrom(backgroundColor: AppBrand.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             onPressed: _triggerFingerprintUnlock,
             icon: const Icon(Icons.fingerprint),
             label: Text(Loc.t('FINGERPRINT', 'فنگر پرنٹ')),
@@ -679,7 +680,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           width: double.infinity,
                           height: 50,
                           child: FilledButton(
-                            style: FilledButton.styleFrom(backgroundColor: ThemeManager.palette.teal, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                            style: FilledButton.styleFrom(backgroundColor: AppBrand.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                             onPressed: _busy ? null : (_setupMode ? _createAdmin : _login),
                             child: _busy
                                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))

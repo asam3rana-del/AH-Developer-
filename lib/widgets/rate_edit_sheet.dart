@@ -6,6 +6,7 @@ import '../theme/theme_manager.dart';
 import '../utils/input_validation.dart';
 import '../utils/loc.dart';
 import 'rate_margin_dialog.dart';
+import 'app_ui.dart';
 
 /// Admin ke liye quick rate edit: Retail / Wholesale / Shopkeeper ek hi jagah.
 /// Unit chips: jis unit mein likhna aasaan ho likhein, save par PRIMARY unit mein convert hota hai.
@@ -155,7 +156,7 @@ class _RateEditSheetState extends State<_RateEditSheet> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: pal.teal,
+                backgroundColor: AppBrand.primary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

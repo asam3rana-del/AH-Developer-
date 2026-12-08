@@ -16,25 +16,13 @@ extension _SaleUi on _SaleScreenState {
 
   /// Kotlin header: title + subtitle left; white "Quick Sale" / "History" pills and a round ⋮ menu right.
   Widget _buildSaleHeader() {
-    final pal = ThemeManager.palette;
-    Widget chip(String label, VoidCallback onTap) => InkWell(
-          borderRadius: BorderRadius.circular(30),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-            child: Text(label, style: TextStyle(color: pal.blue, fontSize: 14, fontWeight: FontWeight.bold)),
-          ),
-        );
+    // Ultra premium: Purchase jaisi patti (navy + sunehra kinara + sheeshe wale sunehre button).
+    Widget chip(String label, VoidCallback onTap) => AppBrand.headerChip(label, onTap);
     final returned = _originalSale?.status == 'returned';
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-      decoration: BoxDecoration(
-        color: pal.navy,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 3))],
-      ),
+      decoration: AppBrand.header(),
       child: Row(
         children: [
           const DesktopBackButton(), // PC: wapas (phone par system back)
@@ -53,7 +41,7 @@ extension _SaleUi on _SaleScreenState {
                             : 'RETAIL · WHOLESALE BILLING'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF9FB4CC), fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.8)),
+                    style: TextStyle(color: AppBrand.headerSub, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.8)),
               ],
             ),
           ),
@@ -112,7 +100,7 @@ extension _SaleUi on _SaleScreenState {
             child: _softCard(
               margin: EdgeInsets.zero,
               padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: Text(label, style: TextStyle(color: ThemeManager.palette.blue, fontSize: 14, fontWeight: FontWeight.bold))),
+              child: Center(child: Text(label, style: TextStyle(color: AppBrand.ink, fontSize: 14, fontWeight: FontWeight.bold))),
             ),
           ),
         ),
@@ -151,8 +139,8 @@ extension _SaleUi on _SaleScreenState {
           padding: const EdgeInsetsDirectional.only(start: 8, bottom: 14),
           child: OutlinedButton.icon(
             onPressed: onTap,
-            icon: Icon(icon, size: 18, color: pal.blue),
-            label: Text(label, style: TextStyle(color: pal.blue, fontWeight: FontWeight.bold)),
+            icon: Icon(icon, size: 18, color: AppBrand.ink),
+            label: Text(label, style: TextStyle(color: AppBrand.ink, fontWeight: FontWeight.bold)),
             style: OutlinedButton.styleFrom(
               backgroundColor: pal.cardWhite,
               side: BorderSide(color: pal.border),
@@ -203,7 +191,7 @@ extension _SaleUi on _SaleScreenState {
           const SizedBox(width: 8),
           Text(DateFormat('dd/MM/yyyy').format(_saleDate),
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: pal.textDark)),
-          Text('  ›', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: pal.teal)),
+          Text('  ›', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppBrand.ink)),
         ]),
       ),
     );
@@ -305,7 +293,7 @@ extension _SaleUi on _SaleScreenState {
               const SizedBox(width: 8),
               IconButton.filled(
                 tooltip: Loc.t('New customer', 'نیا کسٹمر'),
-                style: IconButton.styleFrom(backgroundColor: ThemeManager.palette.teal),
+                style: IconButton.styleFrom(backgroundColor: AppBrand.secondary, foregroundColor: Colors.white),
                 icon: const Icon(Icons.add),
                 onPressed: _promptAddCustomer,
               ),
@@ -627,15 +615,15 @@ extension _SaleUi on _SaleScreenState {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: _qtyIsAmountMode ? ThemeManager.palette.teal : ThemeManager.palette.cardWhite,
+                    color: _qtyIsAmountMode ? AppBrand.primary : ThemeManager.palette.cardWhite,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _qtyIsAmountMode ? ThemeManager.palette.teal : ThemeManager.palette.border),
+                    border: Border.all(color: _qtyIsAmountMode ? AppBrand.primary : ThemeManager.palette.border),
                   ),
                   child: Text(
                     'Rs',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _qtyIsAmountMode ? Colors.white : ThemeManager.palette.textMuted,
+                      color: _qtyIsAmountMode ? AppBrand.onPrimary : ThemeManager.palette.textMuted,
                     ),
                   ),
                 ),
@@ -670,7 +658,7 @@ extension _SaleUi on _SaleScreenState {
           PremiumLabeledField(
             emoji: '💵',
             label: 'Unit Price (auto-filled, editable)',
-            accent: ThemeManager.palette.teal,
+            accent: AppBrand.ink,
             controller: _priceCtrl,
             focusNode: _priceFocus,
             keepFocusOnSubmit: true,
@@ -709,8 +697,8 @@ extension _SaleUi on _SaleScreenState {
             child: GradientButton(
               label: _editingIndex != null ? Loc.t('UPDATE ITEM', 'آئٹم اپ ڈیٹ کریں') : 'Add to Bill',
               emoji: _editingIndex != null ? '✔' : '✚',
-              start: _editingIndex != null ? ThemeManager.palette.amber : ThemeManager.palette.teal,
-              end: _editingIndex != null ? ThemeManager.palette.orange : ThemeManager.palette.tealDark,
+              start: _editingIndex != null ? AppBrand.primary : AppBrand.secondary,
+              end: _editingIndex != null ? AppBrand.primaryDeep : AppBrand.secondaryDeep,
               padding: const EdgeInsets.symmetric(vertical: 14),
               onTap: _addLine,
             ),
@@ -866,8 +854,8 @@ extension _SaleUi on _SaleScreenState {
               ),
             ),
           ),
-          Text(formatRound(line.amount), style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.teal)),
-          IconButton(icon: Icon(Icons.edit, size: 18, color: ThemeManager.palette.blue), tooltip: 'Edit', onPressed: onEdit),
+          Text(formatRound(line.amount), style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
+          IconButton(icon: Icon(Icons.edit, size: 18, color: AppBrand.ink), tooltip: 'Edit', onPressed: onEdit),
           IconButton(icon: Icon(Icons.close, size: 18, color: ThemeManager.palette.red), onPressed: onDelete),
         ],
       ),
@@ -877,11 +865,11 @@ extension _SaleUi on _SaleScreenState {
   Widget _buildTotalsCard() {
     final totals = _totals;
     return PremiumCard(
-      accentTop: ThemeManager.palette.purple,
+      accentTop: AppBrand.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionLabel(emoji: '💰', label: 'Billing', accent: ThemeManager.palette.purple),
+          SectionLabel(emoji: '💰', label: 'Billing', accent: AppBrand.ink),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -890,17 +878,17 @@ extension _SaleUi on _SaleScreenState {
             ],
           ),
           const SizedBox(height: 12),
-          PremiumLabeledField(emoji: '➖', label: 'Discount', accent: ThemeManager.palette.orange, controller: _discountCtrl, focusNode: _discountFocus, onSubmitted: () => _focus(_paidFocus), onChanged: (_) => _set(() {})),
+          PremiumLabeledField(emoji: '➖', label: 'Discount', accent: AppBrand.ink, controller: _discountCtrl, focusNode: _discountFocus, onSubmitted: () => _focus(_paidFocus), onChanged: (_) => _set(() {})),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(Loc.t('Total', 'ٹوٹل'), style: TextStyle(fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
-              Text(totals.total.toStringAsFixed(0), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: ThemeManager.palette.navyInk)),
+              Text(totals.total.toStringAsFixed(0), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: AppBrand.ink)),
             ],
           ),
           const SizedBox(height: 12),
-          PremiumLabeledField(emoji: '💵', label: 'Paid Amount', accent: ThemeManager.palette.purple, controller: _paidCtrl, focusNode: _paidFocus, enabled: _splitPayments.isEmpty, onSubmitted: () { if (!_saving) _save(); }, onChanged: (_) => _set(() {})),
+          PremiumLabeledField(emoji: '💵', label: 'Paid Amount', accent: AppBrand.ink, controller: _paidCtrl, focusNode: _paidFocus, enabled: _splitPayments.isEmpty, onSubmitted: () { if (!_saving) _save(); }, onChanged: (_) => _set(() {})),
           const SizedBox(height: 8),
           if (_splitPayments.isEmpty)
             Row(
@@ -1031,8 +1019,8 @@ extension _SaleUi on _SaleScreenState {
           child: GradientButton(
             label: _saving ? 'SAVING…' : (_isEdit ? Loc.t('UPDATE SALE', 'سیل اپ ڈیٹ کریں') : 'SAVE SALE'),
             emoji: '💾',
-            start: ThemeManager.palette.navy,
-            end: ThemeManager.palette.navyLight,
+            start: AppBrand.primary,
+            end: AppBrand.primaryDeep,
             radius: 16,
             padding: const EdgeInsets.symmetric(vertical: 18),
             onTap: _saving ? () {} : _save,

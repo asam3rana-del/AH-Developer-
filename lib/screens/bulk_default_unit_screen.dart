@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors BulkDefaultUnitActivity.kt + extra: Default Sale Unit AUR Quick Sale Unit, jab chahen badlein.
 ///  * "Review" tab: purani ek-ek product wali queue (jin ka Sale unit abhi manual set nahi) — Save & Next.
@@ -303,7 +304,7 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: ThemeManager.palette.teal,
+                backgroundColor: AppBrand.primary,
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

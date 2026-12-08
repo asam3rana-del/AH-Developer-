@@ -7,6 +7,7 @@ import '../utils/input_validation.dart';
 import '../utils/loc.dart';
 import '../widgets/rate_margin_dialog.dart';
 import '../theme/theme_manager.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors BulkMissingRatesActivity.kt — un products ki queue jin ka Retail ya
 /// Wholesale rate abhi 0 hai. Ek waqt mein ek: dono field pehle se bhari (jo set hai),
@@ -386,7 +387,7 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: ThemeManager.palette.teal,
+                backgroundColor: AppBrand.primary,
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

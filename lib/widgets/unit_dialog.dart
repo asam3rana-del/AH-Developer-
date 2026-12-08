@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/premium_widgets.dart';
 import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
+import 'app_ui.dart';
 
 class UnitSelection {
   final String primaryUnit;
@@ -333,8 +334,8 @@ Future<UnitSelection?> showUnitDialog(
                           child: GradientButton(
                             label: Loc.t('Save', 'محفوظ کریں'),
                             emoji: '✓',
-                            start: ThemeManager.palette.teal,
-                            end: ThemeManager.palette.tealDark,
+                            start: AppBrand.primary,
+                            end: AppBrand.primaryDeep,
                             radius: 14,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             onTap: trySave,
