@@ -188,13 +188,13 @@ class PaymentRepository {
     required int dateMillis,
     String billRef = '',
   }) async {
-    // Books lock (din band): band hisse ka bill / tareekh na badle.
-    await BooksLock.ensureOpen(dateMillis);
     if (parts.isEmpty) throw ArgumentError('Amount must be greater than 0');
     // Repository par bhi guard (Cash/Expense jaisa): NaN / Infinity / <= 0 se party balance kharab na ho.
     for (final (_, a) in parts) {
       if (!a.isFinite || a <= 0) throw ArgumentError('Amount must be greater than 0');
     }
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    await BooksLock.ensureOpen(dateMillis);
     final db = await AppDatabase.instance.database;
     final partyType = isCustomer ? 'customer' : 'supplier';
     // Device-unique (Expense jaisa): do devices par ek hi ms mein ek hi party ka payment ho to reference na takraye.
@@ -264,10 +264,10 @@ class PaymentRepository {
     required String note,
     required int dateMillis,
   }) async {
-    // Books lock (din band): band hisse ka bill / tareekh na badle.
-    await BooksLock.ensureOpen(dateMillis);
     final total = shares.fold<double>(0.0, (s, e) => s + e.value) + generalAmount;
     if (!total.isFinite || total <= 0) throw ArgumentError('Amount must be greater than 0');
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    await BooksLock.ensureOpen(dateMillis);
     final db = await AppDatabase.instance.database;
     final partyType = isCustomer ? 'customer' : 'supplier';
     final base = 'manual-$partyType-$partyId-${DeviceTag.current}-${DateTime.now().millisecondsSinceEpoch}';
@@ -320,10 +320,10 @@ class PaymentRepository {
     required String note,
     int? dateMillis,
   }) async {
-    // Books lock (din band): band hisse ka bill / tareekh na badle.
-    if (dateMillis != null) await BooksLock.ensureOpen(dateMillis);
     if (!Session.isAdmin) throw StateError('Sirf Admin khata adjust kar sakta hai');
     if (!amount.isFinite || amount.abs() < 0.01) throw ArgumentError('Amount must not be 0');
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    if (dateMillis != null) await BooksLock.ensureOpen(dateMillis);
     final db = await AppDatabase.instance.database;
     final partyType = isCustomer ? 'customer' : 'supplier';
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -429,11 +429,11 @@ class PaymentRepository {
     required int newDateMillis,
     required String newBillRef,
   }) async {
+    if (!Session.isAdmin) throw StateError('Sirf Admin ye action kar sakta hai');
+    if (!newAmount.isFinite || newAmount <= 0) throw ArgumentError('Amount must be greater than 0');
     // Books lock (din band): band hisse ka bill / tareekh na badle.
     await BooksLock.ensureOpen(original.createdAt);
     await BooksLock.ensureOpen(newDateMillis);
-    if (!Session.isAdmin) throw StateError('Sirf Admin ye action kar sakta hai');
-    if (!newAmount.isFinite || newAmount <= 0) throw ArgumentError('Amount must be greater than 0');
     final db = await AppDatabase.instance.database;
     final delta = newAmount - original.amount;
     await db.transaction((txn) async {

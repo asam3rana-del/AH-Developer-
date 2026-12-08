@@ -530,8 +530,8 @@ class PartyTransactionRepository {
   /// [InsufficientStockException] par sab rollback.
   Future<void> editSaleItem({required SaleItem item, required double newQty, required double newRate}) async {
     _requireAdmin();
-    await BooksLock.ensureSaleOpen(item.invoice);
     if (item.id == null) throw ArgumentError('Item id missing');
+    await BooksLock.ensureSaleOpen(item.invoice);
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       final itemRows = await txn.query('sale_items', where: 'id = ?', whereArgs: [item.id], limit: 1);
@@ -619,8 +619,8 @@ class PartyTransactionRepository {
   /// true = poori sale delete hui.
   Future<bool> deleteSaleItem(SaleItem item) async {
     _requireAdmin();
-    await BooksLock.ensureSaleOpen(item.invoice);
     if (item.id == null) throw ArgumentError('Item id missing');
+    await BooksLock.ensureSaleOpen(item.invoice);
     final db = await AppDatabase.instance.database;
     var deletedWhole = false;
     await db.transaction((txn) async {
@@ -678,8 +678,8 @@ class PartyTransactionRepository {
   /// (pehle purani line cost se nikalti hai, phir nayi milti hai).
   Future<void> editPurchaseItem({required PurchaseItem item, required double newQty, required double newRate}) async {
     _requireAdmin();
-    await BooksLock.ensurePurchaseOpen(item.billNo);
     if (item.id == null) throw ArgumentError('Item id missing');
+    await BooksLock.ensurePurchaseOpen(item.billNo);
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       final itemRows = await txn.query('purchase_items', where: 'id = ?', whereArgs: [item.id], limit: 1);
@@ -761,8 +761,8 @@ class PartyTransactionRepository {
   /// Purchase ki ek line delete (stock + cost wapas). true = poori purchase delete hui.
   Future<bool> deletePurchaseItem(PurchaseItem item, {bool force = false}) async {
     _requireAdmin();
-    await BooksLock.ensurePurchaseOpen(item.billNo);
     if (item.id == null) throw ArgumentError('Item id missing');
+    await BooksLock.ensurePurchaseOpen(item.billNo);
     final db = await AppDatabase.instance.database;
     var deletedWhole = false;
     await db.transaction((txn) async {

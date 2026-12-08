@@ -424,3 +424,4 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
   (Urdu / English, laal "Phir bhi delete"). Purchase payment "Cash / Bank" Urdu mein bhi.
 - Jaan boojh kar wese hi: bill ke column (ITEM / QTY / RATE — chhapi receipt jaise), LED ticker ke rang / Roman likhai,
   navy patti par halke rang, dashboard ke khata rang (dono themes mein parhe jate).
+- Fix (CI): din band ka check ab har function mein input ki validation ke BAAD aur database ke kaam se PEHLE (sale / purchase / payment / khata item). Pehle shuru mein tha — ghalat input (khali bill, 0 raqam) par bhi pehle DB parhta tha; `sale_save_validation_test` (DB ke baghair ArgumentError) isi se fail hua.

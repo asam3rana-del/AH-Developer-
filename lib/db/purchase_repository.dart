@@ -356,9 +356,6 @@ class PurchaseRepository {
   }) async {
     final isEdit = editBillNo != null;
     if (isEdit) _requireAdmin();
-    // Books lock (din band): band hisse ka bill / tareekh na badle.
-    if (editBillNo != null) await BooksLock.ensurePurchaseOpen(editBillNo);
-    await BooksLock.ensureOpen(purchaseDateMillis);
     if (supplierName.trim().isEmpty) throw const PurchaseSaveException('Supplier name is required');
     if (!amountPaid.isFinite || amountPaid < 0) {
       throw const PurchaseSaveException('Paid amount finite aur zero ya us se zyada hona chahiye');
@@ -370,6 +367,9 @@ class PurchaseRepository {
     // Bill total poore rupee par round: .50+ upar, .50 se kam neeche (106.79 -> 107).
     final grandTotal = roundBillTotal(subtotal).clamp(0.0, double.infinity).toDouble();
 
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    if (editBillNo != null) await BooksLock.ensurePurchaseOpen(editBillNo);
+    await BooksLock.ensureOpen(purchaseDateMillis);
     final db = await AppDatabase.instance.database;
     final suppliers = await SupplierRepository.instance.listAll();
     final existingSupplier = suppliers.where((s) => s.name.toLowerCase() == supplierName.trim().toLowerCase()).firstOrNull;

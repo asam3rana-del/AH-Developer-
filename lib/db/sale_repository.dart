@@ -305,9 +305,6 @@ class SaleRepository {
   }) async {
     final isEdit = editInvoice != null;
     if (isEdit) _requireAdmin();
-    // Books lock (din band): band hisse ka bill / tareekh na badle.
-    if (editInvoice != null) await BooksLock.ensureSaleOpen(editInvoice);
-    await BooksLock.ensureOpen(saleDateMillis);
 
     if (lines.isEmpty) {
       throw ArgumentError('Add at least one item');
@@ -332,6 +329,10 @@ class SaleRepository {
 
     final subtotal = lines.fold<double>(0, (sum, l) => sum + l.amount);
     if (!subtotal.isFinite) throw ArgumentError('Sale total finite hona chahiye');
+    // Books lock (din band): band hisse ka bill / tareekh na badle. Validation ke BAAD (ghalat input par pehle wahi
+    // ghalti, DB chhuye baghair) aur DB ka kaam shuru hone se PEHLE.
+    if (editInvoice != null) await BooksLock.ensureSaleOpen(editInvoice);
+    await BooksLock.ensureOpen(saleDateMillis);
     // Mirrors DiscountCalculator.compute() inline (kept in sync with
     // lib/utils/discount_calculator.dart).
     final safeSubtotal = subtotal < 0 ? 0.0 : subtotal;
