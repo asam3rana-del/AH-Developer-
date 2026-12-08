@@ -56,6 +56,9 @@ import '../widgets/permission_guard.dart';
 import '../services/error_log.dart';
 import '../services/crash_reporter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../widgets/books_lock_card.dart';
+import 'shop_setup_screen.dart';
+import '../widgets/tip_banner.dart';
 part 'settings_cards.dart';
 
 /// Receipt footer / address / currency / tax fields Kotlin mein user ke kehne par hata di gayi thin — yahan bhi nahi
@@ -690,6 +693,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(Loc.t('OPEN RECYCLE BIN', 'ری سائیکل بن کھولیں')),
             ),
           ]),
+        if (admin)
+          _card(Loc.t('Shop setup wizard', 'دکان سیٹ اپ'), Icons.auto_awesome_outlined, [
+            Text(Loc.t('Shop details, look and extra sections in 3 easy steps',
+                'دکان کی معلومات، رنگ اور اضافی حصے — 3 آسان قدم')),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => _open(const ShopSetupScreen()),
+              child: Text(Loc.t('OPEN SETUP', 'سیٹ اپ کھولیں')),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () async {
+                await TipBanner.resetAll();
+                if (mounted) _toast(Loc.t('Tips will show again', 'ٹپس دوبارہ نظر آئیں گی'));
+              },
+              child: Text(Loc.t('Show tips again', 'ٹپس دوبارہ دکھائیں')),
+            ),
+          ]),
+        if (admin)
+          _card(Loc.t('Close books (day lock)', 'کھاتے بند (دن لاک)'), Icons.lock_clock_outlined, const [BooksLockCard()]),
         if (admin)
           _card(Loc.t('Users', 'یوزرز'), Icons.people, [
             OutlinedButton(

@@ -18,6 +18,8 @@ import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import '../sync/sync_queue_helper.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
+import 'books_lock.dart';
 
 /// Ports the data side of PurchaseHistoryActivity.kt + PurchaseDao.allPurchases() (Database.kt) +
 /// RoomPurchaseRepository.deletePurchase(). UI: lib/screens/purchase_history_screen.dart.
@@ -298,8 +300,14 @@ class PurchaseHistoryRepository {
   Future<void> _enqueueProduct(DatabaseExecutor ex, String barcode) =>
       SyncQueueHelper.enqueueProduct(ex, barcode);
 
-  Future<void> _adjustSupplierBalance(DatabaseExecutor ex, int supplierId, double delta) async {
-    await BalanceWriter.add(ex, customer: false, partyId: supplierId, delta: delta, touchAt: _now());
+  Future<void> _adjustSupplierBalance(DatabaseExecutor ex, int supplierId, double delta, {String reference = ''}) async {
+    await BalanceWriter.add(ex,
+        customer: false,
+        partyId: supplierId,
+        delta: delta,
+        touchAt: _now(),
+        reason: BalanceReason.purchaseHistory,
+        reference: reference);
   }
 
   Future<void> _deleteCashByReference(DatabaseExecutor ex, String reference) =>
@@ -393,6 +401,7 @@ class PurchaseHistoryRepository {
   /// Receipt ke liye [PurchaseReturnResult] (kitna wapas, supplier ka naya balance) wapas.
   Future<PurchaseReturnResult> returnItems(String billNo, Map<int, double> requested) async {
     _requireAdmin();
+    await BooksLock.ensurePurchaseOpen(billNo);
     final db = await AppDatabase.instance.database;
     double returnedTotal = 0;
     int? supplierId;
@@ -492,7 +501,7 @@ class PurchaseHistoryRepository {
       if (remainingCount == 0) {
         // Poori bill wapas: supplier ka baqaya/advance wapas (overpaid bhi), cash ka dated reversal.
         if (purchase.supplierId != null && oldOutstanding.abs() > 0.009) {
-          await _adjustSupplierBalance(txn, purchase.supplierId!, -oldOutstanding);
+          await _adjustSupplierBalance(txn, purchase.supplierId!, -oldOutstanding, reference: billNo);
         }
         await _reverseCash(txn, billNo, purchase.paid, 'IN', 'Purchase Return');
         await _deletePaymentsByReference(txn, billNo);
@@ -506,7 +515,7 @@ class PurchaseHistoryRepository {
             where: 'billNo = ?', whereArgs: [billNo]);
         if (purchase.supplierId != null) {
           final delta = (newTotal - newPaid) - oldOutstanding;
-          if (delta != 0.0) await _adjustSupplierBalance(txn, purchase.supplierId!, delta);
+          if (delta != 0.0) await _adjustSupplierBalance(txn, purchase.supplierId!, delta, reference: billNo);
         }
       }
       final fresh = (await txn.query('purchases', where: 'billNo = ?', whereArgs: [billNo], limit: 1)).first;
@@ -540,6 +549,7 @@ class PurchaseHistoryRepository {
   /// payments + cash rows, sab sync_queue ke saath — ek transaction. Stock bik chuka ho to rok deta hai.
   Future<void> deletePurchase(String billNo, {bool force = false}) async {
     _requireAdmin();
+    await BooksLock.ensurePurchaseOpen(billNo);
     final db = await AppDatabase.instance.database;
     Purchase? deleted;
     await db.transaction((txn) async {
@@ -596,7 +606,7 @@ class PurchaseHistoryRepository {
         }
         final outstanding = purchase.total - purchase.paid;
         if (purchase.supplierId != null && outstanding.abs() > 0.009) {
-          await _adjustSupplierBalance(txn, purchase.supplierId!, -outstanding);
+          await _adjustSupplierBalance(txn, purchase.supplierId!, -outstanding, reference: billNo);
         }
       }
 

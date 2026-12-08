@@ -528,7 +528,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
                   ),
                 ),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF25D366), padding: const EdgeInsets.symmetric(vertical: 13)),
+              style: FilledButton.styleFrom(backgroundColor: AppTone.whatsApp, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 13)),
               onPressed: () => _sharePdf(r),
               icon: const Icon(Icons.picture_as_pdf),
               label: Text(_sent.contains(r.id)
@@ -540,7 +540,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _sendText(r),
-                  icon: const Icon(Icons.chat, color: Color(0xFF25D366)),
+                  icon: const Icon(Icons.chat, color: AppTone.whatsApp),
                   label: Text(Loc.t('WhatsApp text', 'واٹس ایپ ٹیکسٹ')),
                 ),
               ),

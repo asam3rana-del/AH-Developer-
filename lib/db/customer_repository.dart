@@ -4,6 +4,7 @@ import '../models/party.dart';
 import 'app_database.dart';
 import 'watch_util.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
 
 class CustomerRepository {
   CustomerRepository._();
@@ -43,7 +44,7 @@ class CustomerRepository {
   /// received / reversal on edit).
   Future<void> addBalance(int id, double delta) async {
     final db = await AppDatabase.instance.database;
-    await BalanceWriter.add(db, customer: true, partyId: id, delta: delta, sync: false);
+    await BalanceWriter.add(db, customer: true, partyId: id, delta: delta, sync: false, reason: BalanceReason.manual);
     await _notify();
   }
 }

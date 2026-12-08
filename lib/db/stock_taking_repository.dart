@@ -217,7 +217,9 @@ class StockTakingRepository {
             limit: 1);
         queueInfo += qr.map((e) => '${v.product.barcode}: queue#${e['id']} ${e['operation']} delta ${v.delta}').join('') + ' | ';
       }
-    } catch (_) {}
+    } catch (e, st) {
+      ErrorLog.note('stock_taking.queue_info', e, st); // best-effort — kaam nahi rukta
+    }
     await _logAudit(sessionId, 'items_with_variance=${variances.length} value_impact=$total note=$cleanNote queue[$queueInfo]');
     await ProductRepository.instance.refresh();
     return sessionId;

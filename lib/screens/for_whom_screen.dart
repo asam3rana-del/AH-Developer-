@@ -7,6 +7,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import 'payments_screen.dart' show showPaymentDialog;
 import '../utils/money_format.dart';
+import '../widgets/app_ui.dart';
 
 /// Customer (cook / caterer / thekedar) ka naam-war hisaab: kis party ke liye kitna maal gaya, kitna mila, kitna
 /// baqi. Har naam par "Wasooli" (usi naam ke bills par lagti hai) aur poora hisaab WhatsApp par.
@@ -203,7 +204,7 @@ class _ForWhomScreenState extends State<ForWhomScreen> {
             child: SizedBox(
               height: 42,
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF15803D)),
+                style: FilledButton.styleFrom(backgroundColor: AppTone.good.fg, foregroundColor: ThemeManager.palette.cardWhite),
                 onPressed: () => _receive(r),
                 icon: const Icon(Icons.payments_outlined, size: 18),
                 label: Text(Loc.t('Received for ${r.name}', '${r.name} کی وصولی')),

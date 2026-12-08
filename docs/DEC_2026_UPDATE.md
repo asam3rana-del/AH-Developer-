@@ -376,3 +376,51 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
   Kharabi => Dashboard par laal patti "Database mein kharabi — abhi backup lein" (tap => tafseel) + Error log.
   Check hi na chale to jhoota alarm nahi, sirf log. Timer screen band hone par cancel.
 - Tests: `test/balance_writer_test.dart` (pehra, raqam, updatedAt, sync, NaN par rollback), `test/db_health_test.dart`.
+
+### 2026-12-08 — 10/10 Phase 1: Hisaab (schema v46)
+- **Balance audit trail (v46):** nayi table `balance_audit` (`lib/db/balance_audit_repository.dart`). `BalanceWriter.add` har
+  tabdeeli par ek line likhta hai: party, delta, baad ka balance, wajah (`BalanceReason`: sale, quick sale, purchase,
+  purchase edit / return, payment, khata, return undo, recycle restore, rent, balance check fix, manual), bill / payment
+  reference, user, waqt. Audit likhne mein masla => paise ka kaam NAHI rukta (Error log). Local only (har device apni).
+  Khata > ⋮ > **Balance history** (`balance_history_screen.dart`) — sirf dekhne ke liye. Migration `_Step(46, tables: ['balance_audit'])`.
+- **Hisaab fuzz test** `test/ledger_fuzz_test.dart`: 4 pakke seed × 60 random kaam asal repositories se (sale nayi / edit,
+  poori / aadhi return, payment alag / bill se judi / badalna / mitana, purchase, purchase return, supplier payment;
+  aashariya raqam). Har qadam par: balance == khata (recalc dry-run 0 farq), balance NULL nahi, stock == movements.
+  Mana hua kaam (exception) bhi hisaab na bigare.
+- **Din band (books lock)** `lib/db/books_lock.dart`: Admin Settings > Admin > "Close books" se kisi din (shamil) tak band kare.
+  Us din tak: nayi sale / purchase / payment us tareekh par, sale / purchase edit, return (poori / aadhi), delete, payment
+  badalna / mitana, khata se item edit / delete — sab `BooksClosedException` (saaf Urdu / English paigham). Setting
+  `books_closed_until` sab devices par sync (whitelist). Default band nahi. Sirf Admin band / khol sakta hai.
+  Doosre device se aaya (sync) data roka nahi jata. Test: `test/books_lock_test.dart`.
+
+### 2026-12-08 — 10/10 Phase 2: Aasaani (nayi dukaan / naya staff)
+- **Shop setup wizard** `lib/screens/shop_setup_screen.dart` — 3 qadam: (1) dukaan ka naam (zaroori), malik, phone, pata;
+  (2) Light / Dark (foran lagta hai); (3) extra hisse (Amanat, Rent, Workers, Utility bills, Zakat, Shell ledger) on / off.
+  Dashboard khud EK dafa kholta hai jab: Admin + dukaan ka naam khali + pehle na dekha ("Baad mein" bhi yaad). Purani
+  dukaan (naam maujood) ko kabhi nahi. Settings > Admin > "Shop setup wizard" se dobara.
+- **Simple mode:** alag switch nahi banaya — `ExtraTools` pehle se yahi karta hai (nayi install par extra hisse band; wizard ka
+  qadam 3 inhein chunwata hai). Dashboard par pehle se 9 tile + "More".
+- **Pehli dafa ki tips** `lib/widgets/tip_banner.dart`: Sale, Purchase, Khata ke upar Urdu / English chhoti patti (kya kaise
+  karna hai); "OK" ke baad is device par dobara nahi. Settings > "Show tips again".
+- Tests: `test/onboarding_test.dart` (wizard kab khule, yaad rakhna, tip dikhe / chhupe / reset); smoke mein wizard.
+
+### 2026-12-08 — 10/10 Phase 3: Saaf code
+- Bari files hisson mein (code wahi, sirf jagah; public API wahi — extensions library ke saath export hoti hain):
+  | Pehle | Ab |
+  |---|---|
+  | `sale_repository` 1615 | 738 + `sale_returns` (delete / return, 466) + `sale_quick` (customer rate, quick sale, hold, 269) + `sale_models` (163) |
+  | `due_reminders_repository` 1169 | 675 + `due_reminders_models` (pure helpers + models, 498) |
+  | `sync_apply_rest` 1220 | 753 + `sync_apply_extras` (workers, rent, utility bills, follow-ups, 472) |
+  `sync_queue_helper` (1402) jaan boojh kar wahi — sirf static API; todne se 100+ call sites badalte.
+- `lib/db` mein ab EK bhi chupi ghalti (`catch (_) {}`) nahi — aakhri 4 (sync trigger / audit likhai) bhi `ErrorLog.note`.
+  Poori lib: 121 => 113.
+- Pehra `test/file_size_guard_test.dart`: screens / widgets ≤ 1100, db / sync ≤ 1450 lines; lib/db mein chupi ghalti 0;
+  poori lib mein ≤ 113 (sirf ghat sakti hai).
+
+### 2026-12-08 — 10/10 Phase 4: Design safai
+- WhatsApp ka hara har jagah `AppTone.whatsApp` (Daily Bills, Daily report, About card) — Daily Bills ke button par likhai
+  pakki safed. "Kis ke liye" ka wasooli button theme ke hare (`AppTone.good`) par.
+- "Stock kam hai" (purchase delete, khata se purchase item delete) — pakka English / Roman text => `AppDialogs.confirm`
+  (Urdu / English, laal "Phir bhi delete"). Purchase payment "Cash / Bank" Urdu mein bhi.
+- Jaan boojh kar wese hi: bill ke column (ITEM / QTY / RATE — chhapi receipt jaise), LED ticker ke rang / Roman likhai,
+  navy patti par halke rang, dashboard ke khata rang (dono themes mein parhe jate).

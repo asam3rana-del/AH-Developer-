@@ -37,6 +37,7 @@ import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
 import '../widgets/app_ui.dart';
 import '../app_info.dart';
+import '../widgets/tip_banner.dart';
 
 part 'purchase_screen_dialogs.dart';
 part 'purchase_screen_ui.dart';

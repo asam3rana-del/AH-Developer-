@@ -18,6 +18,8 @@ import 'supplier_repository.dart';
 import '../sync/sync_queue_helper.dart';
 import 'unit_cost.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
+import 'books_lock.dart';
 
 /// Ports the data/logic half of PartyTransactionActivity.kt.
 ///
@@ -423,8 +425,10 @@ class PartyTransactionRepository {
   Future<void> _enqueueProduct(DatabaseExecutor ex, String barcode) =>
       SyncQueueHelper.enqueueProduct(ex, barcode);
 
-  Future<void> _adjustPartyBalance(DatabaseExecutor ex, bool isCustomer, int partyId, double delta) async {
-    await BalanceWriter.add(ex, customer: isCustomer, partyId: partyId, delta: delta, touchAt: _now());
+  Future<void> _adjustPartyBalance(DatabaseExecutor ex, bool isCustomer, int partyId, double delta,
+      {String reference = ''}) async {
+    await BalanceWriter.add(ex,
+        customer: isCustomer, partyId: partyId, delta: delta, touchAt: _now(), reason: BalanceReason.khata, reference: reference);
   }
 
   Future<void> _deleteCashByReference(DatabaseExecutor ex, String reference) =>
@@ -526,6 +530,7 @@ class PartyTransactionRepository {
   /// [InsufficientStockException] par sab rollback.
   Future<void> editSaleItem({required SaleItem item, required double newQty, required double newRate}) async {
     _requireAdmin();
+    await BooksLock.ensureSaleOpen(item.invoice);
     if (item.id == null) throw ArgumentError('Item id missing');
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
@@ -593,7 +598,7 @@ class PartyTransactionRepository {
 
       if (sale.customerId != null) {
         // Balance = total - paid; paid cap hua to wo hissa wapas jorna hai (phantom credit nahi).
-        await _adjustPartyBalance(txn, true, sale.customerId!, deltaAmount + (sale.paid - newPaid));
+        await _adjustPartyBalance(txn, true, sale.customerId!, deltaAmount + (sale.paid - newPaid), reference: sale.invoice);
       }
       if (product != null) await _enqueueProduct(txn, cur.barcode);
     });
@@ -614,6 +619,7 @@ class PartyTransactionRepository {
   /// true = poori sale delete hui.
   Future<bool> deleteSaleItem(SaleItem item) async {
     _requireAdmin();
+    await BooksLock.ensureSaleOpen(item.invoice);
     if (item.id == null) throw ArgumentError('Item id missing');
     final db = await AppDatabase.instance.database;
     var deletedWhole = false;
@@ -647,7 +653,7 @@ class PartyTransactionRepository {
         if (sale.customerId != null) {
           // Sirf outstanding (total-paid) balance par tha; overpaid (negative) advance bhi ulta hota hai.
           final outstanding = sale.total - sale.paid;
-          if (outstanding.abs() > 0.009) await _adjustPartyBalance(txn, true, sale.customerId!, -outstanding);
+          if (outstanding.abs() > 0.009) await _adjustPartyBalance(txn, true, sale.customerId!, -outstanding, reference: sale.invoice);
         }
         await _deleteCashByReference(txn, sale.invoice);
         await _voidLinkedPayments(txn, sale.invoice);
@@ -658,7 +664,7 @@ class PartyTransactionRepository {
             reference: sale.invoice, oldPaid: sale.paid, newTotal: newTotal, isPurchase: false);
         await _writeSale(txn, sale, subtotal: sale.subtotal - cur.amount, total: newTotal, paid: newPaid);
         if (sale.customerId != null) {
-          await _adjustPartyBalance(txn, true, sale.customerId!, -cur.amount + (sale.paid - newPaid));
+          await _adjustPartyBalance(txn, true, sale.customerId!, -cur.amount + (sale.paid - newPaid), reference: sale.invoice);
         }
       }
     });
@@ -672,6 +678,7 @@ class PartyTransactionRepository {
   /// (pehle purani line cost se nikalti hai, phir nayi milti hai).
   Future<void> editPurchaseItem({required PurchaseItem item, required double newQty, required double newRate}) async {
     _requireAdmin();
+    await BooksLock.ensurePurchaseOpen(item.billNo);
     if (item.id == null) throw ArgumentError('Item id missing');
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
@@ -744,7 +751,7 @@ class PartyTransactionRepository {
       await _writePurchase(txn, purchase, subtotal: purchase.subtotal + deltaAmount, total: newTotal, paid: newPaid);
 
       if (purchase.supplierId != null) {
-        await _adjustPartyBalance(txn, false, purchase.supplierId!, deltaAmount + (purchase.paid - newPaid));
+        await _adjustPartyBalance(txn, false, purchase.supplierId!, deltaAmount + (purchase.paid - newPaid), reference: purchase.billNo);
       }
       if (product != null) await _enqueueProduct(txn, cur.barcode);
     });
@@ -754,6 +761,7 @@ class PartyTransactionRepository {
   /// Purchase ki ek line delete (stock + cost wapas). true = poori purchase delete hui.
   Future<bool> deletePurchaseItem(PurchaseItem item, {bool force = false}) async {
     _requireAdmin();
+    await BooksLock.ensurePurchaseOpen(item.billNo);
     if (item.id == null) throw ArgumentError('Item id missing');
     final db = await AppDatabase.instance.database;
     var deletedWhole = false;
@@ -807,7 +815,7 @@ class PartyTransactionRepository {
         if (purchase.supplierId != null) {
           final outstanding = purchase.total - purchase.paid;
           if (outstanding.abs() > 0.009) {
-            await _adjustPartyBalance(txn, false, purchase.supplierId!, -outstanding);
+            await _adjustPartyBalance(txn, false, purchase.supplierId!, -outstanding, reference: purchase.billNo);
           }
         }
         await _deletePaymentsByReference(txn, purchase.billNo);
@@ -820,7 +828,7 @@ class PartyTransactionRepository {
             reference: purchase.billNo, oldPaid: purchase.paid, newTotal: newTotal, isPurchase: true);
         await _writePurchase(txn, purchase, subtotal: purchase.subtotal - cur.amount, total: newTotal, paid: newPaid);
         if (purchase.supplierId != null) {
-          await _adjustPartyBalance(txn, false, purchase.supplierId!, -cur.amount + (purchase.paid - newPaid));
+          await _adjustPartyBalance(txn, false, purchase.supplierId!, -cur.amount + (purchase.paid - newPaid), reference: purchase.billNo);
         }
       }
     });

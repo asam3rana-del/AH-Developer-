@@ -183,19 +183,18 @@ class _BilledItemsDialogState extends State<_BilledItemsDialog> {
         whole = await _repo.deletePurchaseItem(it);
       } on InsufficientStockException {
         if (!mounted) return;
-        final force = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Stock kam hai'),
-            content: const Text('Is item ka stock is purchase ke baad kam ho chuka hai. Phir bhi delete karen? '
-                'Stock 0 tak kam hoga (minus nahi), cost wahi rahegi. Baad mein Stock Movement / Adjustment se check kar len.'),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('DELETE ANYWAY')),
-            ],
-          ),
+        final force = await AppDialogs.confirm(
+          context,
+          title: Loc.t('Stock is low', 'اسٹاک کم ہے'),
+          message: Loc.t(
+              'Stock of this item went down after this purchase. Delete anyway? Stock goes down to 0 (not minus), '
+                  'cost stays the same. Check Stock Movement / Adjustment later.',
+              'اس خریداری کے بعد اس آئٹم کا اسٹاک کم ہو چکا ہے۔ پھر بھی حذف کریں؟ اسٹاک 0 تک کم ہو گا (منفی نہیں)، '
+                  'لاگت وہی رہے گی۔ بعد میں اسٹاک موومنٹ / ایڈجسٹمنٹ سے چیک کر لیں۔'),
+          okLabel: Loc.t('Delete anyway', 'پھر بھی حذف کریں'),
+          danger: true,
         );
-        if (force != true) return;
+        if (!force) return;
         whole = await _repo.deletePurchaseItem(it, force: true);
       }
       if (whole) _toast(Loc.t('Purchase deleted', 'خریداری ڈیلیٹ ہو گئی'));

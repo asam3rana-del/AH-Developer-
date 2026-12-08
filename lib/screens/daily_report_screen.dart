@@ -7,6 +7,7 @@ import '../db/daily_report_repository.dart';
 import '../db/user_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../widgets/app_ui.dart';
 
 /// Din ki Report: ek din ka poora khulasa + WhatsApp / share. Reports aur Dashboard se khulti hai.
 class DailyReportScreen extends StatefulWidget {
@@ -152,7 +153,8 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: _share,
-              backgroundColor: const Color(0xFF1FA855),
+              backgroundColor: AppTone.whatsApp,
+              foregroundColor: Colors.white,
               icon: const Icon(Icons.send),
               label: Text(Loc.t('Send on WhatsApp', 'واٹس ایپ پر بھیجیں')),
             ),

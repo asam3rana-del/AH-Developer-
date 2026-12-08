@@ -23,6 +23,8 @@ import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import 'unit_cost.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
+import 'books_lock.dart';
 
 /// One line the user has added to the purchase before saving — mirrors
 /// `data class PurchaseLine` in PurchaseRepository.kt.
@@ -354,6 +356,9 @@ class PurchaseRepository {
   }) async {
     final isEdit = editBillNo != null;
     if (isEdit) _requireAdmin();
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    if (editBillNo != null) await BooksLock.ensurePurchaseOpen(editBillNo);
+    await BooksLock.ensureOpen(purchaseDateMillis);
     if (supplierName.trim().isEmpty) throw const PurchaseSaveException('Supplier name is required');
     if (!amountPaid.isFinite || amountPaid < 0) {
       throw const PurchaseSaveException('Paid amount finite aur zero ya us se zyada hona chahiye');
@@ -442,7 +447,7 @@ class PurchaseRepository {
         }
         final originalOutstanding = original.total - original.paid;
         if (original.supplierId != null && originalOutstanding.abs() > 0.009) {
-          await _adjustSupplierBalance(txn, original.supplierId!, -originalOutstanding, now);
+          await _adjustSupplierBalance(txn, original.supplierId!, -originalOutstanding, now, reference: billNo);
         }
         await txn.delete('purchase_items', where: 'billNo = ?', whereArgs: [billNo]);
         await txn.delete('purchases', where: 'billNo = ?', whereArgs: [billNo]);
@@ -630,7 +635,7 @@ class PurchaseRepository {
       // ---- supplier ka baaqi
       final outstanding = grandTotal - paid;
       if (outstanding.abs() > 0.009) {
-        await _adjustSupplierBalance(txn, sid, outstanding, now);
+        await _adjustSupplierBalance(txn, sid, outstanding, now, reference: billNo);
       }
 
       // ---- bill ka apna payment row (linked payments apni jagah rehti hain)
@@ -763,8 +768,9 @@ class PurchaseRepository {
     return (r.first['s'] as num?)?.toDouble() ?? 0.0;
   }
 
-  Future<void> _adjustSupplierBalance(Transaction txn, int supplierId, double delta, int now) async {
-    await BalanceWriter.add(txn, customer: false, partyId: supplierId, delta: delta, touchAt: now);
+  Future<void> _adjustSupplierBalance(Transaction txn, int supplierId, double delta, int now, {String reference = ''}) async {
+    await BalanceWriter.add(txn,
+        customer: false, partyId: supplierId, delta: delta, touchAt: now, reason: BalanceReason.purchase, reference: reference);
   }
 
   // Entity id delete se PEHLE (serverId-preferred) — SyncQueueHelper.delete* isi tarteeb se karta hai.

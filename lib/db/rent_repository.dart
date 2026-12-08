@@ -6,6 +6,7 @@ import '../models/sale.dart';
 import '../services/session.dart';
 import '../sync/sync_queue_helper.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
 
 /// Daily Rent: kisi customer se roz ka fixed rent (jaise Rs 150) jo roz uske Daily Bill / balance mein
 /// judta hai. Saal mein 1-2 din chhutti hoti hai — us din ka rent hata diya jata hai.
@@ -145,7 +146,8 @@ class RentRepository {
             updatedAt: now,
           );
           await txn.insert('sales', sale.toMap());
-          await BalanceWriter.add(txn, customer: true, partyId: cid, delta: rent, touchAt: now);
+          await BalanceWriter.add(txn,
+              customer: true, partyId: cid, delta: rent, touchAt: now, reason: BalanceReason.rent, reference: invoice);
           await SyncQueueHelper.enqueueLegacy(txn, 'sale', invoice, 'create', {
             'invoice': invoice,
             'customerId': cid,
@@ -218,7 +220,13 @@ class RentRepository {
       final now = DateTime.now().millisecondsSinceEpoch;
       final delta = off ? -sale.total : sale.total;
       if (sale.customerId != null) {
-        await BalanceWriter.add(txn, customer: true, partyId: sale.customerId!, delta: delta, touchAt: now);
+        await BalanceWriter.add(txn,
+            customer: true,
+            partyId: sale.customerId!,
+            delta: delta,
+            touchAt: now,
+            reason: BalanceReason.rent,
+            reference: sale.invoice);
       }
       final status = off ? 'returned' : 'active';
       await txn.update('sales', {'status': status, 'updatedAt': now, 'dirty': 1},

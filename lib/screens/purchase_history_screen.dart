@@ -21,6 +21,7 @@ import 'purchase_screen.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
 import 'purchase_later_screen.dart';
+import '../widgets/app_ui.dart';
 
 /// Mirrors PurchaseHistoryActivity.kt.
 ///
@@ -204,19 +205,17 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
         await _repo.deletePurchase(r.billNo);
       } on InsufficientStockException catch (e) {
         if (!mounted) return;
-        final force = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Stock kam hai'),
-            content: Text('${e.message}\n\nPhir bhi delete karen? Stock 0 tak kam hoga (minus nahi), cost wahi rahegi. '
-                'Baad mein Stock Movement / Adjustment se check kar len.'),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('DELETE ANYWAY')),
-            ],
-          ),
+        final hint = Loc.t(
+            'Delete anyway? Stock goes down to 0 (not minus), cost stays the same. Check Stock Movement / Adjustment later.',
+            'پھر بھی حذف کریں؟ اسٹاک 0 تک کم ہو گا (منفی نہیں)، لاگت وہی رہے گی۔ بعد میں اسٹاک موومنٹ / ایڈجسٹمنٹ سے چیک کر لیں۔');
+        final force = await AppDialogs.confirm(
+          context,
+          title: Loc.t('Stock is low', 'اسٹاک کم ہے'),
+          message: '${e.message}\n\n$hint',
+          okLabel: Loc.t('Delete anyway', 'پھر بھی حذف کریں'),
+          danger: true,
         );
-        if (force != true) return;
+        if (!force) return;
         await _repo.deletePurchase(r.billNo, force: true);
       }
       _toast(Loc.t('Purchase deleted', 'خریداری حذف ہو گئی'));

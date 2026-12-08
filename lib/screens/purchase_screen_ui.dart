@@ -222,6 +222,14 @@ extension _PurchaseUi on _PurchaseScreenState {
                       ]
                     : [
                         _buildHeader(),
+                        TipBanner(
+                          id: 'purchase',
+                          text: Loc.t(
+                              'Pick the supplier → item → qty and rate → "Add item". Paid less = rest to the supplier khata. '
+                                  'Goods missing? Purchase History > bill > "Goods coming later".',
+                              'سپلائر چنیں ← آئٹم ← مقدار اور ریٹ ← "Add item"۔ کم ادا = باقی سپلائر کے کھاتے میں۔ '
+                                  'مال کم آیا؟ خریداری ہسٹری > بل > "مال بعد میں آئے گا"۔'),
+                        ),
                         _buildDateRow(),
                         _buildFirmCard(),
                         _buildSupplierCard(),
@@ -965,9 +973,9 @@ extension _PurchaseUi on _PurchaseScreenState {
                       value: _paymentMethod == 'Bank' ? 'Bank' : 'Cash',
                       isExpanded: true,
                       style: TextStyle(fontSize: 16, color: ThemeManager.palette.textDark),
-                      items: const [
-                        DropdownMenuItem(value: 'Cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'Bank', child: Text('Bank')),
+                      items: [
+                        DropdownMenuItem(value: 'Cash', child: Text(Loc.t('Cash', 'نقد'))),
+                        DropdownMenuItem(value: 'Bank', child: Text(Loc.t('Bank', 'بینک'))),
                       ],
                       onChanged: (v) {
                         if (v != null) _set(() => _paymentMethod = v);

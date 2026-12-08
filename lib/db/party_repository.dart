@@ -12,6 +12,7 @@ import 'supplier_repository.dart';
 import 'recycle_bin_repository.dart';
 import '../sync/sync_queue_helper.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
 
 /// Ports PartyRepository.kt + PartyUseCases.kt (ViewModel/Factory skip — PORTING_PLAN).
 ///
@@ -628,7 +629,8 @@ class PartyRepository {
         final delta = trueBalance(l) - l.storedBalance;
         if (delta.abs() <= 0.009) continue;
         if (!dryRun) {
-          await BalanceWriter.add(ex, customer: isCustomer, partyId: l.partyId, delta: delta, touchAt: _now());
+          await BalanceWriter.add(ex,
+              customer: isCustomer, partyId: l.partyId, delta: delta, touchAt: _now(), reason: BalanceReason.recalcFix);
         }
         if (isCustomer) {
           customersFixed++;

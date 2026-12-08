@@ -12,6 +12,8 @@ import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/screens/galla_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/purchase_later_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/balance_history_screen.dart';
+import 'package:ah_developer_kiryana_store/screens/shop_setup_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/supplier_performance_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/daily_report_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/amanat_loan_screen.dart';
@@ -164,6 +166,8 @@ void main() {
   testWidgets('Galla: Cash tab se', (t) => openScreen(t, const GallaScreen(initial: GallaTab.cash)));
   testWidgets('Goods to receive (purchase baad mein aayega)', (t) => openScreen(t, const PurchaseLaterScreen()));
   testWidgets('Goods coming later: ek bill', (t) => openScreen(t, const PurchaseLaterMarkScreen(billNo: 'NAHI')));
+  testWidgets('Balance history (audit trail)', (t) => openScreen(t, const BalanceHistoryScreen(isCustomer: true, partyId: 1)));
+  testWidgets('Shop setup wizard', (t) => openScreen(t, const ShopSetupScreen()));
   testWidgets('Payments report', (t) => openScreen(t, const PaymentsScreen()));
   testWidgets('Amanat / Qarz', (t) => openScreen(t, const AmanatLoanScreen()));
 }

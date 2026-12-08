@@ -159,7 +159,9 @@ class CostCheckRepository {
       await ProductRepository.instance.refresh();
       try {
         await SyncWorker.instance.triggerNow();
-      } catch (_) {}
+      } catch (e, st) {
+        ErrorLog.note('cost_check.sync_trigger', e, st); // best-effort — kaam nahi rukta
+      }
     }
     return changed;
   }

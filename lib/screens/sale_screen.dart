@@ -52,6 +52,7 @@ import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
 import '../app_info.dart';
+import '../widgets/tip_banner.dart';
 
 part 'sale_screen_dialogs.dart';
 part 'sale_screen_ui.dart';
@@ -845,6 +846,14 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
           ]
         : <Widget>[
       _buildSaleHeader(),
+      TipBanner(
+        id: 'sale',
+        text: Loc.t(
+            'Type or scan the item → quantity → "Add to Bill". For credit, pick the customer and enter less in Paid — '
+                'the rest goes to their khata. Finish with the gold "Save".',
+            'آئٹم لکھیں یا اسکین کریں ← مقدار ← "Add to Bill"۔ اُدھار کے لیے کسٹمر چنیں اور Paid کم لکھیں — باقی خود کھاتے میں۔ '
+                'آخر میں سنہرا "Save"۔'),
+      ),
       if (returned)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

@@ -10,6 +10,8 @@ import 'supplier_repository.dart';
 import '../sync/device_tag.dart';
 import '../sync/sync_queue_helper.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
+import 'books_lock.dart';
 
 /// A bill a payment can be linked to (Kotlin `BillOption`).
 class BillOption {
@@ -47,14 +49,16 @@ class PaymentRepository {
   Future<void> _enqueue(DatabaseExecutor txn, String type, String id, String op, Map<String, Object?> payload) =>
       SyncQueueHelper.enqueueLegacy(txn, type, id, op, payload);
 
-  Future<void> _adjustBalance(DatabaseExecutor txn, bool isCustomer, int partyId, double delta) async {
-    await BalanceWriter.add(txn, customer: isCustomer, partyId: partyId, delta: delta);
+  Future<void> _adjustBalance(DatabaseExecutor txn, bool isCustomer, int partyId, double delta,
+      {String reference = ''}) async {
+    await BalanceWriter.add(txn,
+        customer: isCustomer, partyId: partyId, delta: delta, reason: BalanceReason.payment, reference: reference);
   }
 
   /// Recycle Bin restore: delete ka ulta — party balance wapas ghata (payment dubara lagi) aur bill ka `paid` barhao.
   Future<void> reapplyRestored(DatabaseExecutor txn,
       {required bool isCustomer, int? partyId, required double amount, String billReference = ''}) async {
-    if (partyId != null) await _adjustBalance(txn, isCustomer, partyId, -amount);
+    if (partyId != null) await _adjustBalance(txn, isCustomer, partyId, -amount, reference: billReference);
     await _applyBillPaidDelta(txn, isCustomer, billReference, amount);
   }
 
@@ -184,6 +188,8 @@ class PaymentRepository {
     required int dateMillis,
     String billRef = '',
   }) async {
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    await BooksLock.ensureOpen(dateMillis);
     if (parts.isEmpty) throw ArgumentError('Amount must be greater than 0');
     // Repository par bhi guard (Cash/Expense jaisa): NaN / Infinity / <= 0 se party balance kharab na ho.
     for (final (_, a) in parts) {
@@ -258,6 +264,8 @@ class PaymentRepository {
     required String note,
     required int dateMillis,
   }) async {
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    await BooksLock.ensureOpen(dateMillis);
     final total = shares.fold<double>(0.0, (s, e) => s + e.value) + generalAmount;
     if (!total.isFinite || total <= 0) throw ArgumentError('Amount must be greater than 0');
     final db = await AppDatabase.instance.database;
@@ -312,6 +320,8 @@ class PaymentRepository {
     required String note,
     int? dateMillis,
   }) async {
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    if (dateMillis != null) await BooksLock.ensureOpen(dateMillis);
     if (!Session.isAdmin) throw StateError('Sirf Admin khata adjust kar sakta hai');
     if (!amount.isFinite || amount.abs() < 0.01) throw ArgumentError('Amount must not be 0');
     final db = await AppDatabase.instance.database;
@@ -330,7 +340,7 @@ class PaymentRepository {
     await db.transaction((txn) async {
       final id = await txn.insert('payments', payment.toMap());
       await _enqueue(txn, 'payment', id.toString(), 'create', payment.toMap());
-      await _adjustBalance(txn, isCustomer, partyId, -amount);
+      await _adjustBalance(txn, isCustomer, partyId, -amount, reference: payment.reference);
     });
     await _refreshParties();
   }
@@ -392,7 +402,7 @@ class PaymentRepository {
     await _enqueue(txn, 'payment', id.toString(), 'create', payment.toMap());
 
     // Customer pays us -> they owe less; we pay supplier -> we owe less.
-    await _adjustBalance(txn, isCustomer, partyId, -amount);
+    await _adjustBalance(txn, isCustomer, partyId, -amount, reference: payment.reference);
 
     final cash = CashTransaction(
       type: isCustomer ? 'IN' : 'OUT',
@@ -419,6 +429,9 @@ class PaymentRepository {
     required int newDateMillis,
     required String newBillRef,
   }) async {
+    // Books lock (din band): band hisse ka bill / tareekh na badle.
+    await BooksLock.ensureOpen(original.createdAt);
+    await BooksLock.ensureOpen(newDateMillis);
     if (!Session.isAdmin) throw StateError('Sirf Admin ye action kar sakta hai');
     if (!newAmount.isFinite || newAmount <= 0) throw ArgumentError('Amount must be greater than 0');
     final db = await AppDatabase.instance.database;
@@ -444,7 +457,7 @@ class PaymentRepository {
       await _enqueue(txn, 'payment', original.id.toString(), 'update', updated.toMap());
 
       if (delta != 0 && original.partyId != null) {
-        await _adjustBalance(txn, isCustomer, original.partyId!, -delta);
+        await _adjustBalance(txn, isCustomer, original.partyId!, -delta, reference: original.reference);
       }
 
       await txn.update(
@@ -478,6 +491,7 @@ class PaymentRepository {
   /// Mirrors deletePayment() — reverses exactly what save() did.
   Future<void> delete({required Payment payment, required bool isCustomer}) async {
     if (!Session.isAdmin) throw StateError('Sirf Admin ye action kar sakta hai');
+    await BooksLock.ensureOpen(payment.createdAt);
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       // Tombstone ki entity id (serverId-preferred) row delete se PEHLE nikalti hai.
@@ -515,7 +529,7 @@ class PaymentRepository {
       await SyncQueueHelper.deleteCashTransactionsByReference(txn, payment.reference);
 
       if (payment.partyId != null) {
-        await _adjustBalance(txn, isCustomer, payment.partyId!, payment.amount);
+        await _adjustBalance(txn, isCustomer, payment.partyId!, payment.amount, reference: payment.reference);
       }
       await _applyBillPaidDelta(txn, isCustomer, payment.billReference, -payment.amount);
     });

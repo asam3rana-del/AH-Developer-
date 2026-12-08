@@ -6,6 +6,7 @@ import '../screens/about_screen.dart';
 import '../services/app_update.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import 'app_ui.dart';
 
 /// Hanna Software Series ka "About" card (Hanna Fitness jaisa): logo, naam, version,
 /// Hanna Solutions · Asam Hameed, aur WhatsApp support ka button.
@@ -71,7 +72,7 @@ class HannaAboutCard extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             side: BorderSide(color: p.border, width: 1.3),
           ),
-          icon: const Icon(Icons.support_agent, color: Color(0xFF1FA855)),
+          icon: const Icon(Icons.support_agent, color: AppTone.whatsApp),
           label: Text('${Loc.t('WhatsApp support', 'واٹس ایپ سپورٹ')} ${AppInfo.supportPhone}',
               style: TextStyle(color: p.textDark, fontWeight: FontWeight.w700, fontSize: 16)),
         ),

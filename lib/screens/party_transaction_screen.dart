@@ -41,6 +41,8 @@ import '../utils/money_format.dart';
 import '../widgets/app_ui.dart';
 import '../db/purchase_later_repository.dart';
 import 'purchase_later_screen.dart';
+import 'balance_history_screen.dart';
+import '../widgets/tip_banner.dart';
 part 'party_transaction_dialogs.dart';
 part 'party_transaction_ui.dart';
 
@@ -873,10 +875,16 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
             onSelected: (v) {
               if (v == 'statement') _copyStatement();
               if (v == 'phone') _editPhone();
+              if (v == 'history') {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) =>
+                        BalanceHistoryScreen(isCustomer: widget.isCustomer, partyId: widget.partyId, partyName: _name)));
+              }
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'statement', child: Text(Loc.t('Send Statement', 'سٹیٹمنٹ بھیجیں'))),
               PopupMenuItem(value: 'phone', child: Text(Loc.t('Edit Phone', 'فون نمبر بدلیں'))),
+              PopupMenuItem(value: 'history', child: Text(Loc.t('Balance history', 'بیلنس ہسٹری'))),
             ],
           ),
         ],
@@ -892,6 +900,15 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
                 children: [
                   _headerCard(p),
+                  const SizedBox(height: 10),
+                  TipBanner(
+                    id: 'khata',
+                    text: Loc.t(
+                        '"Take Payment" = money received, "Add Sale" = new bill. Tap a bill for items / print / share. '
+                            '⋮ > "Balance history" shows every change.',
+                        '"Take Payment" = وصولی، "Add Sale" = نیا بل۔ بل پر ٹیپ کریں: آئٹمز / پرنٹ / شیئر۔ '
+                            '⋮ > "Balance history" میں ہر تبدیلی۔'),
+                  ),
                   // Baqi maal: is customer ka bill par likha lekin abhi na diya maal — bhoolna nahi.
                   if (_laterCount > 0) ...[
                     const SizedBox(height: 10),

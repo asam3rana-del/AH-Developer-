@@ -19,6 +19,7 @@ import 'sale_repository.dart';
 import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import 'balance_writer.dart';
+import 'balance_audit_repository.dart' show BalanceReason;
 
 /// Snapshot: `{tableName: [row, row...]}` ko JSON text mein (bin ki `dataJson` column).
 String encodeBinRows(Map<String, List<Map<String, Object?>>> rows) =>
@@ -312,7 +313,8 @@ class RecycleBinRepository {
       if (cid != null && outstanding.abs() > 0.009) {
         final exists = await txn.query('customers', columns: ['id'], where: 'id = ?', whereArgs: [cid], limit: 1);
         if (exists.isNotEmpty) {
-          await BalanceWriter.add(txn, customer: true, partyId: cid, delta: outstanding, touchAt: now);
+          await BalanceWriter.add(txn,
+              customer: true, partyId: cid, delta: outstanding, touchAt: now, reason: BalanceReason.recycleRestore);
         }
       }
     }
@@ -374,7 +376,8 @@ class RecycleBinRepository {
       if (sid != null && outstanding.abs() > 0.009) {
         final exists = await txn.query('suppliers', columns: ['id'], where: 'id = ?', whereArgs: [sid], limit: 1);
         if (exists.isNotEmpty) {
-          await BalanceWriter.add(txn, customer: false, partyId: sid, delta: outstanding, touchAt: now);
+          await BalanceWriter.add(txn,
+              customer: false, partyId: sid, delta: outstanding, touchAt: now, reason: BalanceReason.recycleRestore);
         }
       }
     }

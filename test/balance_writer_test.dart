@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
+import 'package:ah_developer_kiryana_store/db/balance_audit_repository.dart';
 import 'package:ah_developer_kiryana_store/db/balance_writer.dart';
 
 /// Hisaab ka EK darwaza (Dec 2026): customer / supplier ka balance sirf BalanceWriter se.
@@ -72,6 +73,27 @@ void main() {
       await BalanceWriter.add(db, customer: true, partyId: 1, delta: 5, sync: false);
       expect((await row('customers', 1))['balance'], 105.0);
       expect(await balanceOps(), 0);
+    });
+
+    test('audit trail: har tabdeeli ki line (wajah, bill, baad ka balance); naya upar', () async {
+      await BalanceWriter.add(db,
+          customer: true, partyId: 1, delta: 40, touchAt: 1000, reason: BalanceReason.sale, reference: 'INV-7');
+      await BalanceWriter.add(db,
+          customer: true, partyId: 1, delta: -15, touchAt: 2000, reason: BalanceReason.payment, reference: 'PAY-1');
+      await BalanceWriter.add(db, customer: false, partyId: 2, delta: 5, touchAt: 1500, reason: BalanceReason.purchase);
+      final rows = await BalanceAuditRepository.instance.forParty(customer: true, partyId: 1);
+      expect(rows.map((r) => (r.reason, r.reference, r.delta, r.balanceAfter)), [
+        (BalanceReason.payment, 'PAY-1', -15.0, 125.0),
+        (BalanceReason.sale, 'INV-7', 40.0, 140.0),
+      ]);
+      expect((await BalanceAuditRepository.instance.forParty(customer: false, partyId: 2)).single.balanceAfter, 55.0);
+      expect(BalanceReason.label(BalanceReason.sale), isNotEmpty);
+    });
+
+    test('audit table mein masla => paise ka kaam phir bhi hota hai', () async {
+      await db.execute('DROP TABLE balance_audit');
+      await BalanceWriter.add(db, customer: true, partyId: 1, delta: 10, reason: BalanceReason.sale);
+      expect((await row('customers', 1))['balance'], 110.0);
     });
 
     test('NaN / infinity => ruk jata hai, khata kharab NAHI hota (transaction bhi wapas)', () async {

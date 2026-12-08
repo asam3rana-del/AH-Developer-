@@ -5,6 +5,7 @@ import '../sync/sync_worker.dart';
 import 'app_database.dart';
 import '../services/permissions.dart';
 import 'unit_cost.dart';
+import '../services/error_log.dart';
 
 /// Bill Cost Repair (sirf Admin).
 ///
@@ -199,7 +200,9 @@ class BillCostRepairRepository {
     if (invoices.isNotEmpty) {
       try {
         await SyncWorker.instance.triggerNow();
-      } catch (_) {}
+      } catch (e, st) {
+        ErrorLog.note('bill_cost_repair.sync_trigger', e, st); // best-effort — kaam nahi rukta
+      }
     }
     return changed;
   }

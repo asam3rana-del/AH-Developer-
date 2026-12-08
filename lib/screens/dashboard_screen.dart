@@ -59,6 +59,8 @@ import '../db/purchase_later_repository.dart';
 import 'purchase_later_screen.dart';
 import '../app_info.dart';
 import '../db/db_health.dart';
+import 'shop_setup_screen.dart';
+import '../db/user_repository.dart';
 
 part 'dashboard_home.dart';
 part 'dashboard_dialogs.dart';
@@ -144,6 +146,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     DesktopShell.rootShown.addListener(_onRootShown);
     ExtraTools.revision.addListener(_onToolsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkLastCrash());
+    // Nayi dukaan: pehli dafa Admin ko 3 qadam ka setup (naam / rang / extra hisse).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeOfferSetup());
     // Database ki sehat: khulne ke thori der baad, ek dafa (sirf parhta hai). Timer — screen band ho to ruk jaye.
     _healthTimer = Timer(const Duration(seconds: 6), () async {
       final r = await DbHealth.check();
@@ -153,6 +157,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(seconds: 4), () {
           if (mounted) AppUpdate.checkOnStart(context);
         }));
+  }
+
+  Future<void> _maybeOfferSetup() async {
+    try {
+      final name = (await UserRepository.instance.getSetting('shop_name')) ?? '';
+      final done = await ShopSetupScreen.alreadyDone();
+      if (!mounted || !ShopSetupScreen.shouldOffer(isAdmin: Session.isAdmin, shopName: name, alreadyDone: done)) return;
+      await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const ShopSetupScreen()));
+      if (mounted) await _refresh();
+    } catch (e, st) {
+      ErrorLog.note('shop_setup.offer', e, st);
+    }
   }
 
   /// Kotlin `showCrashDialog`: pichli baar crash hui ho to log dikhao (Share / Copy / Dismiss).

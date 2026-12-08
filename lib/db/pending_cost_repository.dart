@@ -5,6 +5,7 @@ import '../sync/sync_worker.dart';
 import 'app_database.dart';
 import 'cost_backfill.dart';
 import 'stock_report_repository.dart' show costPerSmallestUnit;
+import '../services/error_log.dart';
 
 /// Admin tool: "cost pending" sale lines (minus stock / product cost 0 par bechi gayi, asal cost purchase se
 /// abhi nahi bhari) ko product ki MAUJUDA cost se bharna. Purchase aane par ye khud hota hai
@@ -114,7 +115,9 @@ class PendingCostRepository {
     if (n > 0) {
       try {
         await SyncWorker.instance.triggerNow();
-      } catch (_) {}
+      } catch (e, st) {
+        ErrorLog.note('pending_cost.sync_trigger', e, st); // best-effort — kaam nahi rukta
+      }
     }
     return n;
   }

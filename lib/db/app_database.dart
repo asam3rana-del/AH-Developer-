@@ -6,6 +6,7 @@ import '../services/demo_mode.dart';
 
 import 'return_undo_repository.dart';
 import 'stock_ledger.dart';
+import 'balance_audit_repository.dart';
 
 /// Ports the Room schema from Database.kt table-for-table so data shape
 /// stays identical to the Android app (useful if you ever need to import/
@@ -21,7 +22,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 45;
+  static const _dbVersion = 46;
 
   Database? _db;
 
@@ -366,6 +367,9 @@ class AppDatabase {
     // Seed defaults — mirrors the Kotlin app's first-run defaults.
     batch.execute(_recycleBinSql);
     batch.execute(ReturnUndoRepository.createSql);
+    for (final sql in BalanceAuditRepository.createSql) {
+      batch.execute(sql);
+    }
     for (final sql in _perfIndexesSql) {
       batch.execute(sql);
     }
@@ -638,6 +642,12 @@ class AppDatabase {
       // v45: "Baad mein aayega" — purchase bill ki line ka wo hissa jo supplier ne abhi nahi diya (line ki unit mein).
       // Bill / supplier ka hisaab aur stock pehle jaisa; sirf yaad dihani (sale ka v44 jaisa).
       await _addColumnIfMissing(db, 'purchase_items', 'laterQty', 'REAL NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 46) {
+      // v46: balance audit trail — customer / supplier balance ki har tabdeeli (BalanceWriter). Local only.
+      for (final sql in BalanceAuditRepository.createSql) {
+        await db.execute(sql);
+      }
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test
