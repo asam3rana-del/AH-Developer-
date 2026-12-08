@@ -116,11 +116,12 @@ class AhDeveloperApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([Loc.language, ThemeManager.isDark, ThemeManager.mode, DemoMode.notifier]),
+      listenable: Listenable.merge(
+          [Loc.language, ThemeManager.isDark, ThemeManager.mode, ThemeManager.scheme, DemoMode.notifier]),
       builder: (context, _) {
         final lang = Loc.language.value;
         final dark = ThemeManager.isDark.value;
-        final mode = ThemeManager.mode.value;
+        final mode = '${ThemeManager.mode.value}.${ThemeManager.scheme.value}';
         final p = ThemeManager.palette;
         final demo = DemoMode.enabled;
         return MaterialApp(

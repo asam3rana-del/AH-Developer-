@@ -64,17 +64,18 @@ class AppBrand {
   static AppPalette get _p => ThemeManager.palette;
   static bool get _dark => ThemeManager.isDark.value;
 
-  /// Navy patti par sona (dono themes) — champagne.
-  static const champagne = Color(0xFFE2C27D);
+  /// Header patti par chamakti dhaat — Navy Gold mein champagne sona; doosri schemes mein unka rang
+  /// (rose gold / tamba / yaqoot). Naam purana hi rakha taake saari screens wese hi chalein.
+  static Color get champagne => _p.headerAccent;
 
   /// Asal kaam (Save, Add Sale, Add item): sona.
   static Color get primary => _p.accent;
-  static Color get primaryDeep => _dark ? const Color(0xFFC9A55C) : const Color(0xFF6E5417);
+  static Color get primaryDeep => Color.lerp(_p.accent, Colors.black, _dark ? 0.12 : 0.18)!;
   static Color get onPrimary => _p.onAccent;
 
   /// Doosra kaam (Take Payment, chhote gol button): navy.
   static Color get secondary => _dark ? _p.navyLight : _p.navy;
-  static Color get secondaryDeep => _dark ? const Color(0xFF151D33) : const Color(0xFF060D1A);
+  static Color get secondaryDeep => Color.lerp(secondary, Colors.black, 0.35)!;
 
   /// Link / heading / khaas raqam ki likhai (card par): sona.
   static Color get ink => _p.accent;
@@ -104,7 +105,7 @@ class AppBrand {
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: champagne.withValues(alpha: 0.6)),
           ),
-          child: Text(label, style: const TextStyle(color: champagne, fontSize: AppText.body, fontWeight: FontWeight.bold)),
+          child: Text(label, style: TextStyle(color: champagne, fontSize: AppText.body, fontWeight: FontWeight.bold)),
         ),
       );
 }

@@ -454,8 +454,8 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onHelp;
 
-  static const _bg = Color(0xFF0B1426); // Executive navy (dono themes ka header)
-  static const _accent = Color(0xFFE2C27D); // champagne sona (navy par)
+  static Color get _bg => ThemeManager.palette.navy; // header ka gehra rang (scheme ke hisaab se)
+  static Color get _accent => ThemeManager.palette.headerAccent; // us par chamakti dhaat
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +476,7 @@ class _Sidebar extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.point_of_sale, color: _accent, size: 22),
+                  child: Icon(Icons.point_of_sale, color: _accent, size: 22),
                 ),
                 if (!collapsed) ...[
                   const SizedBox(width: 12),
@@ -513,7 +513,7 @@ class _Sidebar extends StatelessWidget {
                         radius: 17,
                         backgroundColor: _accent,
                         child: Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
-                            style: const TextStyle(color: _bg, fontWeight: FontWeight.bold)),
+                            style: TextStyle(color: _bg, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -564,7 +564,7 @@ class _Sidebar extends StatelessWidget {
             height: 44,
             padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12),
             decoration: active
-                ? const BoxDecoration(
+                ? BoxDecoration(
                     border: BorderDirectional(start: BorderSide(color: _accent, width: 3)),
                   )
                 : null,

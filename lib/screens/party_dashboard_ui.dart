@@ -9,7 +9,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
       decoration: AppBrand.header(radius: const BorderRadius.vertical(bottom: Radius.circular(22))),
       padding: EdgeInsets.fromLTRB(8, MediaQuery.of(context).padding.top + 8, 8, 16),
       child: Row(children: [
-        IconButton(icon: const Icon(Icons.menu, color: AppBrand.champagne), onPressed: _showMainMenu),
+        IconButton(icon: Icon(Icons.menu, color: AppBrand.champagne), onPressed: _showMainMenu),
         Expanded(
           child: Text(Loc.t('Dashboard', 'ڈیش بورڈ'),
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),

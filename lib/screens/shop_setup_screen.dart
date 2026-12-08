@@ -6,6 +6,7 @@ import '../services/extra_tools.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/app_ui.dart';
+import '../widgets/theme_scheme_picker.dart';
 
 /// NAYI DUKAAN KA SETUP (Dec 2026): pehli dafa Admin ke liye 3 aasan qadam — (1) dukaan ki maloomat (bill / receipt
 /// par), (2) rang (Light / Dark), (3) kaun se extra hisse chahiyein. Baad mein sab Settings se badal sakte hain.
@@ -219,6 +220,10 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
           Loc.t('Easy on the eyes, executive look', 'آنکھوں کے لیے آرام دہ'), Icons.dark_mode_outlined),
       option(ThemeManager.lightMode, Loc.t('Light (ivory + gold)', 'لائٹ (ہلکا + سنہرا)'),
           Loc.t('Bright shop / daylight', 'روشن دکان / دن کی روشنی'), Icons.light_mode_outlined),
+      const SizedBox(height: 14),
+      Text(Loc.t('Colour', 'رنگ'), style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),
+      const SizedBox(height: 8),
+      const ThemeSchemePicker(),
     ]);
   }
 

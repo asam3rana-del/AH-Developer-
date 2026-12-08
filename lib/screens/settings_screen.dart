@@ -32,6 +32,7 @@ import '../utils/password_hasher.dart';
 import '../widgets/premium_header.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/sync_section.dart';
+import '../widgets/theme_scheme_picker.dart';
 import '../sync/sync_repository.dart';
 import 'backup_export_screen.dart';
 import 'galla_screen.dart';
@@ -662,6 +663,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+          // Rang-scheme (Dec 2026): Navy Gold + 5 premium — har ek Light / Dark dono mein.
+          Text(Loc.t('Colour scheme', 'رنگ'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const ThemeSchemePicker(),
           const SizedBox(height: 6),
           // Dashboard par Sale / Munafa / Lene / Dene "Rs ••••" — tap karne par dikhe (gahak ke saamne raqam na dikhe).
           ValueListenableBuilder<bool>(

@@ -360,7 +360,7 @@ class _BillPreviewScreenState extends State<BillPreviewScreen> {
                   color: AppBrand.champagne.withValues(alpha: 0.15),
                   border: Border.all(color: AppBrand.champagne, width: 1.5),
                 ),
-                child: const Icon(Icons.check_rounded, color: AppBrand.champagne, size: 26),
+                child: Icon(Icons.check_rounded, color: AppBrand.champagne, size: 26),
               ),
               const SizedBox(height: 8),
               Text(Loc.t('Purchase Saved', 'خریداری محفوظ ہو گئی'),

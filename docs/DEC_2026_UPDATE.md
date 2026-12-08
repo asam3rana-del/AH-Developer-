@@ -434,3 +434,33 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
 - Ab: snapshot (hamari temp copy) read-write khul kar `journal_mode=DELETE`, phir `quick_check(5)`; asal wajah
   (quick_check line / khulne ki ghalti) Error log mein; fail par EK dafa naya snapshot; phir bhi fail to live DB ka alag
   quick_check — paigham saaf: "copy fail, live database THEEK hai" ya "database mein kharabi — support".
+
+## Rang-scheme (Colour scheme) — 6 premium options
+
+Settings > Appearance > **Colour scheme** (aur Shop Setup ka "2. Look" qadam) mein rang ke gole:
+
+| Scheme | Header | Chamakti dhaat |
+|---|---|---|
+| Navy Gold (asal) | gehra navy | champagne sona |
+| Emerald Royal | gehra hara | sona |
+| Royal Maroon | maroon | rose gold |
+| Onyx Copper | graphite kala | tamba |
+| Royal Purple | jamni | antique sona |
+| Midnight Ruby | gehra kala | yaqoot gulabi-laal |
+
+* Har scheme **Light aur Dark dono** mein chalti hai (Light/Dark alag switch wese hi).
+* Tap karte hi poori app naye rang mein — restart nahi. Setting sirf is device par (`theme_scheme`).
+* Sirf pehchaan ke rang badalte hain (header, button, sona, zameen). **Hara = mila, laal = baqaya**, likhai aur
+  hisaab ke rang har scheme mein ek jaise — bill / khata / balance ke number par koi asar nahi.
+* Code: `ThemeManager.schemes`, `ThemeScheme.lightOf/darkOf`, `AppPalette.withBrand`, `AppPalette.headerAccent`
+  (`AppBrand.champagne` ab isi se aata hai), `lib/widgets/theme_scheme_picker.dart`.
+* Test: `test/theme_mode_test.dart` — har scheme × Light/Dark ki likhai >= 4.5:1, header par dhaat >= 4.5:1,
+  aur hara/laal wahi.
+
+## FIX: purchase bill ki apni payment badalna / mitana (fuzz test ne pakra)
+
+Purchase save par bill ki apni payment row banti hai (`reference == billNo`, `billReference` khali). Payments se
+use badalne / mitane par supplier ka balance badalta tha magar bill ka `paid` nahi — khata aur balance mein farq.
+Ab `PaymentRepository._effectiveBill` us row ko usi bill ka maanta hai: raqam badle to bill ka `paid` bhi, mitaye to
+bhi, bill ke baaqi se ziada nahi, aur Recycle Bin restore bhi wahi bill wapas jorta hai.
+Test: `test/purchase_own_payment_test.dart` + `test/ledger_fuzz_test.dart`.

@@ -259,7 +259,7 @@ class _PurchaseLaterMarkScreenState extends State<PurchaseLaterMarkScreen> {
                         pendingCount == 0
                             ? Loc.t('All goods received ✓', 'سارا مال مل گیا ✓')
                             : Loc.t('$pendingCount item(s) coming later', '$pendingCount آئٹم بعد میں آئیں گے'),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppBrand.champagne, fontSize: AppText.body, fontWeight: FontWeight.bold),
                       ),
                     ]),

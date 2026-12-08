@@ -14,7 +14,7 @@ class AppTheme {
   static const gold = Color(0xFFF5B841);
 
   /// Navy header / snackbar (gehri zameen) par sona — Light aur Dark dono mein champagne (Light ka gehra sona navy par dab jata).
-  static Color get accentGold => const Color(0xFFE2C27D);
+  static Color get accentGold => ThemeManager.palette.headerAccent;
 
   static ThemeData build(AppPalette p, bool dark) {
     final brightness = dark ? Brightness.dark : Brightness.light;

@@ -62,7 +62,19 @@ class PaymentRepository {
     await _applyBillPaidDelta(txn, isCustomer, billReference, amount);
   }
 
-  /// Applies [delta] to the linked bill's `paid`, clamped to [0, total].
+  /// Payment kis bill ke `paid` mein gini jati hai: linked ([Payment.billReference]) ya bill ki APNI row
+  /// (purchase save par banti hai: reference == billNo, billReference khali). Dono na hon => '' (alag payment).
+  /// FIX (Dec 2026, fuzz test): apni row badalne / mitane par supplier ka balance badalta tha magar bill ka
+  /// `paid` nahi => khata != balance.
+  Future<String> _effectiveBill(DatabaseExecutor txn, bool isCustomer, Payment p) async {
+    if (p.billReference.isNotEmpty) return p.billReference;
+    final table = isCustomer ? 'sales' : 'purchases';
+    final key = isCustomer ? 'invoice' : 'billNo';
+    final r = await txn.query(table, columns: [key], where: '$key = ?', whereArgs: [p.reference], limit: 1);
+    return r.isEmpty ? '' : p.reference;
+  }
+
+$a
   Future<void> _applyBillPaidDelta(DatabaseExecutor txn, bool isCustomer, String billRef, double delta) async {
     if (billRef.isEmpty || delta == 0) return;
     final table = isCustomer ? 'sales' : 'purchases';
@@ -437,10 +449,14 @@ class PaymentRepository {
     final db = await AppDatabase.instance.database;
     final delta = newAmount - original.amount;
     await db.transaction((txn) async {
+      // Bill ki apni row (reference == bill) us bill se alag nahi ho sakti — hamesha usi bill par rahe.
+      final origBill = await _effectiveBill(txn, isCustomer, original);
+      final ownRow = origBill.isNotEmpty && origBill == original.reference;
+      final newBill = ownRow ? origBill : newBillRef;
       // Naye bill ka baaqi (is payment ka apna purana hissa wapis jod kar) — usse zyada link nahi ho sakta.
-      final left = await _billRemaining(txn, isCustomer, newBillRef);
+      final left = await _billRemaining(txn, isCustomer, newBill);
       if (left != null) {
-        final allowed = left + (original.billReference == newBillRef ? original.amount : 0.0);
+        final allowed = left + (origBill == newBill ? original.amount : 0.0);
         if (newAmount > allowed + 0.009) {
           throw ArgumentError('Amount bill ke baaqi (Rs ${allowed.toStringAsFixed(2)}) se zyada hai — amount kam karein ya bill se link hata dein');
         }
@@ -451,7 +467,7 @@ class PaymentRepository {
         method: original.method == adjustmentMethod ? adjustmentMethod : newMethod,
         note: newNote,
         createdAt: newDateMillis,
-        billReference: newBillRef,
+        billReference: ownRow ? original.billReference : newBillRef,
       );
       await txn.update('payments', updated.toMap(), where: 'id = ?', whereArgs: [original.id]);
       await _enqueue(txn, 'payment', original.id.toString(), 'update', updated.toMap());
@@ -478,11 +494,11 @@ class PaymentRepository {
         await SyncQueueHelper.enqueueCashTransaction(txn, c['id'] as int);
       }
 
-      if (original.billReference == newBillRef) {
-        await _applyBillPaidDelta(txn, isCustomer, newBillRef, delta);
+      if (origBill == newBill) {
+        await _applyBillPaidDelta(txn, isCustomer, newBill, delta);
       } else {
-        await _applyBillPaidDelta(txn, isCustomer, original.billReference, -original.amount);
-        await _applyBillPaidDelta(txn, isCustomer, newBillRef, newAmount);
+        await _applyBillPaidDelta(txn, isCustomer, origBill, -original.amount);
+        await _applyBillPaidDelta(txn, isCustomer, newBill, newAmount);
       }
     });
     await _refreshParties();
@@ -496,6 +512,8 @@ class PaymentRepository {
     await db.transaction((txn) async {
       // Tombstone ki entity id (serverId-preferred) row delete se PEHLE nikalti hai.
       // Recycle Bin snapshot (payment + cash rows + balance/bill asar ka meta) delete se pehle.
+      // Bill jis ke `paid` mein yeh payment gini hai (apni row bhi) — Recycle Bin restore bhi isi ko wapas jore.
+      final effBill = await _effectiveBill(txn, isCustomer, payment);
       final payRows = await txn.query('payments', where: 'reference = ?', whereArgs: [payment.reference]);
       final cashRows = await txn.query('cash_transactions', where: 'reference = ?', whereArgs: [payment.reference]);
       String who = isCustomer ? 'Customer' : 'Supplier';
@@ -519,7 +537,7 @@ class PaymentRepository {
               'isCustomer': isCustomer ? 1 : 0,
               'partyId': payment.partyId,
               'amount': payment.amount,
-              'billReference': payment.billReference,
+              'billReference': effBill,
             }
           ],
         },
@@ -531,7 +549,7 @@ class PaymentRepository {
       if (payment.partyId != null) {
         await _adjustBalance(txn, isCustomer, payment.partyId!, payment.amount, reference: payment.reference);
       }
-      await _applyBillPaidDelta(txn, isCustomer, payment.billReference, -payment.amount);
+      await _applyBillPaidDelta(txn, isCustomer, effBill, -payment.amount);
     });
     await _refreshParties();
   }
