@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../db/sale_repository.dart' show SaleLine;
 import 'branding.dart';
+import '../app_info.dart';
 
 String _qty(double v) {
   if (v == v.truncateToDouble()) return v.toInt().toString();
@@ -28,7 +29,7 @@ class ReceiptFmt {
 
   /// ✦ Dukaan ✦ / malik / phone, phir ═ TITLE ═ (title khali => sirf ek lakeer).
   void header(StringBuffer b, {required String shopName, String owner = '', String phone = '', String title = '', String subtitle = ''}) {
-    final name = shopName.trim().isEmpty ? 'IBTISAAM Kiryana Store' : shopName.trim();
+    final name = shopName.trim().isEmpty ? AppInfo.defaultShopName : shopName.trim();
     b.writeln(center(name.length + 4 <= width ? '✦ $name ✦' : name));
     if (owner.trim().isNotEmpty) b.writeln(center(owner.trim()));
     if (phone.trim().isNotEmpty) b.writeln(center(phone.trim()));

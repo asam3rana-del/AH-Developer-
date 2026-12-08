@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import '../services/error_log.dart';
 
 /// Windows / Linux par sqflite ki jagah FFI SQLite. Android / iOS par kuch nahi karta.
 ///
@@ -38,7 +39,10 @@ Future<void> _migrateLegacyWindowsData(Directory base) async {
     // Naye folder mein DB pehle se ho to kuch na chhero (kabhi overwrite nahi).
     if (await Directory(p.join(base.path, 'databases')).exists()) return;
     await _copyDir(legacy, base);
-  } catch (_) {}
+  } catch (e, st) {
+    // Purana PC data naye folder mein na aa saka => user ko data "gayab" lagega; Error log mein zaroor.
+    ErrorLog.note('desktop_db_init.copyLegacy', e, st);
+  }
 }
 
 Future<void> _copyDir(Directory from, Directory to) async {

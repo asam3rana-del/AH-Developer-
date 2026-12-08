@@ -56,6 +56,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 10),
               _laterInStrip(p),
             ],
+            if (_dbProblems != null) ...[
+              const SizedBox(height: 10),
+              _dbHealthStrip(p),
+            ],
             if (_drift > 0) ...[
               const SizedBox(height: 10),
               _driftStrip(p),
@@ -493,6 +497,41 @@ extension _DashboardHome on _DashboardScreenState {
 
   /// Admin: kuch parties ka STORED balance asal ledger (bills + payments) se farq. Screens par baqaya ledger se hi
   /// dikhta hai (sahi), lekin stored number sync / purane hisaab mein jata hai — ek tap mein theek.
+  /// Database file mein kharabi (quick_check) — sab se pehle backup, phir support.
+  Widget _dbHealthStrip(AppPalette p) => Material(
+        color: AppTone.bad.bg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(Loc.t('Database problem', 'ڈیٹا بیس میں خرابی')),
+              content: SingleChildScrollView(
+                child: Text(
+                  '${Loc.t('The data file has a problem. Take a backup NOW (Settings > Backup), keep using carefully and contact support.', 'ڈیٹا فائل میں خرابی ہے۔ ابھی بیک اپ لیں (Settings > Backup)، احتیاط سے چلائیں اور سپورٹ سے رابطہ کریں۔')}\n\n${(_dbProblems ?? const []).join('\n')}',
+                ),
+              ),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Loc.t('OK', 'ٹھیک ہے')))],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(children: [
+              Icon(Icons.warning_amber_rounded, color: AppTone.bad.fg),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  Loc.t('Database problem — take a backup now', 'ڈیٹا بیس میں خرابی — ابھی بیک اپ لیں'),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTone.bad.fg),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: AppTone.bad.fg),
+            ]),
+          ),
+        ),
+      );
+
   Widget _driftStrip(AppPalette p) => Material(
         color: p.flatCoralBg,
         borderRadius: BorderRadius.circular(16),

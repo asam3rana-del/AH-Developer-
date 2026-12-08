@@ -17,6 +17,7 @@ import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import '../sync/sync_queue_helper.dart';
 import 'unit_cost.dart';
+import 'balance_writer.dart';
 
 /// Ports the data/logic half of PartyTransactionActivity.kt.
 ///
@@ -423,10 +424,7 @@ class PartyTransactionRepository {
       SyncQueueHelper.enqueueProduct(ex, barcode);
 
   Future<void> _adjustPartyBalance(DatabaseExecutor ex, bool isCustomer, int partyId, double delta) async {
-    final table = isCustomer ? 'customers' : 'suppliers';
-    await ex.rawUpdate('UPDATE $table SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-        [delta, _now(), partyId]);
-    await SyncQueueHelper.enqueueBalanceDelta(ex, customer: isCustomer, partyId: partyId, delta: delta);
+    await BalanceWriter.add(ex, customer: isCustomer, partyId: partyId, delta: delta, touchAt: _now());
   }
 
   Future<void> _deleteCashByReference(DatabaseExecutor ex, String reference) =>

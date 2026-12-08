@@ -3,6 +3,7 @@ import 'dart:async';
 import '../models/party.dart';
 import 'app_database.dart';
 import 'watch_util.dart';
+import 'balance_writer.dart';
 
 class SupplierRepository {
   SupplierRepository._();
@@ -43,10 +44,7 @@ class SupplierRepository {
   /// (payment made / reversal on edit).
   Future<void> addBalance(int id, double delta) async {
     final db = await AppDatabase.instance.database;
-    await db.rawUpdate(
-      'UPDATE suppliers SET balance = balance + ?, dirty = 1 WHERE id = ?',
-      [delta, id],
-    );
+    await BalanceWriter.add(db, customer: false, partyId: id, delta: delta, sync: false);
     await _notify();
   }
 }

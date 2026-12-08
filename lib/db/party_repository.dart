@@ -11,6 +11,7 @@ import 'customer_repository.dart';
 import 'supplier_repository.dart';
 import 'recycle_bin_repository.dart';
 import '../sync/sync_queue_helper.dart';
+import 'balance_writer.dart';
 
 /// Ports PartyRepository.kt + PartyUseCases.kt (ViewModel/Factory skip — PORTING_PLAN).
 ///
@@ -620,7 +621,6 @@ class PartyRepository {
     var customersFixed = 0;
     var suppliersFixed = 0;
     for (final isCustomer in const [true, false]) {
-      final table = isCustomer ? 'customers' : 'suppliers';
       // Dry run (sirf ginti, jaise Dashboard ka roz ka check): ReadScope ka bana hua ledger — muft. Asal fix:
       // transaction ke andar taza.
       final ls = dryRun ? await ledgers(customers: isCustomer) : await _loadLedgers(ex, customers: isCustomer);
@@ -628,11 +628,7 @@ class PartyRepository {
         final delta = trueBalance(l) - l.storedBalance;
         if (delta.abs() <= 0.009) continue;
         if (!dryRun) {
-          await ex.rawUpdate(
-            'UPDATE $table SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-            [delta, _now(), l.partyId],
-          );
-          await SyncQueueHelper.enqueueBalanceDelta(ex, customer: isCustomer, partyId: l.partyId, delta: delta);
+          await BalanceWriter.add(ex, customer: isCustomer, partyId: l.partyId, delta: delta, touchAt: _now());
         }
         if (isCustomer) {
           customersFixed++;

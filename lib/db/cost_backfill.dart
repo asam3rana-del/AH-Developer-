@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../models/purchase.dart';
 import '../sync/sync_queue_helper.dart';
 import 'stock_report_repository.dart' show costPerSmallestUnit;
+import '../services/error_log.dart';
 
 /// costPending: minus stock (ya product cost 0) par bani sale line ki asal cost purchase aane par bharna.
 ///
@@ -61,7 +62,9 @@ List<Map<String, Object?>> decodeBackfillLog(String? raw) {
           if (e is Map) Map<String, Object?>.from(e),
       ];
     }
-  } catch (_) {}
+  } catch (e, st) {
+    ErrorLog.note('cost_backfill.parse', e, st);
+  }
   return <Map<String, Object?>>[];
 }
 

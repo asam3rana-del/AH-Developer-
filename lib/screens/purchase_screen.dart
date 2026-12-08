@@ -36,6 +36,7 @@ import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
 import '../widgets/app_ui.dart';
+import '../app_info.dart';
 
 part 'purchase_screen_dialogs.dart';
 part 'purchase_screen_ui.dart';
@@ -1070,7 +1071,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   // PARTY / SUPPLIER card, Add Item card (hamesha Retail/Wholesale ke saath), Total / Paid / Due / Save.
 
   // Kotlin loadFirmName(): saved shop_name, warna "IBTISAAM Kiryana Store".
-  String _firmName = 'IBTISAAM Kiryana Store';
+  String _firmName = AppInfo.defaultShopName;
 
   Future<void> _loadFirmName() async {
     final n = (await UserRepository.instance.getSetting('shop_name'))?.trim() ?? '';

@@ -5,6 +5,7 @@ import '../utils/loc.dart';
 import 'app_database.dart';
 import 'day_book_repository.dart';
 import 'reports_repository.dart';
+import '../services/error_log.dart';
 
 /// "Din ki Report" — ek din ka poora khulasa ek safhe par (sale, wasooli, udhaar, purchase, kharcha, cash,
 /// munafa, top items), WhatsApp par bhejne layak text ke saath.
@@ -201,7 +202,9 @@ class DailyReportRepository {
     try {
       final (ps, pe) = spanBounds(span, shiftSpan(span, from, -1));
       prev = await ReportsRepository.instance.load(ReportRange(ps.millisecondsSinceEpoch, pe.millisecondsSinceEpoch - 1));
-    } catch (_) {} // muqabla na ho sake to report phir bhi
+    } catch (e, st) {
+      ErrorLog.note('daily_report.previous', e, st); // muqabla na ho sake to report phir bhi
+    }
     final book = await DayBookRepository.instance.loadRange(start, end);
     final db = await AppDatabase.instance.database;
 

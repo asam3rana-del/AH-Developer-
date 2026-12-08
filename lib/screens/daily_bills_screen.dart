@@ -20,6 +20,7 @@ import '../widgets/slip_share.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
 import '../widgets/app_ui.dart';
+import '../services/error_log.dart';
 
 /// "Aaj ke Bills" — ek din ki saari alag alag (Quick Sale) sales har customer ke ek bill ki tarah,
 /// saath mein pichla balance aur aaj ka balance. Sales/stock/balance ko koi tabdeeli nahi: sirf dikhana,
@@ -84,7 +85,9 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
       for (final c in await CustomerRepository.instance.listAll()) {
         if (c.id == r.id) return c.phone.trim();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      ErrorLog.note('daily_bills.phone', e, st);
+    }
     return '';
   }
 

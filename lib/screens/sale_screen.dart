@@ -51,6 +51,7 @@ import '../db/unit_cost.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
 import '../utils/barcode_match.dart';
+import '../app_info.dart';
 
 part 'sale_screen_dialogs.dart';
 part 'sale_screen_ui.dart';
@@ -296,7 +297,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   }
 
   // Kotlin loadFirmName(): saved shop_name, warna "IBTISAAM Kiryana Store".
-  String _firmName = 'IBTISAAM Kiryana Store';
+  String _firmName = AppInfo.defaultShopName;
 
   Future<void> _loadFirmName() async {
     final n = (await UserRepository.instance.getSetting('shop_name'))?.trim() ?? '';

@@ -3,6 +3,7 @@ import 'app_database.dart';
 import 'read_scope.dart';
 import 'due_followup_repository.dart';
 import 'due_reminders_repository.dart';
+import '../services/error_log.dart';
 
 class WasooliDay {
   final List<WasooliRow> rows;
@@ -77,7 +78,10 @@ class WasooliRepository {
         final id = (m['id'] as num?)?.toInt();
         if (id != null) paid[id] = ((m['name'] as String?) ?? '', amt);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      // Wasooli ka jor ghalat (0) na dikhe chupke se — Error log mein khabar.
+      ErrorLog.note('wasooli.collected', e, st);
+    }
     return WasooliDay(sorted, summarizeWasooli(sorted), collected, paidToday: paid);
   }
 

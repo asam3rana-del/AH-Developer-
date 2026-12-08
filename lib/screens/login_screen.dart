@@ -17,6 +17,7 @@ import '../utils/password_hasher.dart';
 import 'dashboard_screen.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/app_ui.dart';
+import '../app_info.dart';
 
 /// Mirrors LoginActivity.kt (password + "none" login method + pehli dafa admin setup).
 /// Login methods: password, none, fingerprint, both (local_auth), otp (Firebase Phone Auth — `lib/services/otp_login.dart`).
@@ -47,6 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _cloudAttempted = false;
   String? _verificationId;
   String? _error;
+  String _shopName = AppInfo.defaultShopName; // Settings ka dukaan naam (khali => Hanna POS)
 
   @override
   void initState() {
@@ -68,6 +70,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _init() async {
+    final shop = (await _repo.getSetting('shop_name'))?.trim() ?? '';
+    if (shop.isNotEmpty && mounted) setState(() => _shopName = shop);
     final seeded = await _repo.getSetting('admin_seeded');
     if (seeded == null) {
       setState(() { _setupMode = true; _loading = false; });
@@ -622,7 +626,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   CircleAvatar(radius: 40, backgroundColor: Colors.white, child: Icon(Icons.lock, size: 36, color: ThemeManager.palette.navyInk)),
                   const SizedBox(height: 16),
-                  const Text('IBTISAAM Kiryana Store', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
+                  Text(_shopName, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(_setupMode ? Loc.t('First-time setup', 'پہلی دفعہ سیٹ اپ') : 'Point of Sale',
                       style: TextStyle(color: ThemeManager.palette.headerSubtitleColor)),

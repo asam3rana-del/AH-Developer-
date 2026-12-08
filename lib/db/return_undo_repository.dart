@@ -8,6 +8,7 @@ import 'app_database.dart';
 import 'customer_repository.dart';
 import 'product_repository.dart';
 import 'stock_ledger.dart';
+import 'balance_writer.dart';
 
 /// Return "undo": galti se return ho jaye to wapas pehli halat par le aana.
 ///
@@ -315,12 +316,8 @@ class ReturnUndoRepository {
       final balanceDelta = ((party['balanceDelta'] as num?) ?? 0).toDouble();
       if (partyId != null && balanceDelta != 0) {
         final isCustomer = party['isCustomer'] == true;
-        final pt = isCustomer ? 'customers' : 'suppliers';
-        await txn.rawUpdate(
-          'UPDATE $pt SET balance = balance - ?, dirty = 1, updatedAt = ? WHERE id = ?',
-          [balanceDelta, DateTime.now().millisecondsSinceEpoch, partyId],
-        );
-        await SyncQueueHelper.enqueueBalanceDelta(txn, customer: isCustomer, partyId: partyId, delta: -balanceDelta);
+        await BalanceWriter.add(txn,
+            customer: isCustomer, partyId: partyId, delta: -balanceDelta, touchAt: DateTime.now().millisecondsSinceEpoch);
       }
 
       // 7. Snapshot khatam.

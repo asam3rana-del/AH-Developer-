@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/error_log.dart';
+import 'backup_helper.dart';
 
 /// PC (Windows): har backup ki ek copy DUSRI drive / partition par (jaise `D:\Hanna POS Backups`),
 /// taa ke Windows kharab ho, format ho ya dobara install ho to bhi backup bacha rahe.
@@ -128,7 +129,7 @@ class PcBackupMirror {
     await for (final e in dir.list()) {
       if (e is File) {
         final name = p.basename(e.path);
-        if (name.startsWith('IBTISAAM_') && name.endsWith('.ibbackup')) files.add(e);
+        if (BackupHelper.isOurBackupName(name)) files.add(e);
       }
     }
     if (files.length <= keepCopies) return;

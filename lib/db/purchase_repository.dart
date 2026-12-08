@@ -22,6 +22,7 @@ import '../sync/sync_queue_helper.dart';
 import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import 'unit_cost.dart';
+import 'balance_writer.dart';
 
 /// One line the user has added to the purchase before saving — mirrors
 /// `data class PurchaseLine` in PurchaseRepository.kt.
@@ -763,11 +764,7 @@ class PurchaseRepository {
   }
 
   Future<void> _adjustSupplierBalance(Transaction txn, int supplierId, double delta, int now) async {
-    await txn.rawUpdate(
-      'UPDATE suppliers SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-      [delta, now, supplierId],
-    );
-    await SyncQueueHelper.enqueueBalanceDelta(txn, customer: false, partyId: supplierId, delta: delta);
+    await BalanceWriter.add(txn, customer: false, partyId: supplierId, delta: delta, touchAt: now);
   }
 
   // Entity id delete se PEHLE (serverId-preferred) — SyncQueueHelper.delete* isi tarteeb se karta hai.

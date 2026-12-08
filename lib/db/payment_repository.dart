@@ -9,6 +9,7 @@ import 'recycle_bin_repository.dart';
 import 'supplier_repository.dart';
 import '../sync/device_tag.dart';
 import '../sync/sync_queue_helper.dart';
+import 'balance_writer.dart';
 
 /// A bill a payment can be linked to (Kotlin `BillOption`).
 class BillOption {
@@ -47,11 +48,7 @@ class PaymentRepository {
       SyncQueueHelper.enqueueLegacy(txn, type, id, op, payload);
 
   Future<void> _adjustBalance(DatabaseExecutor txn, bool isCustomer, int partyId, double delta) async {
-    await txn.rawUpdate(
-      'UPDATE ${isCustomer ? 'customers' : 'suppliers'} SET balance = balance + ?, dirty = 1 WHERE id = ?',
-      [delta, partyId],
-    );
-    await SyncQueueHelper.enqueueBalanceDelta(txn, customer: isCustomer, partyId: partyId, delta: delta);
+    await BalanceWriter.add(txn, customer: isCustomer, partyId: partyId, delta: delta);
   }
 
   /// Recycle Bin restore: delete ka ulta — party balance wapas ghata (payment dubara lagi) aur bill ka `paid` barhao.

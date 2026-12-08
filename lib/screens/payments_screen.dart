@@ -13,6 +13,7 @@ import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
 import '../utils/money_format.dart';
 import '../widgets/app_ui.dart';
+import '../services/error_log.dart';
 
 /// Home-screen "Payments" tile (Kotlin: PartyDashboardActivity quickPayment +
 /// PartyTransactionActivity.showPaymentDialog + PaymentsReportActivity).
@@ -101,7 +102,9 @@ Future<bool> showPaymentDialog(
   if (isCustomer && existing == null) {
     try {
       forWhomRows = (await ForWhomRepository.instance.forCustomer(partyId)).where((r) => !r.clear).toList();
-    } catch (_) {}
+    } catch (e, st) {
+      ErrorLog.note('payment.forWhom', e, st);
+    }
   }
   if (!context.mounted) return false;
   var receiptFor = ''; // naam-war wasooli save hui => raseed ke liye

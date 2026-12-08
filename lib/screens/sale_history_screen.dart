@@ -23,6 +23,7 @@ import '../utils/loc.dart';
 import '../widgets/return_qty_dialog.dart';
 import 'sale_screen.dart';
 import '../utils/money_format.dart';
+import '../services/error_log.dart';
 
 /// Mirrors SaleHistoryActivity.kt.
 ///
@@ -114,7 +115,10 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
     (List<BillLine>, List<ReturnedLine>)? full;
     try {
       full = await _repo.billWithReturns(invoice, items);
-    } catch (_) {}
+    } catch (e, st) {
+      // Bill phir bhi dikhe, lekin returns na mil sakne ki khabar Error log mein (pehle chupke se).
+      ErrorLog.note('sale_history.billWithReturns', e, st);
+    }
     if (!mounted) return;
     setState(() {
       _items[invoice] = items;
@@ -339,7 +343,9 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen> with WidgetsBindi
     if (!s.isReturned) {
       try {
         ret = await _repo.billWithReturns(s.invoice, items);
-      } catch (_) {}
+      } catch (e, st) {
+        ErrorLog.note('sale_history.billWithReturns', e, st);
+      }
     }
     if (!mounted) return;
     final back = ret?.$2 ?? const <ReturnedLine>[];

@@ -16,6 +16,7 @@ import '../utils/receipt_lines.dart';
 import 'bt_printer.dart';
 import 'receipt_renderer.dart';
 import 'usb_printer.dart';
+import '../app_info.dart';
 
 class PrinterInfo {
   final String name;
@@ -435,7 +436,7 @@ class PrinterService {
     if (p == null) return 'Pehle printer select karein';
     final dots = await dotsWidth();
     final lines = <ReceiptLine>[
-      RlCenter(shopName.isEmpty ? 'IBTISAAM Kiryana Store' : shopName, bold: true),
+      RlCenter(shopName.isEmpty ? AppInfo.defaultShopName : shopName, bold: true),
       const RlCenter('TEST PRINT', bold: true),
       const RlDivider(),
       const RlLeft('Printer: OK'),

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../app_info.dart';
 
 /// ESC/POS helpers (Kotlin PrinterHelper ke constants + bitmapToEscPosRasterChunks).
 /// Bluetooth/USB printer ko data bhejne ki raftar. Sasti 58mm printers ka buffer chhota hota hai:
@@ -58,7 +59,7 @@ class EscPos {
 
   /// Kotlin `testPrint` ka plain-text slip (32 columns, 58mm).
   static String testText({String shopName = '', String connection = 'BLUETOOTH'}) {
-    final name = shopName.trim().isEmpty ? 'IBTISAAM Kiryana Store' : shopName.trim();
+    final name = shopName.trim().isEmpty ? AppInfo.defaultShopName : shopName.trim();
     return '================================\n'
         '       TEST PRINT - 58mm\n'
         '================================\n'

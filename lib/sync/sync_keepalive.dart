@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
+import '../app_info.dart';
+
 /// Android par app minimize / back karne ke baad bhi sync chalti rahe.
 ///
 /// Masla: Android background app ko kuch der baad "freeze" kar deta hai, is liye Dart ka 5-minute
@@ -45,7 +47,7 @@ class SyncKeepAlive {
       }
       await FlutterForegroundTask.startService(
         serviceId: 4711,
-        notificationTitle: 'Kiryana Store',
+        notificationTitle: AppInfo.appName,
         notificationText: 'Cloud sync chal raha hai',
       );
       _started = true;

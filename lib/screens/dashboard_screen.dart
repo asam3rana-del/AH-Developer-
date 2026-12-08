@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, LogicalKeyboardKey;
 import 'package:share_plus/share_plus.dart';
@@ -55,6 +57,8 @@ import '../db/party_repository.dart';
 import '../widgets/app_ui.dart';
 import '../db/purchase_later_repository.dart';
 import 'purchase_later_screen.dart';
+import '../app_info.dart';
+import '../db/db_health.dart';
 
 part 'dashboard_home.dart';
 part 'dashboard_dialogs.dart';
@@ -95,7 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const _partyGreen = Color(0xFF1B8A4A);
   static const _partyRed = Color(0xFFD32F4A);
 
-  static const _defaultShopName = 'IBTISAAM Kiryana Store';
+  static const _defaultShopName = AppInfo.defaultShopName;
 
   AppPalette get _p => ThemeManager.palette;
 
@@ -124,6 +128,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _lowStock = 0;
   int _laterCount = 0; // "Baad mein dena" — customers ka abhi na diya maal (lines)
   int _laterInCount = 0; // "Baad mein aayega" — suppliers se abhi na mila maal (lines)
+  List<String>? _dbProblems; // Database ki sehat (quick_check) — kharabi ho to laal patti
+  Timer? _healthTimer;
   int _drift = 0; // Admin: kitni parties ka stored balance ledger se farq (0 = sab theek)
   final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
   bool _wasooliOpen = false;
@@ -138,6 +144,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     DesktopShell.rootShown.addListener(_onRootShown);
     ExtraTools.revision.addListener(_onToolsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkLastCrash());
+    // Database ki sehat: khulne ke thori der baad, ek dafa (sirf parhta hai). Timer — screen band ho to ruk jaye.
+    _healthTimer = Timer(const Duration(seconds: 6), () async {
+      final r = await DbHealth.check();
+      if (mounted && !r.ok) setState(() => _dbProblems = r.problems);
+    });
     // Naya update (har 6 ghante mein ek dafa, internet ho to) — Hanna Installment jaisa (docs/UPDATES.md).
     WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(seconds: 4), () {
           if (mounted) AppUpdate.checkOnStart(context);
@@ -173,7 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await Share.share(text, subject: 'IBTISAAM POS Crash Log');
+              await Share.share(text, subject: '${AppInfo.appName} Crash Log');
               await CrashHandler.clearLastCrash();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
@@ -204,6 +215,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   void dispose() {
+    _healthTimer?.cancel();
     DesktopShell.rootShown.removeListener(_onRootShown);
     ExtraTools.revision.removeListener(_onToolsChanged);
     _searchCtrl.dispose();

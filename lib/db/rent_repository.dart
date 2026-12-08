@@ -5,6 +5,7 @@ import 'customer_repository.dart';
 import '../models/sale.dart';
 import '../services/session.dart';
 import '../sync/sync_queue_helper.dart';
+import 'balance_writer.dart';
 
 /// Daily Rent: kisi customer se roz ka fixed rent (jaise Rs 150) jo roz uske Daily Bill / balance mein
 /// judta hai. Saal mein 1-2 din chhutti hoti hai — us din ka rent hata diya jata hai.
@@ -144,11 +145,7 @@ class RentRepository {
             updatedAt: now,
           );
           await txn.insert('sales', sale.toMap());
-          await txn.rawUpdate(
-            'UPDATE customers SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-            [rent, now, cid],
-          );
-          await SyncQueueHelper.enqueueBalanceDelta(txn, customer: true, partyId: cid, delta: rent);
+          await BalanceWriter.add(txn, customer: true, partyId: cid, delta: rent, touchAt: now);
           await SyncQueueHelper.enqueueLegacy(txn, 'sale', invoice, 'create', {
             'invoice': invoice,
             'customerId': cid,
@@ -221,11 +218,7 @@ class RentRepository {
       final now = DateTime.now().millisecondsSinceEpoch;
       final delta = off ? -sale.total : sale.total;
       if (sale.customerId != null) {
-        await txn.rawUpdate(
-          'UPDATE customers SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-          [delta, now, sale.customerId],
-        );
-        await SyncQueueHelper.enqueueBalanceDelta(txn, customer: true, partyId: sale.customerId!, delta: delta);
+        await BalanceWriter.add(txn, customer: true, partyId: sale.customerId!, delta: delta, touchAt: now);
       }
       final status = off ? 'returned' : 'active';
       await txn.update('sales', {'status': status, 'updatedAt': now, 'dirty': 1},

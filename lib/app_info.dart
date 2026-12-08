@@ -8,6 +8,9 @@ class AppInfo {
   static const appId = 'com.hannasolutions.pos';
   static const version = '1.0';
   static const tagline = 'Premium Shop POS';
+
+  /// Settings mein dukaan ka naam khali ho to bill / receipt / printer / PDF par yeh (kisi aur dukaan ka naam nahi).
+  static const defaultShopName = appName;
   static const address = 'Ibtisaam Traders, Bhikhi';
   static const supportEmail = 'hannasolutions1@gmail.com';
   static const supportPhone = '03006296815';

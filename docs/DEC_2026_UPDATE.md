@@ -346,3 +346,33 @@ Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / s
   Pehle 6 alag rang ke poori chaurai wale button the (neela, hara, laal, narangi, teal, purple).
 - Purchase Saved: narangi patti => AppBrand navy patti + sunehra ✓ daira.
 - Sale Bill Preview ka unwan navy patti par gehri likhai ki wajah se nazar nahi aata tha => theme wali AppBar.
+
+### 2026-12-08 — Commercial: kisi ek dukaan ka naam code se bahar (branding)
+- `AppInfo.defaultShopName` (= "Hanna POS"): Settings mein dukaan ka naam khali ho to bill text, receipt, ESC/POS printer,
+  test print, Bill Preview, Purchase Saved, Sale / Purchase "Firm name" par yahi — pehle "IBTISAAM Kiryana Store" (8 jagah).
+- **Login screen:** pakka "IBTISAAM Kiryana Store" => Settings ka dukaan naam (khali => Hanna POS).
+- **Backup:** nayi files `HannaPOS_<device>_backup_<waqt>.ibbackup`; purani `IBTISAAM_…` bhi pehchani jati hain
+  (`BackupHelper.isOurBackupName`, PC mirror ki safai). Folder (`IBTISAAM POS Backups`) jaan boojh kar WAHI — badalne
+  se purane backups list / restore se gayab hote. File format (IBB1) nahi badla.
+- Rate list export ("Hanna POS Rate Lists" / `HannaPOS_Rate_List_…`), crash log, backup share subject, sync notification
+  ("Kiryana Store" => Hanna POS), backup error message.
+- Test: `test/branding_guard_test.dart` (lib mein naam pakka nahi; khali => Hanna POS; naye + purane backup naam);
+  `print_scan_test` naye default par.
+
+### 2026-12-08 — Hisaab ki aakhri mazbooti (numbers / formulas NAHI badle)
+- **Balance ka EK darwaza** `lib/db/balance_writer.dart` (`BalanceWriter.add`): customer / supplier ka `balance` pehle 14 jagah
+  (11 repositories) apni apni SQL se likhte the — sale, sale edit / quick sale, purchase, purchase history, payment, khata
+  (party transaction), return undo, recycle bin (2), rent (2), recalculate, aur purane `addBalance` (2). Ab sab yahin:
+  wahi `balance = balance + delta`, wahi `dirty = 1`, `updatedAt` sirf jahan pehle lagta tha, sync `increment_balance`
+  jahan pehle jata tha. **Naya:** `NaN` / infinity raqam par transaction ruk jati hai (SQLite NaN ko NULL bana deta — khata kharab).
+  Pehra-daar test: lib mein kahin aur `SET balance` nahi.
+- **Rounding:** jaan boojh kar NAHI chheda — stored balance ko 2 decimal par katne se bills ke jor (ledger) se chhota farq
+  banta aur "Balance check" patti bewajah aati; dikhane mein pehle se Rs (poore) hain. Float ka farq recalc ki 0.009 had
+  ke andar rehta hai (ledger_consistency_test).
+- **Chupi ghaltiyan zahir:** paise par asar wali jagahen ab Error log mein — Sale History (returns load na hon to bill
+  bina returns dikhta tha), payment "kis ke liye", Daily Bills phone, Wasooli ka aaj ka jor, Daily report muqabla,
+  cost backfill, PC par purane data ka naye folder mein copy. Rawaiya wahi (app nahi rukti), sirf khabar.
+- **Database ki sehat:** `lib/db/db_health.dart` — app khulne ke 6 second baad ek dafa `PRAGMA quick_check(5)` (sirf parhta hai).
+  Kharabi => Dashboard par laal patti "Database mein kharabi — abhi backup lein" (tap => tafseel) + Error log.
+  Check hi na chale to jhoota alarm nahi, sirf log. Timer screen band hone par cancel.
+- Tests: `test/balance_writer_test.dart` (pehra, raqam, updatedAt, sync, NaN par rollback), `test/db_health_test.dart`.

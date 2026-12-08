@@ -17,6 +17,7 @@ import 'recycle_bin_repository.dart';
 import 'stock_ledger.dart';
 import 'supplier_repository.dart';
 import '../sync/sync_queue_helper.dart';
+import 'balance_writer.dart';
 
 /// Ports the data side of PurchaseHistoryActivity.kt + PurchaseDao.allPurchases() (Database.kt) +
 /// RoomPurchaseRepository.deletePurchase(). UI: lib/screens/purchase_history_screen.dart.
@@ -298,9 +299,7 @@ class PurchaseHistoryRepository {
       SyncQueueHelper.enqueueProduct(ex, barcode);
 
   Future<void> _adjustSupplierBalance(DatabaseExecutor ex, int supplierId, double delta) async {
-    await ex.rawUpdate('UPDATE suppliers SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-        [delta, _now(), supplierId]);
-    await SyncQueueHelper.enqueueBalanceDelta(ex, customer: false, partyId: supplierId, delta: delta);
+    await BalanceWriter.add(ex, customer: false, partyId: supplierId, delta: delta, touchAt: _now());
   }
 
   Future<void> _deleteCashByReference(DatabaseExecutor ex, String reference) =>

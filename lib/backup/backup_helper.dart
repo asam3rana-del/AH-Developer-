@@ -20,6 +20,7 @@ import 'downloads_copy.dart';
 import 'backup_password_store.dart';
 import 'kotlin_import.dart';
 import '../services/error_log.dart';
+import '../app_info.dart';
 
 /// Mirrors BackupHelper.kt — live SQLite DB ka encrypted backup / safe restore.
 ///
@@ -43,7 +44,17 @@ class BackupHelper {
   /// Kotlin app ka backup import hua ho to uska khulasa (UI "Restore complete" mein dikhata hai); warna null.
   static String? lastImportSummary;
 
+  /// Jagah (folder) wahi — badla to purane backups list / restore se gayab ho jate.
   static const folderName = 'IBTISAAM POS Backups';
+
+  /// Nayi files ka naam (dukaan ka ya kisi aur ka naam nahi). Purani `IBTISAAM_…` files bhi wese hi chalti hain.
+  static const backupFilePrefix = 'HannaPOS_';
+  static const legacyFilePrefixes = ['IBTISAAM_'];
+
+  /// Hamari backup file? (naya ya purana naam).
+  static bool isOurBackupName(String name) =>
+      name.endsWith('.$backupExtension') &&
+      (name.startsWith(backupFilePrefix) || legacyFilePrefixes.any(name.startsWith));
   static const backupExtension = 'ibbackup';
   static const _lastBackupKey = 'backup_throttle_last_backup_at_millis';
   static const _pendingDownloadsKey = 'backup_downloads_pending';
@@ -152,7 +163,7 @@ class BackupHelper {
 
     final stamp = DateFormat('yyyy-MM-dd_HH-mm').format(DateTime.now());
     final tag = await deviceTag();
-    final fileName = 'IBTISAAM_${tag}_backup_$stamp.$backupExtension';
+    final fileName = '$backupFilePrefix${tag}_backup_$stamp.$backupExtension';
     // Password pehle: Keystore kharab ho to yahin ruk jao (naya password nahi banta).
     final password = await BackupPasswordStore.getOrCreate();
     final dest = File(p.join((await backupFolder()).path, fileName));
@@ -223,7 +234,7 @@ class BackupHelper {
   /// Backup file ko share sheet (Drive / WhatsApp / Gmail ...) se bhejta hai.
   static Future<bool> shareBackup(File file) async {
     try {
-      final r = await Share.shareXFiles([XFile(file.path)], subject: 'IBTISAAM POS backup');
+      final r = await Share.shareXFiles([XFile(file.path)], subject: '${AppInfo.appName} backup');
       // Kahin bhi bheja (WhatsApp / Drive ...) => "bahar backup" ho gaya; sirf band (dismiss) kiya to nahi.
       if (r.status != ShareResultStatus.dismissed) await OffsiteBackup.markShared();
       return true;

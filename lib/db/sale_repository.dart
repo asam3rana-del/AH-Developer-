@@ -29,6 +29,7 @@ import 'stock_ledger.dart';
 import '../utils/stock_policy.dart';
 import 'watch_util.dart';
 import 'unit_cost.dart';
+import 'balance_writer.dart';
 
 /// One line the user has added to the sale bill before saving — mirrors
 /// `SaleLine` (domain) used by SaleActivity.kt's `lines` list. The unit
@@ -264,11 +265,7 @@ class SaleRepository {
   }
 
   Future<void> _adjustCustomerBalance(Transaction txn, int customerId, double delta, int now) async {
-    await txn.rawUpdate(
-      'UPDATE customers SET balance = balance + ?, dirty = 1, updatedAt = ? WHERE id = ?',
-      [delta, now, customerId],
-    );
-    await SyncQueueHelper.enqueueBalanceDelta(txn, customer: true, partyId: customerId, delta: delta);
+    await BalanceWriter.add(txn, customer: true, partyId: customerId, delta: delta, touchAt: now);
   }
 
   /// Deletes the cash-drawer rows of [invoice] AND queues each removal so
@@ -1516,8 +1513,7 @@ class SaleRepository {
       await StockLedger.log(txn,
           barcode: current.barcode, type: MovementType.sale, signedQty: -smallest, reference: invoice, now: now);
       if (isCredit && customerId != null) {
-        await txn.rawUpdate('UPDATE customers SET balance = balance + ?, dirty = 1 WHERE id = ?', [amount, customerId]);
-        await SyncQueueHelper.enqueueBalanceDelta(txn, customer: true, partyId: customerId, delta: amount);
+        await BalanceWriter.add(txn, customer: true, partyId: customerId, delta: amount);
       }
 
       await _enqueueSync(txn, 'sale', invoice, 'create', {
