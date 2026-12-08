@@ -74,7 +74,7 @@ class PaymentRepository {
     return r.isEmpty ? '' : p.reference;
   }
 
-$a
+  /// Applies [delta] to the linked bill's `paid`, clamped to [0, total].
   Future<void> _applyBillPaidDelta(DatabaseExecutor txn, bool isCustomer, String billRef, double delta) async {
     if (billRef.isEmpty || delta == 0) return;
     final table = isCustomer ? 'sales' : 'purchases';
