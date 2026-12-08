@@ -378,6 +378,7 @@ class PurchaseRepository {
       // ---- original (edit)
       Purchase? original;
       var originalItems = <PurchaseItem>[];
+      final laterByKey = <String, double>{};
       if (isEdit) {
         final pr = await txn.query('purchases', where: 'billNo = ?', whereArgs: [billNo], limit: 1);
         if (pr.isEmpty) throw const PurchaseSaveException('Ye bill nahi mila — shayad delete ho chuka hai');
@@ -385,6 +386,14 @@ class PurchaseRepository {
         if (original.status == 'returned') throw const PurchaseSaveException('Returned purchase edit nahi ho sakti');
         final ir = await txn.query('purchase_items', where: 'billNo = ?', whereArgs: [billNo], orderBy: 'id ASC');
         originalItems = ir.map(PurchaseItem.fromMap).toList();
+        // v45 "Baad mein aayega" edit ke baad bhi yaad rahe: barcode|unit => qty (lines dobara bante hain).
+        for (final r in ir) {
+          final later = (r['laterQty'] as num?)?.toDouble() ?? 0;
+          if (later > 0) {
+            final k = '${r['barcode']}|${r['unit']}';
+            laterByKey[k] = (laterByKey[k] ?? 0) + later;
+          }
+        }
       }
 
       // A bill-linked payment remains associated with its original supplier.
@@ -477,21 +486,29 @@ class PurchaseRepository {
         final factor = unchangedOriginal != null
             ? unchangedOriginal.conversionFactor
             : (lineProduct?.smallestPerUnitOf(line.unit) ?? 0.0);
+        // Purana "baad mein aayega" isi barcode|unit ki line par wapas (line ki qty se ziada nahi).
+        final laterKey = '$bc|${line.unit}';
+        final laterLeft = laterByKey[laterKey] ?? 0;
+        final later = laterLeft <= 0 ? 0.0 : (laterLeft < line.qty ? laterLeft : line.qty);
+        if (later > 0) laterByKey[laterKey] = laterLeft - later;
         await txn.insert(
           'purchase_items',
-          PurchaseItem(
-            billNo: billNo,
-            barcode: bc,
-            qty: line.qty,
-            unitCost: line.rate,
-            amount: line.amount,
-            unit: line.unit,
-            conversionFactor: factor,
-            itemName: line.itemName,
-            retailRate: line.retailRate,
-            wholesaleRate: line.wholesaleRate,
-            shopkeeperRate: line.shopkeeperRate,
-          ).toMap(),
+          {
+            ...PurchaseItem(
+              billNo: billNo,
+              barcode: bc,
+              qty: line.qty,
+              unitCost: line.rate,
+              amount: line.amount,
+              unit: line.unit,
+              conversionFactor: factor,
+              itemName: line.itemName,
+              retailRate: line.retailRate,
+              wholesaleRate: line.wholesaleRate,
+              shopkeeperRate: line.shopkeeperRate,
+            ).toMap(),
+            if (later > 0) 'laterQty': later,
+          },
         );
       }
 

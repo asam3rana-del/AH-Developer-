@@ -322,3 +322,18 @@ Part files (`part of`) — ek hi library, is liye private cheezein wese hi chalt
   gola + rangeen emoji NAHI — narm daira (halka rang + bareek kinara) mein EK rang ka saaf icon (`premiumIconFor`: 🔢 => pin,
   ➖ => discount, 💵 => payments, 💰 => wallet, 💾 => save …). `GradientButton` ka emoji bhi icon. Sale ke Hold / Recall par
   ⏸ / ↺ ki jagah sunehre icon. Jo emoji map mein nahi wo wese hi.
+
+### 2026-12-08 — Purchase: "Maal baad mein aayega" (schema v45)
+Sale ke "baad mein dena" jaisa, supplier ki taraf: bill poora (raqam / khata / stock pehle jaise), lekin kuch maal abhi nahi mila.
+- **DB v45:** `purchase_items.laterQty` (line ki unit mein). Migration tests (test/ + test_migration/) mein `_Step(45)`, schemaVersion 45.
+- **Repo** `purchase_later_repository.dart`: pending (supplier-war), pendingCount, billLines, billInfo, setLater (qty ki had mein),
+  receive (kuch / poora). Har tabdeeli par purchase dobara sync.
+- **Mehfooz:** purchase EDIT ke baad bhi yaad (barcode|unit se nayi lines par wapas, qty ki had mein); purchase RETURN /
+  khata se line badalne par laterQty kabhi line ki qty se ziada nahi; sync payload / apply mein key sirf jab > 0
+  (purane device / schema wese hi). Returned bill list se bahar.
+- **Screens** `purchase_later_screen.dart`: "Goods coming later" (bill ki lines => jis par dabao, "abhi nahi mili" qty) aur
+  "Goods to receive" (supplier-war list, "Mil gaya" poora, lamba daba kar kuch hissa).
+- **Raaste:** Purchase History > bill kholo > "Goods coming later" (ya ⋮ menu); Dashboard Quick Action "Goods to receive"
+  (ginti ke saath) + Home par patti; supplier ke khate mein "Goods to receive: n" tile.
+- Test: `test/purchase_later_test.dart` (had, supplier-war, kuch / poora, raqam / balance nahi badalte, returned bahar,
+  billLines / billInfo, sync payload); smoke mein dono screens.

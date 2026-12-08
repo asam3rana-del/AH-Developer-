@@ -39,6 +39,8 @@ import 'sale_screen.dart';
 import '../widgets/contact_pick_button.dart';
 import '../utils/money_format.dart';
 import '../widgets/app_ui.dart';
+import '../db/purchase_later_repository.dart';
+import 'purchase_later_screen.dart';
 part 'party_transaction_dialogs.dart';
 part 'party_transaction_ui.dart';
 
@@ -102,7 +104,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
   double _loanOutstanding = 0.0;
   bool _loading = true;
   bool _hasForWhom = false; // customer ke kuch bill "kis ke liye" wale (cook / caterer)
-  int _laterCount = 0; // "Baad mein dena" — is customer ka abhi na diya maal (lines)
+  int _laterCount = 0; // Customer: abhi na diya maal; supplier: abhi na mila maal (lines)
   int _loadSeq = 0; // Kotlin loadJob.cancel(): purani load ka late natija naya na bigaade.
 
   AppPalette get _p => ThemeManager.palette;
@@ -189,12 +191,13 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
       final d = await _repo.load(isCustomer: widget.isCustomer, partyId: widget.partyId);
       if (!mounted || seq != _loadSeq) return;
       _hasForWhom = widget.isCustomer && d.sales.any((s) => s.status == 'active' && s.forWhom.isNotEmpty);
-      if (widget.isCustomer) {
-        try {
-          _laterCount = await LaterGoodsRepository.instance.pendingCount(customerId: widget.partyId);
-        } catch (_) {}
-        if (!mounted || seq != _loadSeq) return;
-      }
+      try {
+        // Customer: abhi na diya maal; supplier: abhi na mila maal ("baad mein aayega").
+        _laterCount = widget.isCustomer
+            ? await LaterGoodsRepository.instance.pendingCount(customerId: widget.partyId)
+            : await PurchaseLaterRepository.instance.pendingCount(supplierId: widget.partyId);
+      } catch (_) {}
+      if (!mounted || seq != _loadSeq) return;
 
       final bills = <TxBill>[
         for (final s in d.sales) (total: s.total, paid: s.paid, status: s.status, createdAt: s.createdAt, dueDate: s.dueDate),
@@ -893,21 +896,30 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
                   if (_laterCount > 0) ...[
                     const SizedBox(height: 10),
                     Material(
-                      color: p.flatAmberBg,
+                      color: widget.isCustomer ? p.flatAmberBg : AppTone.info.bg,
                       borderRadius: BorderRadius.circular(16),
                       child: ListTile(
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        leading: Icon(Icons.inventory_2_outlined, color: p.flatAmberFg),
+                        leading: Icon(widget.isCustomer ? Icons.inventory_2_outlined : Icons.local_shipping_outlined,
+                            color: widget.isCustomer ? p.flatAmberFg : AppTone.info.fg),
                         title: Text(
-                          Loc.t('Goods to give: $_laterCount item(s)', 'باقی مال دینا ہے: $_laterCount آئٹم'),
-                          style: TextStyle(fontWeight: FontWeight.w800, color: p.flatAmberFg),
+                          widget.isCustomer
+                              ? Loc.t('Goods to give: $_laterCount item(s)', 'باقی مال دینا ہے: $_laterCount آئٹم')
+                              : Loc.t('Goods to receive: $_laterCount item(s)', 'مال آنا باقی: $_laterCount آئٹم'),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800, color: widget.isCustomer ? p.flatAmberFg : AppTone.info.fg),
                         ),
-                        subtitle: Text(Loc.t('On the bill, not given yet', 'بل پر ہے، ابھی نہیں دیا'),
-                            style: TextStyle(color: p.flatAmberFg)),
-                        trailing: Icon(Icons.chevron_right, color: p.flatAmberFg),
+                        subtitle: Text(
+                            widget.isCustomer
+                                ? Loc.t('On the bill, not given yet', 'بل پر ہے، ابھی نہیں دیا')
+                                : Loc.t('On the bill, not received yet', 'بل پر ہے، ابھی نہیں ملا'),
+                            style: TextStyle(color: widget.isCustomer ? p.flatAmberFg : AppTone.info.fg)),
+                        trailing: Icon(Icons.chevron_right, color: widget.isCustomer ? p.flatAmberFg : AppTone.info.fg),
                         onTap: () async {
                           await Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => LaterGoodsScreen(customerId: widget.partyId, customerName: _name)));
+                              builder: (_) => widget.isCustomer
+                                  ? LaterGoodsScreen(customerId: widget.partyId, customerName: _name)
+                                  : PurchaseLaterScreen(supplierId: widget.partyId, supplierName: _name)));
                           _load();
                         },
                       ),

@@ -52,6 +52,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 10),
               _laterStrip(p),
             ],
+            if (_laterInCount > 0) ...[
+              const SizedBox(height: 10),
+              _laterInStrip(p),
+            ],
             if (_drift > 0) ...[
               const SizedBox(height: 10),
               _driftStrip(p),
@@ -539,6 +543,30 @@ extension _DashboardHome on _DashboardScreenState {
                 ),
               ),
               Icon(Icons.chevron_right, color: p.flatAmberFg),
+            ]),
+          ),
+        ),
+      );
+
+  /// Suppliers se abhi na mila maal ("Baad mein aayega") — tap => list.
+  Widget _laterInStrip(AppPalette p) => Material(
+        color: AppTone.info.bg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _push(const PurchaseLaterScreen()),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(children: [
+              Icon(Icons.local_shipping_outlined, color: AppTone.info.fg),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  Loc.t('Goods to receive: $_laterInCount item(s)', 'مال آنا باقی: $_laterInCount آئٹم'),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTone.info.fg),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: AppTone.info.fg),
             ]),
           ),
         ),

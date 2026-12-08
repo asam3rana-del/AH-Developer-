@@ -734,6 +734,8 @@ class PartyTransactionRepository {
 
       await txn.update('purchase_items', {'qty': newQty, 'unitCost': newRate, 'amount': newAmount},
           where: 'id = ?', whereArgs: [cur.id]);
+      // v45: "baad mein aayega" line ki nayi qty se ziada na rahe.
+      await txn.rawUpdate('UPDATE purchase_items SET laterQty = MIN(laterQty, qty) WHERE id = ?', [cur.id]);
       // costPending: nayi qty / rate se minus stock par bani sale lines ki cost dobara.
       await CostBackfill.reallocateBill(txn, billNo: cur.billNo, barcode: cur.barcode);
 

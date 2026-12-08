@@ -471,6 +471,8 @@ class PurchaseHistoryRepository {
           await txn.delete('purchase_items', where: 'id = ?', whereArgs: [item.id]);
         } else {
           await txn.update('purchase_items', {'qty': remainingQty, 'amount': item.amount - amount}, where: 'id = ?', whereArgs: [item.id]);
+          // v45: "baad mein aayega" line ki nayi qty se ziada na rahe.
+          await txn.rawUpdate('UPDATE purchase_items SET laterQty = MIN(laterQty, qty) WHERE id = ?', [item.id]);
         }
         returnedTotal += amount;
       }

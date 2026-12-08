@@ -291,6 +291,8 @@ Future<void> applyPurchases(DatabaseExecutor db, List<SyncDoc> rows, {required i
           'wholesaleRate': _d(im['wholesaleRate']) ?? 0.0,
           // Purane device ki entry mein field nahi => 0 (kuch nahi tootta).
           'shopkeeperRate': _d(im['shopkeeperRate']) ?? 0.0,
+          // v45: na ho => 0 (mil gaya / purana device). Key sirf jab > 0 — purane schema wale tests wese hi.
+          if ((_d(im['laterQty']) ?? 0) > 0) 'laterQty': _d(im['laterQty']),
         });
       }
       if (items.isNotEmpty) {

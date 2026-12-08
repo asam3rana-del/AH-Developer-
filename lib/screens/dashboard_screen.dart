@@ -53,6 +53,8 @@ import '../db/later_goods_repository.dart';
 import '../db/read_scope.dart';
 import '../db/party_repository.dart';
 import '../widgets/app_ui.dart';
+import '../db/purchase_later_repository.dart';
+import 'purchase_later_screen.dart';
 
 part 'dashboard_home.dart';
 part 'dashboard_dialogs.dart';
@@ -121,6 +123,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   DashboardSummary _summary = DashboardSummary.empty;
   int _lowStock = 0;
   int _laterCount = 0; // "Baad mein dena" — customers ka abhi na diya maal (lines)
+  int _laterInCount = 0; // "Baad mein aayega" — suppliers se abhi na mila maal (lines)
   int _drift = 0; // Admin: kitni parties ka stored balance ledger se farq (0 = sab theek)
   final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
   bool _wasooliOpen = false;
@@ -246,6 +249,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final fSummary = soft(() => repo.todaySummary());
     final fLow = soft(repo.lowStockCount);
     final fLater = soft(() => LaterGoodsRepository.instance.pendingCount());
+    final fLaterIn = soft(() => PurchaseLaterRepository.instance.pendingCount());
     // Hisaab ka roz ka check (sirf Admin): isi daur ka ledger — alag mehnat nahi. Sirf ginti, kuch nahi likhta.
     final fDrift = Session.isAdmin
         ? soft(() async {
@@ -262,12 +266,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final summary = await fSummary;
     final low = await fLow;
     final later = await fLater;
+    final laterIn = await fLaterIn;
     final drift = await fDrift;
     if (!mounted) return;
     setState(() {
       if (summary != null) _summary = summary;
       if (low != null) _lowStock = low;
       if (later != null) _laterCount = later;
+      if (laterIn != null) _laterInCount = laterIn;
       if (drift != null) _drift = drift;
       if (party != null) {
         _toGet = party.toGet;
@@ -573,6 +579,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _Action('Goods to give', 'باقی مال', 'Sold but not given yet', 'بیچا مگر ابھی نہیں دیا', Icons.inventory_2_outlined,
           p.flatAmberBg, p.flatAmberFg,
           open: () => const LaterGoodsScreen(), badge: _laterCount),
+      _Action('Goods to receive', 'مال آنا باقی', 'Bought but not received yet', 'خریدا مگر ابھی نہیں ملا',
+          Icons.local_shipping_outlined, p.flatBlueBg, p.flatBlueFg,
+          open: () => const PurchaseLaterScreen(), badge: _laterInCount),
       if (Permissions.canAnyReport())
         _Action('Reports', 'رپورٹس', 'Sale, profit, stock & party reports', 'سیل، منافع، اسٹاک اور پارٹی رپورٹس',
             Icons.trending_up, p.flatPurpleBg, p.flatPurpleFg,

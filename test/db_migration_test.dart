@@ -41,6 +41,7 @@ void main() {
   // ---- what each migration step added (version -> things to remove when rewinding below it) ----
   final steps = <_Step>[
     _Step(44, columns: {'sale_items': ['laterQty']}),
+    _Step(45, columns: {'purchase_items': ['laterQty']}),
     _Step(43, columns: {'stock_movements': ['factor']}),
     _Step(42, columns: {'returns': ['unit', 'lineFactor']}),
     _Step(41), // sirf index (IF NOT EXISTS) — rewind ki zaroorat nahi
@@ -175,7 +176,7 @@ void main() {
   test('fresh install: schema version, integrity, default seed rows', () async {
     final db = await AppDatabase.instance.database;
     await expectHealthy(db);
-    expect(AppDatabase.schemaVersion, 44);
+    expect(AppDatabase.schemaVersion, 45);
     expect((await db.query('categories')).map((r) => r['name']), contains('General'));
     expect((await db.query('units')).map((r) => r['name']), contains('pcs'));
   });

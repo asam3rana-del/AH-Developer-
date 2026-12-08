@@ -501,6 +501,8 @@ class SyncQueueHelper {
           'retailRate': it['retailRate'],
           'wholesaleRate': it['wholesaleRate'],
           'shopkeeperRate': it['shopkeeperRate'] ?? 0,
+          // v45 "baad mein aayega" — sirf jab ho (purana device / schema wese hi).
+          if (it['laterQty'] is num && (it['laterQty'] as num) > 0) 'laterQty': it['laterQty'],
         }
     ];
     return _stamp({

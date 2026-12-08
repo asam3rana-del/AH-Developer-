@@ -20,6 +20,7 @@ import '../widgets/return_qty_dialog.dart';
 import 'purchase_screen.dart';
 import '../widgets/permission_guard.dart';
 import '../utils/money_format.dart';
+import 'purchase_later_screen.dart';
 
 /// Mirrors PurchaseHistoryActivity.kt.
 ///
@@ -630,8 +631,11 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
                           ? _return(r)
                           : v == 2
                               ? _delete(r)
-                              : _undoReturn(r.billNo),
+                              : v == 4
+                                  ? PurchaseLaterMarkScreen.open(context, r.billNo)
+                                  : _undoReturn(r.billNo),
                       itemBuilder: (_) => [
+                        PopupMenuItem(value: 4, child: Text(Loc.t('Goods coming later', 'مال بعد میں آئے گا'))),
                         PopupMenuItem(value: 1, child: Text(Loc.t('Return', 'واپسی'))),
                         if (_undoable.contains(r.billNo))
                           PopupMenuItem(value: 3, child: Text(Loc.t('Undo last return', 'آخری واپسی منسوخ کریں'))),
@@ -708,6 +712,16 @@ class _PurchaseHistoryBodyState extends State<_PurchaseHistoryBody> with Widgets
         sumRow(Loc.t('Total', 'کل'), _rs(r.total), bold: true, color: r.isReturned ? _p.red : _p.navy),
         if (r.isActive && r.paid > 0.009) sumRow(Loc.t('Paid', 'ادا شدہ'), _rs(r.paid)),
         if (r.isActive && r.due > 0.5) sumRow(Loc.t('Due', 'باقی'), _rs(r.due), bold: true, color: _p.red),
+        if (r.isActive) ...[
+          const SizedBox(height: 10),
+          // Supplier ka jo maal bill ke saath (poora) nahi aaya => "baad mein aayega" (sirf yaad dihani).
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            onPressed: () => PurchaseLaterMarkScreen.open(context, r.billNo),
+            icon: const Icon(Icons.schedule_outlined, size: 18),
+            label: Text(Loc.t('Goods coming later', 'مال بعد میں آئے گا')),
+          ),
+        ],
       ]),
     );
   }

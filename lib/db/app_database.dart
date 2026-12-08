@@ -21,7 +21,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 44;
+  static const _dbVersion = 45;
 
   Database? _db;
 
@@ -245,7 +245,8 @@ class AppDatabase {
         itemName TEXT NOT NULL DEFAULT '',
         retailRate REAL NOT NULL DEFAULT 0,
         wholesaleRate REAL NOT NULL DEFAULT 0,
-        shopkeeperRate REAL NOT NULL DEFAULT 0
+        shopkeeperRate REAL NOT NULL DEFAULT 0,
+        laterQty REAL NOT NULL DEFAULT 0
       )
     ''');
 
@@ -632,6 +633,11 @@ class AppDatabase {
     if (oldVersion < 44) {
       // v44: "Baad mein dena" — bill ki line ka wo hissa jo customer ko abhi nahi diya (line ki unit mein).
       await _addColumnIfMissing(db, 'sale_items', 'laterQty', 'REAL NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 45) {
+      // v45: "Baad mein aayega" — purchase bill ki line ka wo hissa jo supplier ne abhi nahi diya (line ki unit mein).
+      // Bill / supplier ka hisaab aur stock pehle jaisa; sirf yaad dihani (sale ka v44 jaisa).
+      await _addColumnIfMissing(db, 'purchase_items', 'laterQty', 'REAL NOT NULL DEFAULT 0');
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test
