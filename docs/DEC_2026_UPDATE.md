@@ -464,3 +464,16 @@ use badalne / mitane par supplier ka balance badalta tha magar bill ka `paid` na
 Ab `PaymentRepository._effectiveBill` us row ko usi bill ka maanta hai: raqam badle to bill ka `paid` bhi, mitaye to
 bhi, bill ke baaqi se ziada nahi, aur Recycle Bin restore bhi wahi bill wapas jorta hai.
 Test: `test/purchase_own_payment_test.dart` + `test/ledger_fuzz_test.dart`.
+
+## Shop Information + Setup wizard — ek hi jagah
+
+Pehle Settings mein "Shop Information" form aur alag "Shop setup wizard" dono naam / malik / phone poochte the.
+Ab sirf **Shop Setup** (wizard):
+* Qadam 1 "Aap ki dukaan": naam, malik, phone, pata + **Account aur udhaar**: payment account
+  (JazzCash / Raast / bank — bill PDF aur WhatsApp yaad-dahani ke neeche) aur default udhaar muddat.
+* Qadam 2 rang, qadam 3 extra hisse (pehle jaise).
+* Pehle se bani dukaan par "Save now" — sirf maloomat badalni ho to teeno qadam zaroori nahi.
+* Settings > SHOP & BILL > **Shop information**: dukaan ka naam + "Edit shop information" (yahi wizard),
+  Setup Guide aur "Show tips again". Purana form aur alag wizard card hata diye.
+* Settings ke wahi keys (`shop_name`, `shop_owner`, `shop_phone`, `shop_address`, `payment_info`,
+  `default_due_days`) — sync / bill / reminders par koi farq nahi.

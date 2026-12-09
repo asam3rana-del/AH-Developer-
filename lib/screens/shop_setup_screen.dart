@@ -3,13 +3,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db/user_repository.dart';
 import '../services/extra_tools.dart';
+import '../services/payment_info.dart';
 import '../theme/theme_manager.dart';
+import '../utils/due_days.dart';
 import '../utils/loc.dart';
 import '../widgets/app_ui.dart';
 import '../widgets/theme_scheme_picker.dart';
 
-/// NAYI DUKAAN KA SETUP (Dec 2026): pehli dafa Admin ke liye 3 aasan qadam — (1) dukaan ki maloomat (bill / receipt
-/// par), (2) rang (Light / Dark), (3) kaun se extra hisse chahiyein. Baad mein sab Settings se badal sakte hain.
+/// DUKAAN KI MALOOMAT + SETUP (Dec 2026) — ek hi jagah: (1) dukaan + account (naam, malik, phone, pata, payment
+/// account, udhaar muddat — bill / receipt / WhatsApp par), (2) rang, (3) extra hisse. Settings ka alag
+/// "Shop Information" form hata diya (dohra tha); Settings > Shop information yahi screen kholta hai.
 /// Dashboard khud ek dafa kholta hai jab dukaan ka naam khali ho (nayi install); Settings se dobara bhi.
 class ShopSetupScreen extends StatefulWidget {
   const ShopSetupScreen({super.key});
@@ -44,6 +47,9 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
   final _owner = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
+  final _payInfo = TextEditingController(); // JazzCash / Raast / bank — bill aur yaad-dahani ke neeche
+  final _dueDays = TextEditingController(); // default udhaar muddat (din, 0 = band)
+  bool _hadName = false; // pehle se dukaan bani hai => pehle qadam par hi "Save" (teeno qadam zaroori nahi)
   int _step = 0;
   bool _saving = false;
   String _mode = ThemeManager.mode.value;
@@ -57,6 +63,9 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
       _owner.text = (await _repo.getSetting('shop_owner')) ?? '';
       _phone.text = (await _repo.getSetting('shop_phone')) ?? '';
       _address.text = (await _repo.getSetting('shop_address')) ?? '';
+      _payInfo.text = await PaymentInfo.load();
+      _dueDays.text = parseShopDueDays(await _repo.getSetting(kDueDaysSetting)).toString();
+      _hadName = _name.text.trim().isNotEmpty;
       if (mounted) setState(() {});
     }();
   }
@@ -67,6 +76,8 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
     _owner.dispose();
     _phone.dispose();
     _address.dispose();
+    _payInfo.dispose();
+    _dueDays.dispose();
     super.dispose();
   }
 
@@ -78,6 +89,8 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
       await _repo.setSetting('shop_owner', _owner.text.trim());
       await _repo.setSetting('shop_phone', _phone.text.trim());
       await _repo.setSetting('shop_address', _address.text.trim());
+      await PaymentInfo.save(_payInfo.text);
+      await _repo.setSetting(kDueDaysSetting, parseShopDueDays(_dueDays.text).toString());
       for (final e in _tools.entries) {
         await ExtraTools.set(e.key, e.value);
       }
@@ -154,6 +167,16 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
               ),
             ]),
           ),
+          // Pehle se bani dukaan (Settings se khola): sirf maloomat badalni ho to yahin Save — rang / hisse wese hi.
+          if (_hadName && _step < 2)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: TextButton.icon(
+                onPressed: _saving || _name.text.trim().isEmpty ? null : _finish,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(Loc.t('Save now', 'ابھی محفوظ کریں')),
+              ),
+          ),
         ]),
       ),
     );
@@ -168,13 +191,23 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
         ]),
       );
 
-  Widget _field(TextEditingController c, String label, IconData icon, {TextInputType? type}) => Padding(
+  Widget _field(TextEditingController c, String label, IconData icon,
+          {TextInputType? type, int lines = 1, String? hint, String? helper}) =>
+      Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextField(
           controller: c,
-          keyboardType: type,
+          keyboardType: lines > 1 ? TextInputType.multiline : type,
+          minLines: lines,
+          maxLines: lines > 1 ? lines + 2 : 1,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: Icon(icon),
+            hintText: hint,
+            helperText: helper,
+            helperMaxLines: 3,
+          ),
         ),
       );
 
@@ -185,6 +218,19 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
         _field(_owner, Loc.t('Owner name', 'مالک کا نام'), Icons.person_outline),
         _field(_phone, Loc.t('Phone', 'فون'), Icons.phone_outlined, type: TextInputType.phone),
         _field(_address, Loc.t('Address / city', 'پتہ / شہر'), Icons.place_outlined),
+        const SizedBox(height: 4),
+        Text(Loc.t('Account & credit', 'اکاؤنٹ اور ادھار'),
+            style: TextStyle(fontWeight: FontWeight.bold, color: p.textDark)),
+        const SizedBox(height: 10),
+        _field(_payInfo, Loc.t('Payment account (JazzCash / Raast / bank)', 'ادائیگی اکاؤنٹ (جاز کیش / راست / بینک)'),
+            Icons.account_balance_wallet_outlined,
+            lines: 2,
+            hint: 'JazzCash / Raast ID: 03001234567\nAccount Title: Your Name',
+            helper: Loc.t('Printed at the bottom of customer bills (PDF) and added under WhatsApp reminders. Write the account name too.',
+                'کسٹمر بل (PDF) کے نیچے اور واٹس ایپ یاد دہانی میں لگے گا۔ اکاؤنٹ کا نام بھی لکھیں۔')),
+        _field(_dueDays, Loc.t('Default credit period (days, 0 = off)', 'ڈیفالٹ ادھار مدت (دن، 0 = بند)'),
+            Icons.event_outlined,
+            type: TextInputType.number),
       ]);
 
   Widget _themeStep(AppPalette p) {

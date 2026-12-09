@@ -14,7 +14,6 @@ import '../desktop/desktop_shell.dart' show showDesktopShortcuts;
 import '../models/misc_entities.dart';
 import '../services/credit_guard.dart';
 import '../services/demo_mode.dart';
-import '../services/payment_info.dart';
 import '../services/credit_override_policy.dart';
 import '../services/staff_auth.dart';
 import '../services/app_lock.dart';
@@ -25,7 +24,6 @@ import '../utils/escpos.dart';
 import '../services/session.dart';
 import '../services/dashboard_prefs.dart';
 import '../theme/theme_manager.dart';
-import '../utils/due_days.dart';
 import '../utils/loc.dart';
 import '../utils/stock_policy.dart';
 import '../utils/password_hasher.dart';
@@ -81,11 +79,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _set(VoidCallback fn) => setState(fn);
 
   final _repo = UserRepository.instance;
-  final _shopName = TextEditingController();
-  final _shopOwner = TextEditingController();
-  final _shopPhone = TextEditingController();
-  final _paymentInfo = TextEditingController(); // Raast / JazzCash / bank — reminders ke neeche
-  final _dueDays = TextEditingController(); // default udhaar muddat (din)
+  // Dukaan ki maloomat ab sirf Shop Setup wizard mein bharti hai (Dec 2026) — yahan sirf naam (test print / header).
+  String _shopName = '';
   final _newUsername = TextEditingController();
   final _newPassword = TextEditingController();
   String _loginMethod = 'password';
@@ -108,25 +103,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_shopName, _shopOwner, _shopPhone, _paymentInfo, _dueDays, _newUsername, _newPassword]) {
+    for (final c in [_newUsername, _newPassword]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<void> _load() async {
-    final shopName = await _repo.getSetting('shop_name') ?? '';
-    final shopOwner = await _repo.getSetting('shop_owner') ?? '';
-    final shopPhone = await _repo.getSetting('shop_phone') ?? '';
-    final paymentInfo = await PaymentInfo.load();
-    final dueDays = parseShopDueDays(await _repo.getSetting(kDueDaysSetting));
+    final shopName = (await _repo.getSetting('shop_name') ?? '').trim();
     if (!mounted) return; // screen band ho chuki => disposed controller na chhedo
-    _shopName.text = shopName;
-    _shopOwner.text = shopOwner;
-    _shopPhone.text = shopPhone;
-    _paymentInfo.text = paymentInfo;
-    _dueDays.text = dueDays.toString();
-    if (_shopName.text.trim().isNotEmpty) _headerShop = _shopName.text.trim();
+    _shopName = shopName;
+    _headerShop = shopName.isNotEmpty ? shopName : 'My Shop';
     final pr = await PrinterService.instance.selected();
     _printerName = pr?.name ?? '';
     _dots = await PrinterService.instance.dotsWidth();
@@ -140,16 +127,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _toast(String m) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
-
-  Future<void> _saveShop() async {
-    await _repo.setSetting('shop_name', _shopName.text.trim());
-    await _repo.setSetting('shop_owner', _shopOwner.text.trim());
-    await _repo.setSetting('shop_phone', _shopPhone.text.trim());
-    await PaymentInfo.save(_paymentInfo.text);
-    await _repo.setSetting(kDueDaysSetting, parseShopDueDays(_dueDays.text).toString());
-    if (_shopName.text.trim().isNotEmpty && mounted) setState(() => _headerShop = _shopName.text.trim());
-    _toast(Loc.t('Settings saved', 'سیٹنگز محفوظ ہو گئیں'));
   }
 
   // ------------------------------------------------------------------ Printer
@@ -257,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _testPrint() async {
     if (_testing) return;
     setState(() => _testing = true);
-    final err = await PrinterService.instance.testPrint(shopName: _shopName.text.trim().isEmpty ? 'My Shop' : _shopName.text.trim());
+    final err = await PrinterService.instance.testPrint(shopName: _shopName.isEmpty ? 'My Shop' : _shopName);
     if (!mounted) return;
     setState(() => _testing = false);
     _toast(err ?? Loc.t('Test print sent', 'ٹیسٹ پرنٹ بھیج دیا'));
@@ -266,7 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _testPrintText() async {
     if (_testing) return;
     setState(() => _testing = true);
-    final err = await PrinterService.instance.testPrintText(shopName: _shopName.text.trim());
+    final err = await PrinterService.instance.testPrintText(shopName: _shopName);
     if (!mounted) return;
     setState(() => _testing = false);
     _toast(err ?? Loc.t('Plain text test sent', 'سادہ ٹیکسٹ ٹیسٹ بھیج دیا'));
@@ -437,30 +414,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
         }),
         if (admin) _section('SHOP & BILL', 'دکان اور بل'),
         if (admin)
-          _card(Loc.t('Shop Information', 'دکان کی معلومات'), Icons.store, [
-            _tf(_shopName, Loc.t('Shop Name', 'دکان کا نام')),
-            _tf(_shopOwner, Loc.t('Owner Name', 'مالک کا نام')),
-            _tf(_shopPhone, Loc.t('Phone', 'فون')),
-            _tf(_dueDays, Loc.t('Default credit period (days, 0 = off)', 'ڈیفالٹ ادھار مدت (دن، 0 = بند)'), number: true),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: TextField(
-                controller: _paymentInfo,
-                minLines: 2,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  labelText: Loc.t('Payment details (bills & reminders)', 'ادائیگی کی تفصیل (بل اور یاد دہانی)'),
-                  hintText: 'JazzCash / Raast ID: 03001234567\nAccount Title: Your Name',
-                  helperText: Loc.t('Printed at the bottom of customer bills (PDF) and added under WhatsApp reminders. Write the account name too.',
-                      'کسٹمر بل (PDF) کے نیچے اور واٹس ایپ یاد دہانی میں لگے گا۔ اکاؤنٹ کا نام بھی لکھیں۔'),
-                  helperMaxLines: 3,
-                  filled: true,
-                  fillColor: ThemeManager.palette.fieldFill,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
+          // Ek hi jagah (Dec 2026): naam, malik, phone, pata, account / payment ki tafseel, udhaar muddat, rang aur
+          // extra hisse — sab Shop Setup wizard mein. Pehle yahan alag "Shop Information" form bhi tha (dohra).
+          _card(Loc.t('Shop information', 'دکان کی معلومات'), Icons.store, [
+            Text(_headerShop, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(Loc.t('Name, owner, phone, address, payment account, credit period, colours and extra sections',
+                'نام، مالک، فون، پتہ، ادائیگی اکاؤنٹ، ادھار مدت، رنگ اور اضافی حصے')),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const ShopSetupScreen()))
+                  .then((_) => _load()),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(Loc.t('EDIT SHOP INFORMATION', 'دکان کی معلومات بدلیں')),
             ),
-            FilledButton(onPressed: _saveShop, child: Text(Loc.t('SAVE SETTINGS', 'محفوظ کریں'))),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context)
@@ -469,7 +437,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               icon: const Icon(Icons.checklist_rtl),
               label: Text(Loc.t('SHOP SETUP GUIDE (new shop)', 'دکان سیٹ اپ گائیڈ (نئی دکان)')),
             ),
-          ], collapsible: true),
+            TextButton(
+              onPressed: () async {
+                await TipBanner.resetAll();
+                if (mounted) _toast(Loc.t('Tips will show again', 'ٹپس دوبارہ نظر آئیں گی'));
+              },
+              child: Text(Loc.t('Show tips again', 'ٹپس دوبارہ دکھائیں')),
+            ),
+          ]),
         if (admin)
           _card(Loc.t('Sale', 'سیل'), Icons.point_of_sale, [
             SwitchListTile(
@@ -697,24 +672,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             OutlinedButton(
               onPressed: () => _open(const RecycleBinScreen()),
               child: Text(Loc.t('OPEN RECYCLE BIN', 'ری سائیکل بن کھولیں')),
-            ),
-          ]),
-        if (admin)
-          _card(Loc.t('Shop setup wizard', 'دکان سیٹ اپ'), Icons.auto_awesome_outlined, [
-            Text(Loc.t('Shop details, look and extra sections in 3 easy steps',
-                'دکان کی معلومات، رنگ اور اضافی حصے — 3 آسان قدم')),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => _open(const ShopSetupScreen()),
-              child: Text(Loc.t('OPEN SETUP', 'سیٹ اپ کھولیں')),
-            ),
-            const SizedBox(height: 6),
-            TextButton(
-              onPressed: () async {
-                await TipBanner.resetAll();
-                if (mounted) _toast(Loc.t('Tips will show again', 'ٹپس دوبارہ نظر آئیں گی'));
-              },
-              child: Text(Loc.t('Show tips again', 'ٹپس دوبارہ دکھائیں')),
             ),
           ]),
         if (admin)

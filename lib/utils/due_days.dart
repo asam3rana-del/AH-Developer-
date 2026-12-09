@@ -2,7 +2,7 @@
 ///
 /// Pehle: customer par din set na ho to bill par koi date nahi lagti thi aur wo bill "date nahi" ban kar
 /// reminders mein kho jata tha. Ab: customer ki muddat > 0 ho to wahi, warna dukaan ki default muddat
-/// (Settings > Shop Information, default 7 din). 0 likhne par default band (purana tareeqa).
+/// (Settings > Shop information > Shop Setup, default 7 din). 0 likhne par default band (purana tareeqa).
 ///
 /// PURE functions — test/receivable_aging_test.dart.
 const String kDueDaysSetting = 'default_due_days';
