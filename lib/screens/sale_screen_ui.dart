@@ -91,9 +91,10 @@ extension _SaleUi on _SaleScreenState {
     );
   }
 
-  Widget _holdRecallCard(String label, IconData icon, VoidCallback onTap, {required bool left}) => Expanded(
+  /// [left]: true = pehla, false = aakhri, null = beech wala (Estimate).
+  Widget _holdRecallCard(String label, IconData icon, VoidCallback onTap, {bool? left}) => Expanded(
         child: Padding(
-          padding: EdgeInsets.only(left: left ? 0 : 6, right: left ? 6 : 0),
+          padding: EdgeInsets.only(left: left == true ? 0 : (left == null ? 3 : 6), right: left == false ? 0 : (left == null ? 3 : 6)),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
@@ -121,6 +122,7 @@ extension _SaleUi on _SaleScreenState {
           if (!_isEdit)
             Row(children: [
               _holdRecallCard(Loc.t('Hold', 'روکیں'), Icons.pause_circle_outline_rounded, _holdBill, left: true),
+              _holdRecallCard(Loc.t('Estimate', 'تخمینہ'), Icons.request_quote_outlined, _estimateAction),
               _holdRecallCard(Loc.t('Recall', 'واپس لائیں'), Icons.history_rounded, _openRecall, left: false),
             ]),
         ],
@@ -157,6 +159,7 @@ extension _SaleUi on _SaleScreenState {
       const Spacer(),
       if (!_isEdit) ...[
         btn(Icons.pause_circle_outline, Loc.t('Hold', 'روکیں'), _holdBill),
+        btn(Icons.request_quote_outlined, Loc.t('Estimate', 'تخمینہ'), _estimateAction),
         btn(Icons.restore, Loc.t('Recall', 'واپس لائیں'), _openRecall),
       ],
     ]);

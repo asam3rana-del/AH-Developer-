@@ -477,6 +477,7 @@ extension _SaleCart on _SaleScreenState {
       _isWholesale = false;
       _isShopkeeper = false;
       _editingIndex = null;
+      _fromEstimateId = null;
       _clearItemEntry();
     });
   }

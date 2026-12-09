@@ -477,3 +477,17 @@ Ab sirf **Shop Setup** (wizard):
   Setup Guide aur "Show tips again". Purana form aur alag wizard card hata diye.
 * Settings ke wahi keys (`shop_name`, `shop_owner`, `shop_phone`, `shop_address`, `payment_info`,
   `default_due_days`) — sync / bill / reminders par koi farq nahi.
+
+## ESTIMATE / Quotation (bill banwana, khareedari baad mein)
+
+Sale screen par **Hold · Estimate · Recall**:
+* Items daal kar **Estimate** => "Yeh bill tahmeena bana kar rakhein" => number (`EST-261209-1432`) ke saath save,
+  phir PDF / WhatsApp (upar "ESTIMATE", neeche "Yeh sirf tahmeena hai, bill nahi. Rate badal sakte hain").
+* Stock, khata, cash, reports — **kisi par asar nahi**.
+* Khali bill par Estimate => save kiye hue estimates ki list: PDF / WhatsApp, **Sale banayein**, hazf.
+* Sale banayein => wahi gahak, items, rate, discount Sale screen par; rate check karke aam tarah save.
+  Sale save hote hi woh estimate khud mit jata hai (Esc / clear karne par nahi mitta).
+* `held_bills` mein `EST…` id (Hold `HOLD…`, Purchase hold `PHOLD…` alag) — naya table / migration nahi.
+  Sirf isi device par (Hold jaisa), backup ke saath.
+* Code: `lib/db/estimate_repository.dart`, `lib/utils/estimate_slip.dart`, `lib/screens/estimates_screen.dart`,
+  `lib/screens/sale_screen_estimate.dart`. Test: `test/estimate_test.dart`.

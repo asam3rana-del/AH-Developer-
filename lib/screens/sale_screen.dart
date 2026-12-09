@@ -13,6 +13,12 @@ import '../db/for_whom_repository.dart';
 import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
+import '../db/estimate_repository.dart';
+import 'estimates_screen.dart';
+import '../utils/estimate_slip.dart';
+import '../utils/slip_pdf_data.dart' show slipMoney;
+import '../services/whatsapp_sender.dart' show loadShopHeader;
+import '../widgets/slip_share.dart' show shareSlip;
 import '../utils/slip_text.dart';
 import '../utils/bill_text.dart';
 import '../db/user_repository.dart';
@@ -28,6 +34,7 @@ import '../services/credit_override_policy.dart';
 import '../services/credit_risk.dart' show CreditRisk, loadCreditRiskByName;
 import '../desktop/desktop_back_button.dart';
 import '../desktop/desktop_prefs.dart';
+import '../services/error_log.dart';
 import '../services/session.dart';
 import '../utils/bill_doc.dart';
 import 'bill_preview_screen.dart';
@@ -57,6 +64,7 @@ import '../widgets/tip_banner.dart';
 part 'sale_screen_dialogs.dart';
 part 'sale_screen_ui.dart';
 part 'sale_screen_cart.dart';
+part 'sale_screen_estimate.dart';
 
 class SaleScreen extends StatefulWidget {
   /// null = new sale. An invoice number re-opens that SAVED bill for
@@ -114,6 +122,9 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
   double _lastMainPrice = 0.0;
 
   final List<SaleLine> _lines = [];
+
+  /// Estimate se laya gaya bill — sale save hote hi woh estimate mit jata hai (Esc / clear par nahi).
+  String? _fromEstimateId;
   bool _saving = false;
   // Synchronous re-entry guard: _saving only turns true AFTER the duplicate-check query, so a quick
   // double tap / F9 + click could start two saves. Set before the first await.
@@ -666,6 +677,15 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
       // Saved: the draft must go NOW (not after the debounce) or a kill in
       // the next second would bring the already-saved bill back.
       await _clearDraft();
+      final doneEstimate = _fromEstimateId;
+      if (doneEstimate != null) {
+        _fromEstimateId = null;
+        try {
+          await EstimateRepository.instance.delete(doneEstimate); // estimate ab sale ban chuka
+        } catch (e, st) {
+          ErrorLog.note('estimate delete after sale', e, st);
+        }
+      }
       _toast('Sale saved: $invoice$extraNote');
       final shownTotals = totals;
       _clearAll();
