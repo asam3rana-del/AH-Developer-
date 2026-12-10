@@ -91,10 +91,9 @@ extension _SaleUi on _SaleScreenState {
     );
   }
 
-  /// [left]: true = pehla, false = aakhri, null = beech wala (Estimate).
-  Widget _holdRecallCard(String label, IconData icon, VoidCallback onTap, {bool? left}) => Expanded(
+  Widget _holdRecallCard(String label, IconData icon, VoidCallback onTap, {required bool left}) => Expanded(
         child: Padding(
-          padding: EdgeInsets.only(left: left == true ? 0 : (left == null ? 3 : 6), right: left == false ? 0 : (left == null ? 3 : 6)),
+          padding: EdgeInsets.only(left: left ? 0 : 6, right: left ? 6 : 0),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
@@ -111,6 +110,33 @@ extension _SaleUi on _SaleScreenState {
         ),
       );
 
+  /// Estimate kabhi kabhi chahiye — is liye chhota gol button (Hold / Recall jitna bara nahi). Dabane par neeche
+  /// "Estimate" likha tooltip; kaam wahi (_estimateAction).
+  Widget _estimateMini() {
+    final pal = ThemeManager.palette;
+    return Tooltip(
+      message: Loc.t('Estimate (quotation)', 'تخمینہ (کوٹیشن)'),
+      child: Semantics(
+        button: true,
+        label: Loc.t('Estimate', 'تخمینہ'),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: _estimateAction,
+          child: Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: pal.cardWhite,
+              border: Border.all(color: pal.border),
+            ),
+            child: Icon(Icons.request_quote_outlined, size: 21, color: pal.textMuted),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildActionRow() {
     final wideScreen = MediaQuery.of(context).size.width >= 700;
     return Padding(
@@ -122,8 +148,9 @@ extension _SaleUi on _SaleScreenState {
           if (!_isEdit)
             Row(children: [
               _holdRecallCard(Loc.t('Hold', 'روکیں'), Icons.pause_circle_outline_rounded, _holdBill, left: true),
-              _holdRecallCard(Loc.t('Estimate', 'تخمینہ'), Icons.request_quote_outlined, _estimateAction),
               _holdRecallCard(Loc.t('Recall', 'واپس لائیں'), Icons.history_rounded, _openRecall, left: false),
+              const SizedBox(width: 8),
+              _estimateMini(),
             ]),
         ],
       ),
@@ -159,8 +186,8 @@ extension _SaleUi on _SaleScreenState {
       const Spacer(),
       if (!_isEdit) ...[
         btn(Icons.pause_circle_outline, Loc.t('Hold', 'روکیں'), _holdBill),
-        btn(Icons.request_quote_outlined, Loc.t('Estimate', 'تخمینہ'), _estimateAction),
         btn(Icons.restore, Loc.t('Recall', 'واپس لائیں'), _openRecall),
+        Padding(padding: const EdgeInsetsDirectional.only(start: 8, bottom: 14), child: _estimateMini()),
       ],
     ]);
   }
@@ -737,7 +764,7 @@ extension _SaleUi on _SaleScreenState {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              const Text('🧾', style: TextStyle(fontSize: 19)),
+              Icon(Icons.receipt_long_outlined, size: 21, color: AppBrand.ink),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

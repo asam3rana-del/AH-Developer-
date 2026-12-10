@@ -56,33 +56,99 @@ class PremiumCard extends StatelessWidget {
 /// Mirrors `badgeIcon()`: a small round colored gradient badge with an emoji
 /// / icon centered inside, with a soft shadow.
 /// Ultra premium: rangeen emoji ki jagah EK RANG ka saaf icon (sunehra / accent). Jo emoji map mein nahi, wo emoji hi.
-IconData? premiumIconFor(String emoji) => const <String, IconData>{
-      '📏': Icons.straighten_rounded,
-      '🧾': Icons.receipt_long_outlined,
-      '📦': Icons.inventory_2_outlined,
-      '💾': Icons.save_outlined,
-      '💵': Icons.payments_outlined,
-      '💰': Icons.account_balance_wallet_outlined,
-      '₨': Icons.currency_rupee_rounded,
-      '🔢': Icons.pin_outlined,
-      '✔': Icons.check_rounded,
-      '✓': Icons.check_rounded,
-      '✚': Icons.add_rounded,
-      '➕': Icons.add_rounded,
-      '➖': Icons.discount_outlined,
-      '🧺': Icons.shopping_basket_outlined,
-      '🤝': Icons.handshake_outlined,
-      '🛒': Icons.shopping_cart_outlined,
-      '🗑️': Icons.delete_outline_rounded,
-      '🗃️': Icons.inventory_outlined,
-      '🗂️': Icons.folder_outlined,
-      '🔹': Icons.label_outline_rounded,
-      '🔸': Icons.label_outline_rounded,
-      '🏷️': Icons.sell_outlined,
-      '🏪': Icons.storefront_outlined,
-      '⚡': Icons.bolt_rounded,
-      '⚠️': Icons.warning_amber_rounded,
-    }[emoji.trim()];
+IconData? premiumIconFor(String emoji) => _premiumIcons[_emojiKey(emoji)];
+
+/// '🗑️' aur '🗑' (variation selector ke saath / baghair) ek hi — har jagah ek jaisa icon.
+String _emojiKey(String e) => e.replaceAll('\uFE0F', '').trim();
+
+const _premiumIcons = <String, IconData>{
+  '📏': Icons.straighten_rounded,
+  '🧾': Icons.receipt_long_outlined,
+  '📦': Icons.inventory_2_outlined,
+  '💾': Icons.save_outlined,
+  '💵': Icons.payments_outlined,
+  '💰': Icons.account_balance_wallet_outlined,
+  '₨': Icons.currency_rupee_rounded,
+  '🔢': Icons.pin_outlined,
+  '✔': Icons.check_rounded,
+  '✓': Icons.check_rounded,
+  '✅': Icons.check_circle_outline_rounded,
+  '✚': Icons.add_rounded,
+  '➕': Icons.add_rounded,
+  '+': Icons.add_rounded,
+  '➖': Icons.discount_outlined,
+  '✕': Icons.close_rounded,
+  '🧺': Icons.shopping_basket_outlined,
+  '🤝': Icons.handshake_outlined,
+  '🛒': Icons.shopping_cart_outlined,
+  '🗑': Icons.delete_outline_rounded,
+  '🗃': Icons.inventory_outlined,
+  '🗂': Icons.folder_outlined,
+  '📂': Icons.folder_open_outlined,
+  '🔹': Icons.label_outline_rounded,
+  '🔸': Icons.label_outline_rounded,
+  '🏷': Icons.sell_outlined,
+  '🏪': Icons.storefront_outlined,
+  '⚡': Icons.bolt_rounded,
+  '⚠': Icons.warning_amber_rounded,
+  '📊': Icons.bar_chart_rounded,
+  '📈': Icons.trending_up_rounded,
+  '✏': Icons.edit_outlined,
+  '📅': Icons.calendar_month_outlined,
+  '🔍': Icons.search_rounded,
+  '📄': Icons.picture_as_pdf_outlined,
+  '🖨': Icons.print_outlined,
+  '🔗': Icons.share_outlined,
+  '🔑': Icons.key_outlined,
+  '🔒': Icons.lock_outline_rounded,
+  '📞': Icons.call_outlined,
+  '📋': Icons.content_paste_rounded,
+  '💳': Icons.credit_card_outlined,
+  '🎉': Icons.celebration_outlined,
+  '👤': Icons.person_outline_rounded,
+  '👥': Icons.groups_outlined,
+  '🏦': Icons.account_balance_outlined,
+  '📱': Icons.smartphone_outlined,
+  '💬': Icons.chat_outlined,
+  '🔔': Icons.notifications_none_rounded,
+  '⏰': Icons.alarm_outlined,
+};
+
+/// '📦 Full Backup' => (inventory icon, 'Full Backup'). Shuru mein pehchana hua emoji na ho => (null, poori likhai).
+(IconData?, String) splitEmojiLabel(String label) {
+  final t = label.trimLeft();
+  if (t.isEmpty) return (null, label);
+  final first = t.characters.first;
+  final icon = premiumIconFor(first);
+  if (icon == null) return (null, label);
+  return (icon, t.substring(first.length).trim());
+}
+
+/// Button / unwan ki likhai jo emoji se shuru ho: rangeen emoji ki jagah saaf, ek rang ka icon (HD, har phone par
+/// ek jaisa). Baqi likhai wese hi. Icon ka rang likhai jaisa (ya [iconColor]).
+class EmojiLabel extends StatelessWidget {
+  final String label;
+  final TextStyle? style;
+  final Color? iconColor;
+  final double? iconSize;
+  final TextAlign? textAlign;
+  final MainAxisAlignment alignment;
+
+  const EmojiLabel(this.label,
+      {super.key, this.style, this.iconColor, this.iconSize, this.textAlign, this.alignment = MainAxisAlignment.center});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, text) = splitEmojiLabel(label);
+    if (icon == null) return Text(label, style: style, textAlign: textAlign);
+    final eff = DefaultTextStyle.of(context).style.merge(style);
+    return Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: alignment, children: [
+      Icon(icon, size: iconSize ?? ((eff.fontSize ?? 14) + 4), color: iconColor ?? eff.color),
+      const SizedBox(width: 8),
+      Flexible(child: Text(text, style: style, textAlign: textAlign)),
+    ]);
+  }
+}
 
 /// Gol nishan: narm (halka rang + bareek kinara) daire mein accent rang ka icon — bhara rangeen gola nahi.
 class BadgeIcon extends StatelessWidget {

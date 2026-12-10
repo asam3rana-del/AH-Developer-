@@ -15,6 +15,7 @@ import '../backup/offsite_backup.dart';
 import '../services/session.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../widgets/premium_widgets.dart' show EmojiLabel;
 import '../widgets/role_guard.dart';
 import 'login_screen.dart';
 
@@ -470,7 +471,7 @@ class _BackupBodyState extends State<_BackupBody> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+          child: EmojiLabel(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
         ),
       );
 
@@ -488,7 +489,10 @@ class _BackupBodyState extends State<_BackupBody> {
               padding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            child: EmojiLabel(label,
+                alignment: MainAxisAlignment.start,
+                iconColor: _p.navyInk,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           ),
         ),
       );

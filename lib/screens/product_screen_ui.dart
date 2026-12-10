@@ -8,13 +8,20 @@ extension _ProductScreenUi on _ProductScreenState {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            isEditing
-                ? Loc.t('✏️  Editing: ${_editing!.name}', '✏️  ترمیم: ${_editing!.name}')
-                : Loc.t('✚  New Product', '✚  نیا پروڈکٹ'),
-            style: TextStyle(color: ThemeManager.palette.teal, fontSize: 14, fontWeight: FontWeight.bold),
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Row(children: [
+            Icon(isEditing ? Icons.edit_outlined : Icons.add_circle_outline_rounded,
+                size: 19, color: ThemeManager.palette.teal),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isEditing
+                    ? Loc.t('Editing: ${_editing!.name}', 'ترمیم: ${_editing!.name}')
+                    : Loc.t('New Product', 'نیا پروڈکٹ'),
+                style: TextStyle(color: ThemeManager.palette.teal, fontSize: 14, fontWeight: FontWeight.bold),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ]),
         ),
         if (isEditing) ...[
           GradientButton(
@@ -30,7 +37,7 @@ extension _ProductScreenUi on _ProductScreenState {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(color: ThemeManager.palette.textMuted, borderRadius: BorderRadius.circular(30)),
-              child: Text(Loc.t('✕  Cancel Edit', '✕  ترمیم منسوخ'), style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+              child: EmojiLabel(Loc.t('✕  Cancel Edit', '✕  ترمیم منسوخ'), style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -142,7 +149,7 @@ extension _ProductScreenUi on _ProductScreenState {
                 onTap: () => _promptAddCategory(categories),
                 child: Padding(
                   padding: EdgeInsets.all(4),
-                  child: Text(Loc.t('✚  Add New Category', '✚  نئی کیٹیگری'), style: TextStyle(color: ThemeManager.palette.teal, fontSize: 12.5, fontWeight: FontWeight.bold)),
+                  child: EmojiLabel(Loc.t('✚  Add New Category', '✚  نئی کیٹیگری'), alignment: MainAxisAlignment.start, style: TextStyle(color: ThemeManager.palette.teal, fontSize: 12.5, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -295,7 +302,10 @@ extension _ProductScreenUi on _ProductScreenState {
           ),
           child: Row(
             children: [
-              const Text('🔍  '),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Icon(Icons.search_rounded, size: 20, color: ThemeManager.palette.textMuted),
+              ),
               Expanded(
                 child: TextField(
                   controller: _searchCtrl,
@@ -316,7 +326,7 @@ extension _ProductScreenUi on _ProductScreenState {
                   }),
                   child: Padding(
                     padding: EdgeInsets.all(8),
-                    child: Text('✕', style: TextStyle(color: ThemeManager.palette.textMuted, fontWeight: FontWeight.bold)),
+                    child: Icon(Icons.close_rounded, size: 18, color: ThemeManager.palette.textMuted),
                   ),
                 ),
             ],
@@ -338,7 +348,7 @@ extension _ProductScreenUi on _ProductScreenState {
                 ),
                 child: Column(
                   children: [
-                    Text('🔍', style: TextStyle(fontSize: 26)),
+                    Icon(Icons.search_off_rounded, size: 34, color: ThemeManager.palette.textMuted),
                     SizedBox(height: 10),
                     Text(Loc.t('No matching products', 'کوئی مماثل پروڈکٹ نہیں ملی'), style: TextStyle(color: ThemeManager.palette.textMuted, fontSize: 12.5)),
                   ],

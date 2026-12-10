@@ -83,7 +83,9 @@ extension _PurchaseUi on _PurchaseScreenState {
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Text(glyph, style: TextStyle(color: AppBrand.onFill(color), fontWeight: FontWeight.bold, fontSize: size * 0.55, height: 1.0)),
+              child: premiumIconFor(glyph) != null
+                  ? Icon(premiumIconFor(glyph), size: size * 0.56, color: AppBrand.onFill(color))
+                  : Text(glyph, style: TextStyle(color: AppBrand.onFill(color), fontWeight: FontWeight.bold, fontSize: size * 0.55, height: 1.0)),
             ),
           ),
         ),
@@ -296,7 +298,8 @@ extension _PurchaseUi on _PurchaseScreenState {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('📅  ', style: TextStyle(fontSize: 12.5)),
+                Icon(Icons.calendar_month_outlined, size: 16, color: _kBlueText),
+                const SizedBox(width: 6),
                 Text(DateFormat('dd/MM/yyyy').format(_purchaseDate),
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: ThemeManager.palette.textDark)),
                 Text('  ›', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: _kBlueText)),
@@ -591,8 +594,9 @@ extension _PurchaseUi on _PurchaseScreenState {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
+            child: EmojiLabel(
               editing ? '✏️  ${Loc.t('Edit Line', 'لائن میں ترمیم')}' : '➕  ${Loc.t('Add Item', 'آئٹم شامل کریں')}',
+              alignment: MainAxisAlignment.start,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _kBlueText),
             ),
           ),

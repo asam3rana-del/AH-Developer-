@@ -491,3 +491,18 @@ Sale screen par **Hold · Estimate · Recall**:
   Sirf isi device par (Hold jaisa), backup ke saath.
 * Code: `lib/db/estimate_repository.dart`, `lib/utils/estimate_slip.dart`, `lib/screens/estimates_screen.dart`,
   `lib/screens/sale_screen_estimate.dart`. Test: `test/estimate_test.dart`.
+
+## Sajawat (HD) — Dec 10
+
+* **Estimate** ka button chhota: Hold / Recall bare dabbe, Estimate un ke baad chhota gol icon (tooltip "Estimate").
+* **Emoji => saaf icon**: rangeen emoji (har phone par alag, dhundle) ki jagah ek rang ke Material icon —
+  `premiumIconFor` map poora (📊 ✏️ + 📅 🔍 📄 🖨️ 🔗 🔑 📂 …, variation selector ke saath / baghair ek hi),
+  `EmojiLabel` widget ("📦 Full Backup" => icon + likhai). Backup screen ke sab button, Product / Purchase ke unwan,
+  search, purchase ke gol button, sale ki bill-items patti.
+* **Poori app (theme)**:
+  - Raqam ke hindse barabar chaurai (tabular) — list / bill / report mein column seedhe.
+  - Screen badalne par narm fade (Android / PC), iPhone par iPhone wala.
+  - Light mein card ka bohat halka saya (gehrai); Dark mein sirf border.
+  - Tareekh / waqt chunne ka dabba (23 jagah) dukaan ke rang mein: header patti + chamakti dhaat, chuna din sunehra.
+  - Segmented button, expansion tile, menu, badge — sab ek hi premium andaaz.
+* Hisaab, bill, khata ke number par koi asar nahi.

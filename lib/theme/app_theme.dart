@@ -1,3 +1,5 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 
 import 'theme_manager.dart';
@@ -58,15 +60,34 @@ class AppTheme {
       visualDensity: VisualDensity.standard,
     );
 
-    final text = base.textTheme.apply(bodyColor: p.textDark, displayColor: p.textDark).copyWith(
-          titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: p.textDark),
-          titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: p.textDark),
-          titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.textDark),
-          labelLarge: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+    // HD hindse (Dec 2026): har raqam barabar chaurai ki (tabular) — Rs 1,111 aur Rs 8,888 ek seedh mein, list /
+    // bill / report mein column saaf. Har likhai DefaultTextStyle se ye le leti hai (apna style dene wali bhi).
+    const nums = [FontFeature.tabularFigures()];
+    TextStyle? tab(TextStyle? t) => t?.copyWith(fontFeatures: nums);
+    final applied = base.textTheme.apply(bodyColor: p.textDark, displayColor: p.textDark);
+    final text = applied.copyWith(
+          bodyLarge: tab(applied.bodyLarge),
+          bodyMedium: tab(applied.bodyMedium),
+          bodySmall: tab(applied.bodySmall?.copyWith(color: p.textMuted)),
+          titleLarge: tab(base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: p.textDark, letterSpacing: 0.1)),
+          titleMedium: tab(base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: p.textDark)),
+          titleSmall: tab(base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.textDark)),
+          labelLarge: tab(base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+          headlineSmall: tab(applied.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          headlineMedium: tab(applied.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
         );
 
     return base.copyWith(
       textTheme: text,
+
+      // Screen badalna: narm fade + halki slide (Android / PC), iPhone par iPhone wala — "sasta jhatka" nahi.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      }),
 
       // Premium: app bar zameen jaisa gehra, icon sunehre, neeche bareek lakeer — doosri themes waisi hi.
       appBarTheme: p.premium
@@ -84,10 +105,12 @@ class AppTheme {
           : null,
 
       // Cards: safed, halka border, gol konay — shadow nahi (saaf "flat premium").
+      // + Light mein bohat halka saya (card zameen se upar uthta lage — HD gehrai); Dark mein saya nahi dikhta, border kaafi.
       cardTheme: CardThemeData(
         color: p.cardWhite,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: dark ? 0 : 1.2,
+        shadowColor: p.navy.withValues(alpha: 0.10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.border)),
       ),
 
@@ -189,6 +212,55 @@ class AppTheme {
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.teal : null),
       ),
+      // Tareekh chunna (23 jagah): upar header patti dukaan ke rang mein + chamakti dhaat — baqi app jaisa premium.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: p.cardWhite,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: p.navy,
+        headerForegroundColor: p.headerAccent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        dayStyle: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: nums),
+        todayForegroundColor: WidgetStatePropertyAll(p.navyInk),
+        todayBorder: BorderSide(color: p.accent, width: 1.5),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? fillBg : null),
+        dayForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? fillFg : null),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? fillBg : null),
+        yearForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? fillFg : null),
+        rangeSelectionBackgroundColor: p.accentSoft,
+        confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.navyInk, textStyle: btnText),
+        cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.textMuted, textStyle: btnText),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: p.cardWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        dialHandColor: fillBg,
+        hourMinuteShape: RoundedRectangleBorder(borderRadius: r14),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(shape12),
+          side: WidgetStatePropertyAll(BorderSide(color: p.border)),
+          textStyle: const WidgetStatePropertyAll(btnText),
+          backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.accentSoft : p.cardWhite),
+          foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.navyInk : p.textMuted),
+          iconColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.accent : p.textMuted),
+        ),
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        shape: const RoundedRectangleBorder(side: BorderSide.none),
+        collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
+        iconColor: p.accent,
+        collapsedIconColor: p.textMuted,
+        textColor: p.textDark,
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(p.cardWhite),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: r14, side: BorderSide(color: p.border))),
+        ),
+      ),
+      badgeTheme: BadgeThemeData(backgroundColor: p.red, textColor: Colors.white),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: p.teal, linearTrackColor: p.border),
       dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
       tabBarTheme: TabBarThemeData(
