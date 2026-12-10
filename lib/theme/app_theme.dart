@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 
 import 'theme_manager.dart';
@@ -80,13 +78,13 @@ class AppTheme {
     return base.copyWith(
       textTheme: text,
 
-      // Screen badalna: narm fade + halki slide (Android / PC), iPhone par iPhone wala — "sasta jhatka" nahi.
+      // Screen badalna: har jagah narm fade + halki slide — "sasta jhatka" nahi.
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
         TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
         TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
         TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
       }),
 
       // Premium: app bar zameen jaisa gehra, icon sunehre, neeche bareek lakeer — doosri themes waisi hi.
