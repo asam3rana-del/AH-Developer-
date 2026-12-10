@@ -40,8 +40,12 @@ class SyncQueueHelper {
     'books_closed_until', // Din band (BooksLock) — sab devices par ek hi had
   };
 
-  /// Sync hone wali app_settings key? (fixed whitelist).
-  static bool isSyncedAppSettingKey(String key) => syncedAppSettingKeys.contains(key);
+  /// Har customer order apni alag key (`customer_order:<deviceTag>-<millis>`) — dekhein models/customer_order.dart.
+  static const String customerOrderKeyPrefix = 'customer_order:';
+
+  /// Sync hone wali app_settings key? (fixed whitelist + customer orders).
+  static bool isSyncedAppSettingKey(String key) =>
+      syncedAppSettingKeys.contains(key) || (key.startsWith(customerOrderKeyPrefix) && key.length > customerOrderKeyPrefix.length);
 
   // ------------------------------------------------------------------ ids
 
@@ -1182,6 +1186,9 @@ class SyncQueueHelper {
       for (final key in syncedAppSettingKeys) {
         final v = await _row(txn, 'app_settings', 'key', key);
         if (v != null) await enqueueAppSetting(txn, key, _s(v['value']));
+      }
+      for (final v in await txn.query('app_settings', where: "key LIKE '$customerOrderKeyPrefix%'")) {
+        await enqueueAppSetting(txn, v['key'] as String, _s(v['value']));
       }
       for (final r in await txn.query('cash_register')) {
         await enqueueCashRegister(txn, r['date'] as String);

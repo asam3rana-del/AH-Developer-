@@ -110,12 +110,12 @@ extension _SaleUi on _SaleScreenState {
         ),
       );
 
-  /// Estimate kabhi kabhi chahiye — is liye chhota gol button (Hold / Recall jitna bara nahi). Dabane par neeche
-  /// "Estimate" likha tooltip; kaam wahi (_estimateAction).
+  /// Estimate / Order kabhi kabhi chahiye — is liye chhota gol button (Hold / Recall jitna bara nahi). Menu:
+  /// estimate, order + advance, estimates ki list, dene baqi orders (_estimateAction).
   Widget _estimateMini() {
     final pal = ThemeManager.palette;
     return Tooltip(
-      message: Loc.t('Estimate (quotation)', 'تخمینہ (کوٹیشن)'),
+      message: Loc.t('Estimate / Order + advance', 'تخمینہ / آرڈر + ایڈوانس'),
       child: Semantics(
         button: true,
         label: Loc.t('Estimate', 'تخمینہ'),

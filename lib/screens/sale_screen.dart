@@ -14,6 +14,9 @@ import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
 import '../db/sale_repository.dart';
 import '../db/estimate_repository.dart';
+import '../db/customer_order_repository.dart';
+import '../models/customer_order.dart';
+import 'customer_orders_screen.dart';
 import 'estimates_screen.dart';
 import '../utils/estimate_slip.dart';
 import '../utils/slip_pdf_data.dart' show slipMoney;
@@ -125,6 +128,9 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
 
   /// Estimate se laya gaya bill — sale save hote hi woh estimate mit jata hai (Esc / clear par nahi).
   String? _fromEstimateId;
+
+  /// Order (advance wala) se laya gaya bill — sale save hote hi order "delivered" (invoice ke saath).
+  String? _fromOrderId;
   bool _saving = false;
   // Synchronous re-entry guard: _saving only turns true AFTER the duplicate-check query, so a quick
   // double tap / F9 + click could start two saves. Set before the first await.
@@ -684,6 +690,15 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
           await EstimateRepository.instance.delete(doneEstimate); // estimate ab sale ban chuka
         } catch (e, st) {
           ErrorLog.note('estimate delete after sale', e, st);
+        }
+      }
+      final doneOrder = _fromOrderId;
+      if (doneOrder != null) {
+        _fromOrderId = null;
+        try {
+          await CustomerOrderRepository.instance.markDelivered(doneOrder, invoice); // order poora
+        } catch (e, st) {
+          ErrorLog.note('order delivered after sale', e, st);
         }
       }
       _toast('Sale saved: $invoice$extraNote');

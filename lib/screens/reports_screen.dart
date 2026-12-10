@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../db/reports_repository.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import 'customer_orders_screen.dart';
 import 'daily_report_screen.dart';
 import 'balance_sheet_screen.dart';
 import 'expiry_report_screen.dart';
@@ -150,6 +151,10 @@ class _ReportsBodyState extends State<_ReportsBody> {
                 (Icons.shopping_bag_outlined, Loc.t('Purchase History', 'خریداری کی تاریخ'),
                     Loc.t('All purchase bills', 'تمام خریداری بل'), p.flatCoralFg,
                     () => _open(const HistoryScreen(mode: HistoryMode.purchases))),
+              if (_can('sale_history'))
+                (Icons.local_shipping_outlined, Loc.t('Orders', 'آرڈرز'),
+                    Loc.t('Advance orders to deliver', 'ایڈوانس والے آرڈر، دینے باقی'), p.flatAmberFg,
+                    () => _open(const CustomerOrdersScreen())),
               if (_anyOf(const ['sale_history', 'purchase_history']))
                 (Icons.assignment_return_outlined, Loc.t('Returns', 'واپسی'),
                     Loc.t('Sale & purchase returns, item-wise', 'سیل اور خریداری واپسی، آئٹم وار'), p.flatPinkFg,

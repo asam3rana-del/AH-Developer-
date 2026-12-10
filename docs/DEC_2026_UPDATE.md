@@ -506,3 +506,22 @@ Sale screen par **Hold · Estimate · Recall**:
   - Tareekh / waqt chunne ka dabba (23 jagah) dukaan ke rang mein: header patti + chamakti dhaat, chuna din sunehra.
   - Segmented button, expansion tile, menu, badge — sab ek hi premium andaaz.
 * Hisaab, bill, khata ke number par koi asar nahi.
+
+## ORDER + ADVANCE (saman ka order, advance pehle, saman baad mein)
+
+Sale screen ka chhota gol button (Estimate / Order) => menu:
+* **Order + advance lein** (bill par items + customer): advance raqam, Cash / Bank, saman ki tareekh, WhatsApp fone,
+  note => order save + raseed (PDF: kul, advance mila, baqi).
+* **Dene baqi orders**: list (Reports > Orders bhi) — khule / diye / cancel; tareekh guzar jaye to laal.
+  "Saman dein" => Sale screen par wahi bill; Paid mein sirf ABHI mila paisa; save => order "delivered" (invoice).
+* Cancel: "advance wapas kiya" (Admin) => advance payment hazf (Recycle Bin); warna advance khata mein jama.
+
+Hisaab: advance = customer ki **aam payment** (khata, cash, sync, recycle bin — sab pehle jaisa). Naya paisa-hisaab
+nahi, is liye khata hamesha sahi: order 5,000, advance 2,000 => khata -2,000; saman par 5,000 ki udhaar sale =>
+khata 3,000.
+
+Sync: har order `app_settings` key `customer_order:<deviceTag>-<millis>` (whitelist mein prefix). Firestore rules /
+DB version mein koi tabdeeli nahi. Order kabhi hazf nahi hota, sirf status.
+Code: `models/customer_order.dart`, `db/customer_order_repository.dart`, `screens/customer_orders_screen.dart`,
+`screens/sale_screen_estimate.dart` (_SaleOrder), `utils/estimate_slip.dart` (orderSlipData).
+Test: `test/customer_order_test.dart`.

@@ -135,6 +135,7 @@ String slipAutoFileName(SlipPdfData d, {DateTime? day, String ref = ''}) {
     'SALE BILL': 'Sale-Bill',
     'PURCHASE BILL': 'Purchase-Bill',
     'ESTIMATE': 'Estimate',
+    'ORDER': 'Order',
   };
   var kind = kinds[d.title] ?? 'Slip';
   if (ref.trim().isNotEmpty) kind = '$kind-${ref.trim()}';
