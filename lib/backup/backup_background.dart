@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../services/bill_reminder_service.dart';
 import '../services/due_alert_service.dart';
+import '../services/order_alert_service.dart';
 import '../services/return_alert_service.dart';
 import 'backup_scheduler.dart';
 import 'offsite_backup.dart';
@@ -71,6 +72,8 @@ void backupCallbackDispatcher() {
       await BillReminderService.checkAndNotify();
       // Amanat / Loan: wapsi ki tarikh aa gayi ho to ek notification.
       await ReturnAlertService.checkAndNotify();
+      // Orders: aaj dene wale / late — subah ek notification.
+      await OrderAlertService.checkAndNotify();
       return true;
     } catch (e, st) {
       ErrorLog.note('background (backup / reminders)', e, st);

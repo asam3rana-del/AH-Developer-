@@ -67,11 +67,6 @@ class CustomerOrder {
   /// Saman par baqi (advance ke baad) — kabhi minus nahi.
   double get remaining => math.max(0.0, total - advance);
 
-  /// Tay tareekh guzar gayi aur abhi khula.
-  bool isLate(DateTime now) =>
-      isOpen && deliveryDate > 0 && DateTime.fromMillisecondsSinceEpoch(deliveryDate).isBefore(
-          DateTime(now.year, now.month, now.day));
-
   CustomerOrder copyWith({String? status, String? saleInvoice, int? updatedAt}) => CustomerOrder(
         id: id,
         createdAt: createdAt,
@@ -161,4 +156,25 @@ List<CustomerOrder> sortOrders(Iterable<CustomerOrder> list) {
       }
       return b.createdAt.compareTo(a.createdAt);
     });
+}
+
+// ---------------------------------------------------------------- yaad-dahani (alert)
+
+/// PURE: calendar din ka farq (ghante nahi) — raat 11 baje bhi "kal" kal hi hai.
+int orderDaysFromToday(CustomerOrder o, DateTime now) {
+  final d = DateTime.fromMillisecondsSinceEpoch(o.deliveryDate);
+  final a = DateTime.utc(d.year, d.month, d.day);
+  final b = DateTime.utc(now.year, now.month, now.day);
+  return a.difference(b).inDays;
+}
+
+/// Alert (user ki farmaish: sirf "is din dena hai"): khule orders jin ki tareekh AAJ hai. Tareekh guzar gayi aur
+/// abhi diya nahi => wo bhi aaj ki list mein (alag "late" nahi — warna bhool jata). Tareekh na ho => alert nahi.
+List<CustomerOrder> ordersDueToday(Iterable<CustomerOrder> all, DateTime now) => sortOrders(
+    all.where((o) => o.isOpen && o.deliveryDate > 0 && orderDaysFromToday(o, now) <= 0));
+
+/// Notification ki likhai: "Ali, Bilal, Chand +2".
+String orderAlertBody(List<CustomerOrder> due, {int maxNames = 4}) {
+  final shown = due.take(maxNames).map((o) => o.customerName).join(', ');
+  return due.length > maxNames ? '$shown +${due.length - maxNames}' : shown;
 }

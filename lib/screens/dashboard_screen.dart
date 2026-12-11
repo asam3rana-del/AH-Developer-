@@ -57,6 +57,9 @@ import '../db/party_repository.dart';
 import '../widgets/app_ui.dart';
 import '../db/purchase_later_repository.dart';
 import 'purchase_later_screen.dart';
+import '../db/customer_order_repository.dart';
+import '../models/customer_order.dart';
+import 'customer_orders_screen.dart';
 import '../app_info.dart';
 import '../db/db_health.dart';
 import 'shop_setup_screen.dart';
@@ -130,6 +133,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _lowStock = 0;
   int _laterCount = 0; // "Baad mein dena" — customers ka abhi na diya maal (lines)
   int _laterInCount = 0; // "Baad mein aayega" — suppliers se abhi na mila maal (lines)
+  List<CustomerOrder> _ordersToday = const []; // advance wale orders jo AAJ dene hain
   List<String>? _dbProblems; // Database ki sehat (quick_check) — kharabi ho to laal patti
   Timer? _healthTimer;
   int _drift = 0; // Admin: kitni parties ka stored balance ledger se farq (0 = sab theek)
@@ -278,6 +282,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final fLow = soft(repo.lowStockCount);
     final fLater = soft(() => LaterGoodsRepository.instance.pendingCount());
     final fLaterIn = soft(() => PurchaseLaterRepository.instance.pendingCount());
+    final fOrders = soft(() async => ordersDueToday(await CustomerOrderRepository.instance.all(), DateTime.now()));
     // Hisaab ka roz ka check (sirf Admin): isi daur ka ledger — alag mehnat nahi. Sirf ginti, kuch nahi likhta.
     final fDrift = Session.isAdmin
         ? soft(() async {
@@ -295,6 +300,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final low = await fLow;
     final later = await fLater;
     final laterIn = await fLaterIn;
+    final orders = await fOrders;
     final drift = await fDrift;
     if (!mounted) return;
     setState(() {
@@ -302,6 +308,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (low != null) _lowStock = low;
       if (later != null) _laterCount = later;
       if (laterIn != null) _laterInCount = laterIn;
+      if (orders != null) _ordersToday = orders;
       if (drift != null) _drift = drift;
       if (party != null) {
         _toGet = party.toGet;

@@ -11,6 +11,7 @@ import '../db/due_followup_repository.dart';
 import '../models/collection_autopilot.dart';
 import '../screens/collection_hub_screen.dart';
 import '../screens/amanat_loan_screen.dart';
+import '../screens/customer_orders_screen.dart';
 import '../screens/utility_bills_screen.dart';
 import 'app_lock.dart';
 
@@ -72,7 +73,13 @@ class DueAlertService {
       WidgetsBinding.instance.addPostFrameCallback((_) => OffsiteBackup.shareLatest());
       return;
     }
-    if (payload != _payload && payload != queuePayload && payload != billsPayload && payload != returnPayload) return;
+    if (payload != _payload &&
+        payload != queuePayload &&
+        payload != billsPayload &&
+        payload != returnPayload &&
+        payload != ordersPayload) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppLock.navigatorKey.currentState?.push(MaterialPageRoute(
         builder: (_) => payload == queuePayload
@@ -81,7 +88,9 @@ class DueAlertService {
             ? const UtilityBillsScreen()
             : payload == returnPayload
                 ? const AmanatLoanScreen()
-                : const CollectionHubScreen(initialTab: 1),
+                : payload == ordersPayload
+                    ? const CustomerOrdersScreen()
+                    : const CollectionHubScreen(initialTab: 1),
       ));
     });
   }
@@ -91,6 +100,9 @@ class DueAlertService {
 
   /// Amanat / Loan wapsi notification ka payload (tap par Amanat / Loan screen khulti hai).
   static const returnPayload = 'amanat_loan';
+
+  /// Orders (aaj / late) notification ka payload — tap par Orders screen.
+  static const ordersPayload = 'customer_orders';
 
   static String _dateKey(DateTime t) =>
       '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';

@@ -525,3 +525,12 @@ DB version mein koi tabdeeli nahi. Order kabhi hazf nahi hota, sirf status.
 Code: `models/customer_order.dart`, `db/customer_order_repository.dart`, `screens/customer_orders_screen.dart`,
 `screens/sale_screen_estimate.dart` (_SaleOrder), `utils/estimate_slip.dart` (orderSlipData).
 Test: `test/customer_order_test.dart`.
+
+## Orders ka ALERT (kis din dena hai)
+
+User ki farmaish: sirf ek alert — "aaj ye order dene hain". Late / kal alag nahi.
+* **Dashboard patti**: "Aaj order dene hain: 2" + naam. Tap => Orders.
+* **Phone notification** (Android, subah 9 ke baad din mein ek dafa, app band ho tab bhi):
+  "2 orders to deliver today" — "Ali, Bilal". Tap => Orders. Due alert ka on/off isi par bhi.
+* Tareekh guzar gayi aur abhi nahi diya => wo bhi "aaj" mein (warna bhool jata). Tareekh na ho => alert nahi.
+* Code: `ordersDueToday`, `orderAlertBody` (models/customer_order.dart), `services/order_alert_service.dart`.

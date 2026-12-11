@@ -20,6 +20,7 @@ import 'services/dashboard_prefs.dart';
 import 'services/demo_mode.dart';
 import 'services/bill_reminder_service.dart';
 import 'services/due_alert_service.dart';
+import 'services/order_alert_service.dart';
 import 'services/return_alert_service.dart';
 import 'services/session.dart';
 import 'sync/branch_config_store.dart';
@@ -85,6 +86,7 @@ void main() async {
     unawaited(DueAlertService.checkAndNotify());
     unawaited(BillReminderService.checkAndNotify());
     unawaited(ReturnAlertService.checkAndNotify());
+    unawaited(OrderAlertService.checkAndNotify());
     unawaited(OffsiteBackup.checkAndNotify());
   } catch (_) {}
   runApp(const AhDeveloperApp());

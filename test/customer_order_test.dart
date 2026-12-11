@@ -156,4 +156,21 @@ void main() {
     expect(d.blocks.single.lines.last.value, 'Rs 3,000');
     expect(orderText(o), contains('Advance received: Rs 2,000'));
   });
+
+  test('alert: sirf aaj dene wale (guzri tareekh wale bhi), naam ki likhai', () {
+    final now = DateTime(2026, 12, 11, 23, 30);
+    CustomerOrder o(String name, DateTime? d, {String status = CustomerOrder.open}) => CustomerOrder(
+        id: name, createdAt: 1, updatedAt: 1, customerName: name, draft: draft(),
+        deliveryDate: d?.millisecondsSinceEpoch ?? 0, status: status);
+    final due = ordersDueToday([
+      o('Ali', DateTime(2026, 12, 9)), // guzar gayi, abhi nahi diya => aaj
+      o('Bilal', DateTime(2026, 12, 11, 8)), // aaj
+      o('Chand', DateTime(2026, 12, 12)), // kal => nahi
+      o('Esa', null), // tareekh nahi => nahi
+      o('Faiz', DateTime(2026, 12, 11), status: CustomerOrder.delivered), // de diya => nahi
+    ], now);
+    expect(due.map((x) => x.customerName), ['Ali', 'Bilal']);
+    expect(orderAlertBody(due), 'Ali, Bilal');
+    expect(orderAlertBody([for (var i = 0; i < 6; i++) o('C$i', DateTime(2026, 12, 11))]), 'C0, C1, C2, C3 +2');
+  });
 }

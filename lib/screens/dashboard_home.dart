@@ -48,6 +48,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 14),
               _wasooliStrip(p),
             ],
+            if (_ordersToday.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _ordersStrip(p),
+            ],
             if (_laterCount > 0) ...[
               const SizedBox(height: 10),
               _laterStrip(p),
@@ -586,6 +590,36 @@ extension _DashboardHome on _DashboardScreenState {
           ),
         ),
       );
+
+  /// Advance wale orders jo AAJ dene hain — "kis ka order kis din" bhoolein nahi. Tap => Orders.
+  Widget _ordersStrip(AppPalette p) {
+    final n = _ordersToday.length;
+    final names = orderAlertBody(_ordersToday, maxNames: 3);
+    return Material(
+      color: AppTone.warn.bg,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _push(const CustomerOrdersScreen()),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          child: Row(children: [
+            Icon(Icons.local_shipping_outlined, color: AppTone.warn.fg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(Loc.t('Orders to deliver today: $n', 'آج آرڈر دینے ہیں: $n'),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTone.warn.fg)),
+                Text(names,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppTone.warn.fg)),
+              ]),
+            ),
+            Icon(Icons.chevron_right, color: AppTone.warn.fg),
+          ]),
+        ),
+      ),
+    );
+  }
 
   /// Suppliers se abhi na mila maal ("Baad mein aayega") — tap => list.
   Widget _laterInStrip(AppPalette p) => Material(

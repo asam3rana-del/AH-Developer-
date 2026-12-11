@@ -180,7 +180,6 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
   }
 
   Widget _card(AppPalette p, CustomerOrder o) {
-    final late = o.isLate(DateTime.now());
     Widget money(String label, double v, {Color? color, bool bold = false}) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(fontSize: AppText.caption, color: p.textMuted)),
@@ -197,7 +196,7 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
       decoration: BoxDecoration(
         color: p.cardWhite,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: late ? p.red : p.border, width: late ? 1.5 : 1),
+        border: Border.all(color: p.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -211,15 +210,15 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: late ? AppTone.bad.bg : p.accentSoft,
+                color: p.accentSoft,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.event_outlined, size: 14, color: late ? AppTone.bad.fg : p.navyInk),
+                Icon(Icons.event_outlined, size: 14, color: p.navyInk),
                 const SizedBox(width: 4),
                 Text(DateFormat('dd MMM').format(DateTime.fromMillisecondsSinceEpoch(o.deliveryDate)),
                     style: TextStyle(
-                        fontSize: AppText.small, fontWeight: FontWeight.bold, color: late ? AppTone.bad.fg : p.navyInk)),
+                        fontSize: AppText.small, fontWeight: FontWeight.bold, color: p.navyInk)),
               ]),
             ),
         ]),
