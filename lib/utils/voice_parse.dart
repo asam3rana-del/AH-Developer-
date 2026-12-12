@@ -110,7 +110,7 @@ String normalizeForVoice(String s) => s
     .replaceAll('kh', 'k')
     .replaceAll('gh', 'g')
     .replaceAll('w', 'v')
-    .replaceAll(RegExp(r'(.)\1+'), r'$1')
+    .replaceAllMapped(RegExp(r'(.)\1+'), (m) => m.group(1)!) // "cheeni" => "cheni" (replaceAll mein \$1 nahi chalta)
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
