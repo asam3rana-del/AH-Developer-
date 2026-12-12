@@ -173,6 +173,7 @@ extension _PartyDashboardUi on _PartyDashboardScreenState {
                 hintText: hint,
                 hintStyle: TextStyle(color: p.textMuted, fontSize: 14),
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, c, onChanged: (_) => _set(() {})),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),

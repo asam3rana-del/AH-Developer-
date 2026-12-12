@@ -7,6 +7,7 @@ import '../utils/loc.dart';
 import 'stock_movement_screen.dart';
 import '../widgets/permission_guard.dart';
 import '../widgets/app_ui.dart';
+import '../services/voice_input.dart';
 
 /// Mirrors StockAuditActivity.kt — "stock apni history se match nahi karta" wale products ek saath.
 ///
@@ -239,6 +240,7 @@ class _StockAuditBodyState extends State<_StockAuditBody> {
               style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search item…', 'آئٹم تلاش کریں…'),
                 hintStyle: TextStyle(color: p.textMuted),
               ),

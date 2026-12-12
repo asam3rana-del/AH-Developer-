@@ -549,3 +549,6 @@ Item search ke dabbe mein **mic** (Android / iPhone; PC par nahi):
 * Package: `speech_to_text`. Android: RECORD_AUDIO + RecognitionService query (tools/android_fix.sh);
   iOS: mic / speech usage likhai (build.yml).
 * Code: `utils/voice_parse.dart` (pure), `services/voice_input.dart`. Test: `test/voice_parse_test.dart`.
+* **Mic har item search mein** (Dec 12): Stock report / adjustment / taking / audit / movement, Label print,
+  Rate comparison, Shop rate, Missing rates, Default unit, Quick sale, Party dashboard (item), Dashboard search
+  (tablet). Bola hua naam (miqdaar / "kilo" nikal kar) search mein — `VoiceInput.searchMic`, `voiceSearchText`.

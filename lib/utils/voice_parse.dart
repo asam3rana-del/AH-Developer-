@@ -87,6 +87,12 @@ VoiceItem parseVoiceItem(String spoken) {
   return VoiceItem(rest.join(' '), qty);
 }
 
+/// Search ke liye: "cheeni do kilo" => "cheeni" (sirf naam). Kuch na bache to poori baat.
+String voiceSearchText(String spoken) {
+  final q = parseVoiceItem(spoken).query.trim();
+  return q.isEmpty ? spoken.trim() : q;
+}
+
 String _toWesternDigits(String s) {
   const eastern = '۰۱۲۳۴۵۶۷۸۹';
   const arabic = '٠١٢٣٤٥٦٧٨٩';

@@ -6,6 +6,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/permission_guard.dart';
 import '../widgets/app_ui.dart';
+import '../services/voice_input.dart';
 
 /// Mirrors StockAdjustmentActivity.kt — item dhoondo, phir "Damage / Loss" (hamesha stock ghatata hai,
 /// Damage/Loss report ko feed karta hai) ya "Correction" (+ ya -, recount / entry ki ghalti) darj karo.
@@ -134,6 +135,7 @@ class _StockAdjustmentBodyState extends State<_StockAdjustmentBody> {
               style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
                 hintStyle: TextStyle(color: p.textMuted),
               ),

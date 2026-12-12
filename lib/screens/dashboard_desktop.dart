@@ -209,6 +209,9 @@ extension _DashboardDesktopUi on _DashboardScreenState {
             ),
           ),
         ),
+        // Tablet par bhi (desktop layout): mic se item / customer ka naam.
+        if (_query.isEmpty && VoiceInput.supported)
+          VoiceInput.searchMic(context, _searchCtrl, onChanged: _onSearch) ?? const SizedBox.shrink(),
         if (_query.isNotEmpty)
           IconButton(
             visualDensity: VisualDensity.compact,

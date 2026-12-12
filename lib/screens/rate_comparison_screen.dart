@@ -6,6 +6,7 @@ import '../db/rate_comparison_repository.dart';
 import '../models/product.dart';
 import '../utils/loc.dart';
 import '../theme/theme_manager.dart';
+import '../services/voice_input.dart';
 
 /// Mirrors RateComparisonActivity.kt — ek product chun kar dekhein kaun sa supplier
 /// sab se sasta rate deta hai (Last / Lowest / Highest, kitni dafa liya).
@@ -134,6 +135,7 @@ class _RateComparisonScreenState extends State<RateComparisonScreen> {
               style: TextStyle(fontSize: 14, color: ThemeManager.palette.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search a product to compare rates…', 'موازنے کے لیے پروڈکٹ تلاش کریں…'),
                 hintStyle: TextStyle(color: ThemeManager.palette.textMuted),
               ),

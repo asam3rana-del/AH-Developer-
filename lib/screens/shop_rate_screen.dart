@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/rate_edit_sheet.dart';
+import '../services/voice_input.dart';
 
 /// Items → "Shop Rate" pill (admin): products ki list jis mein Wholesale aur Shopkeeper rate saath dikhte hain.
 /// Product tap karein → rate sheet khulti hai (Shopkeeper field par focus), jahan se rate set/badal sakte hain.
@@ -143,6 +144,7 @@ class _ShopRateScreenState extends State<ShopRateScreen> {
               decoration: InputDecoration(
                 hintText: Loc.t('Search product…', 'پروڈکٹ تلاش کریں…'),
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (v) => setState(() => _query = v)),
                 filled: true,
                 fillColor: pal.fieldFill,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),

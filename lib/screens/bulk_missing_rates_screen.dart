@@ -8,6 +8,7 @@ import '../utils/loc.dart';
 import '../widgets/rate_margin_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/app_ui.dart';
+import '../services/voice_input.dart';
 
 /// Mirrors BulkMissingRatesActivity.kt — un products ki queue jin ka Retail ya
 /// Wholesale rate abhi 0 hai. Ek waqt mein ek: dono field pehle se bhari (jo set hai),
@@ -444,6 +445,10 @@ class _BulkMissingRatesScreenState extends State<BulkMissingRatesScreen> {
                 decoration: InputDecoration(
                   hintText: Loc.t('Search product…', 'پروڈکٹ تلاش کریں…'),
                   prefixIcon: const Icon(Icons.search),
+                  suffixIcon: VoiceInput.searchMic(context, _searchCtrl, onChanged: (v) {
+                    _query = v;
+                    _applyFilter();
+                  }),
                   filled: true,
                   fillColor: ThemeManager.palette.fieldFill,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),

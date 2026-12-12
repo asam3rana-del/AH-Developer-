@@ -82,4 +82,10 @@ void main() {
     expect(mostlyUrduNames(const ['CHEENI', 'RICE', 'آٹا']), isFalse);
     expect(mostlyUrduNames(const []), isFalse);
   });
+
+  test('voiceSearchText: search ke liye sirf naam', () {
+    expect(voiceSearchText('cheeni do kilo'), 'cheeni');
+    expect(voiceSearchText('  surf excel '), 'surf excel');
+    expect(voiceSearchText('do'), 'do', reason: 'kuch na bache to poori baat');
+  });
 }

@@ -8,6 +8,7 @@ import '../models/stock_movement.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/permission_guard.dart';
+import '../services/voice_input.dart';
 
 enum StockMovementMode { stock, cost }
 
@@ -195,6 +196,7 @@ class _StockMovementBodyState extends State<_StockMovementBody> {
               style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search item…', 'آئٹم تلاش کریں…'),
                 hintStyle: TextStyle(color: p.textMuted),
               ),

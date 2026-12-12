@@ -86,6 +86,18 @@ class VoiceInput {
     );
   }
 
+  /// Aam search dabba (Stock, Label, Rates, Dashboard…): bola hua naam — miqdaar / "kilo" wagera nikal kar —
+  /// controller mein, phir [onChanged] (list filter). [focus] = autocomplete ki list khul jaye. PC par null.
+  static Widget? searchMic(BuildContext context, TextEditingController ctrl,
+      {ValueChanged<String>? onChanged, FocusNode? focus}) {
+    return button(context, (spoken) {
+      final q = voiceSearchText(spoken);
+      ctrl.value = TextEditingValue(text: q, selection: TextSelection.collapsed(offset: q.length));
+      onChanged?.call(q);
+      focus?.requestFocus();
+    });
+  }
+
   /// Barcode aur mic dono ek saath (jo jo is phone par ho).
   static Widget? withScan(Widget? scan, Widget? mic) {
     if (scan == null) return mic;

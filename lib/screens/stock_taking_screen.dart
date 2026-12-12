@@ -6,6 +6,7 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../widgets/numeric_keypad.dart';
 import '../widgets/permission_guard.dart';
+import '../services/voice_input.dart';
 
 /// Mirrors StockTakingActivity.kt — physical inventory count: poori list mein dhoondo / scroll karo,
 /// har item ke saamne shelf par asal gintee likho, phir variance summary dekh kar confirm karo.
@@ -262,6 +263,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
               style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
                 hintStyle: TextStyle(color: p.textMuted),
               ),

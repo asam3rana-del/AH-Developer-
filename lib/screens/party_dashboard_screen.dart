@@ -27,6 +27,7 @@ import 'sale_screen.dart';
 import 'settings_screen.dart';
 import '../services/permissions.dart';
 import '../services/extra_tools.dart';
+import '../services/voice_input.dart';
 import '../utils/money_format.dart';
 import '../widgets/app_ui.dart';
 part 'party_dashboard_dialogs.dart';

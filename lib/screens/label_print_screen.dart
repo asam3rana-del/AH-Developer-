@@ -7,6 +7,7 @@ import '../models/product.dart';
 import '../services/label_pdf.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
+import '../services/voice_input.dart';
 
 /// Barcode / price sticker print: items chuno, har item ki kitni copies, size (label roll ya A4 sheet), Print.
 /// Sticker ka barcode product ka apna ID hai — Sale / Purchase mein camera ya scanner se scan karte hi wahi item.
@@ -23,6 +24,13 @@ class _LabelPrintScreenState extends State<LabelPrintScreen> {
   List<Product> _all = const [];
   final Map<String, int> _copies = {}; // barcode -> copies (0 / missing = nahi)
   String _query = '';
+  final _searchCtrl = TextEditingController(); // mic bola hua naam yahan likhta hai
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
   LabelSize _size = LabelSize.roll50x25;
   _Rate _rate = _Rate.sale;
   bool _showShop = true;
@@ -156,9 +164,11 @@ class _LabelPrintScreenState extends State<LabelPrintScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
               child: TextField(
+                controller: _searchCtrl,
                 decoration: InputDecoration(
                   hintText: Loc.t('Search item…', 'آئٹم تلاش کریں…'),
                   prefixIcon: const Icon(Icons.search),
+                  suffixIcon: VoiceInput.searchMic(context, _searchCtrl, onChanged: (v) => setState(() => _query = v)),
                   isDense: true,
                   filled: true,
                   fillColor: p.fieldFill,

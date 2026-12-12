@@ -9,6 +9,7 @@ import '../db/stock_report_repository.dart';
 import '../db/user_repository.dart';
 import '../models/product.dart';
 import '../services/session.dart';
+import '../services/voice_input.dart';
 import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/money_format.dart';
@@ -247,6 +248,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
               style: TextStyle(fontSize: 14, color: p.textDark),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                suffixIcon: VoiceInput.searchMic(context, _search, onChanged: (_) => setState(() {})),
                 hintText: Loc.t('Search item or category…', 'آئٹم یا کیٹیگری تلاش کریں…'),
                 hintStyle: TextStyle(color: p.textMuted),
               ),
