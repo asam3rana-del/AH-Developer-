@@ -76,6 +76,12 @@ jobs:
           elif ! git diff --quiet --ignore-cr-at-eol -- pubspec.lock; then
             if [ "$ACCEPT_NEW_LOCK" = "1" ]; then
               echo "::warning::pubspec.lock badli (accept_new_lockfile=true). Artifact 'pubspec-lock' download karke repo mein commit karein."
+              # Artifact storage bhar jaye to bhi nayi lock log se mil sake (poora diff + base64).
+              echo "----- pubspec.lock diff -----"
+              git diff -- pubspec.lock
+              echo "----- pubspec.lock base64 begin -----"
+              base64 -w0 pubspec.lock; echo
+              echo "----- pubspec.lock base64 end -----"
             else
               echo "::error::pubspec.lock is out of date with pubspec.yaml. Run 'flutter pub get' and commit the updated lockfile (ya Run workflow mein accept_new_lockfile tick karein)."
               git diff -- pubspec.lock | head -50
@@ -86,6 +92,8 @@ jobs:
       # CI ne jo pubspec.lock banayi, wo download ke liye rakh do (repo mein commit karne ke liye).
       - name: Upload generated pubspec.lock
         if: always()
+        # Artifact storage ka quota bhar jaye to bhi build na ruke (lock upar log mein bhi chhapti hai).
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: pubspec-lock
@@ -234,6 +242,12 @@ jobs:
           elif ! git diff --quiet --ignore-cr-at-eol -- pubspec.lock; then
             if [ "$ACCEPT_NEW_LOCK" = "1" ]; then
               echo "::warning::pubspec.lock badli (accept_new_lockfile=true). Artifact 'pubspec-lock' download karke repo mein commit karein."
+              # Artifact storage bhar jaye to bhi nayi lock log se mil sake (poora diff + base64).
+              echo "----- pubspec.lock diff -----"
+              git diff -- pubspec.lock
+              echo "----- pubspec.lock base64 begin -----"
+              base64 -w0 pubspec.lock; echo
+              echo "----- pubspec.lock base64 end -----"
             else
               echo "::error::pubspec.lock is out of date with pubspec.yaml. Run 'flutter pub get' and commit the updated lockfile (ya Run workflow mein accept_new_lockfile tick karein)."
               git diff -- pubspec.lock | head -50
@@ -290,6 +304,12 @@ jobs:
           elif ! git diff --quiet --ignore-cr-at-eol -- pubspec.lock; then
             if [ "$ACCEPT_NEW_LOCK" = "1" ]; then
               echo "::warning::pubspec.lock badli (accept_new_lockfile=true). Artifact 'pubspec-lock' download karke repo mein commit karein."
+              # Artifact storage bhar jaye to bhi nayi lock log se mil sake (poora diff + base64).
+              echo "----- pubspec.lock diff -----"
+              git diff -- pubspec.lock
+              echo "----- pubspec.lock base64 begin -----"
+              base64 -w0 pubspec.lock; echo
+              echo "----- pubspec.lock base64 end -----"
             else
               echo "::error::pubspec.lock is out of date with pubspec.yaml. Run 'flutter pub get' and commit the updated lockfile (ya Run workflow mein accept_new_lockfile tick karein)."
               git diff -- pubspec.lock | head -50
@@ -375,6 +395,12 @@ jobs:
           elif ! git diff --quiet --ignore-cr-at-eol -- pubspec.lock; then
             if [ "$ACCEPT_NEW_LOCK" = "1" ]; then
               echo "::warning::pubspec.lock badli (accept_new_lockfile=true). Artifact 'pubspec-lock' download karke repo mein commit karein."
+              # Artifact storage bhar jaye to bhi nayi lock log se mil sake (poora diff + base64).
+              echo "----- pubspec.lock diff -----"
+              git diff -- pubspec.lock
+              echo "----- pubspec.lock base64 begin -----"
+              base64 -w0 pubspec.lock; echo
+              echo "----- pubspec.lock base64 end -----"
             else
               echo "::error::pubspec.lock is out of date with pubspec.yaml. Run 'flutter pub get' and commit the updated lockfile (ya Run workflow mein accept_new_lockfile tick karein)."
               git diff -- pubspec.lock | head -50
