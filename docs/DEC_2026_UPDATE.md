@@ -552,3 +552,19 @@ Item search ke dabbe mein **mic** (Android / iPhone; PC par nahi):
 * **Mic har item search mein** (Dec 12): Stock report / adjustment / taking / audit / movement, Label print,
   Rate comparison, Shop rate, Missing rates, Default unit, Quick sale, Party dashboard (item), Dashboard search
   (tablet). Bola hua naam (miqdaar / "kilo" nikal kar) search mein — `VoiceInput.searchMic`, `voiceSearchText`.
+
+## Mic behtar (Dec 12 raat) + Hanna series ka login / About
+
+Mic "bolo kuch, search kuch" ka ilaaj:
+* Phone ke **sab andaaze** (alternates) product list se milaye jate hain — pehla aksar ghalat, doosra sahi.
+* Sheet mein **اردو / English** button (pasand yaad rehti hai). Urdu mein suna "چینی" Roman naam "CHEENI" se
+  milta hai (`romanizeUrdu`); bigra hua "cheney" bhi hurf ke dhaanche ("chn") se Cheeni / Channa ki list deta hai.
+* Shak ho (ek hi milta julta magar 0.9 se kam) => list se tasdeeq; khud nahi chunta.
+* Aam search dabbe (Stock, Label, Rates, Dashboard, Products): saaf mile to **asli product ka naam** search mein.
+* Code: `rankHeard`, `romanizeUrdu`, `voiceSkeleton` (utils/voice_parse.dart); `VoiceInput.listen` ab List deta hai.
+
+Hanna Footwear jaisa:
+* **Login**: chamakta Hanna POS logo (asli app icon, 512px HD), "HANNA POS", sunehri "EXECUTIVE POINT OF SALE",
+  dukaan ka naam, sunehri kinare wala card.
+* **About**: hero (logo, version, Hanna Solutions · Asam Hameed, pata), Support (WhatsApp / call / email /
+  update), Privacy & data, **HANNA SOFTWARE SERIES** (Hanna POS chamakta). `lib/widgets/hanna_pos_logo.dart`.

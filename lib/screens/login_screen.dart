@@ -17,6 +17,7 @@ import '../utils/password_hasher.dart';
 import 'dashboard_screen.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/app_ui.dart';
+import '../widgets/hanna_pos_logo.dart';
 import '../app_info.dart';
 
 /// Mirrors LoginActivity.kt (password + "none" login method + pehli dafa admin setup).
@@ -624,16 +625,31 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  CircleAvatar(radius: 40, backgroundColor: Colors.white, child: Icon(Icons.lock, size: 36, color: ThemeManager.palette.navyInk)),
-                  const SizedBox(height: 16),
-                  Text(_shopName, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(_setupMode ? Loc.t('First-time setup', 'پہلی دفعہ سیٹ اپ') : 'Point of Sale',
-                      style: TextStyle(color: ThemeManager.palette.headerSubtitleColor)),
+                  // Hanna series ka andaaz (Hanna Footwear jaisa): chamakta logo, naam, sunehri patti, dukaan ka naam.
+                  const HannaPosLogo(size: 88, glow: true),
+                  const SizedBox(height: 18),
+                  const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('HANNA POS',
+                        style: TextStyle(color: Color(0xFFF7F1E3), fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 4)),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(_setupMode ? Loc.t('FIRST-TIME SETUP', 'پہلی دفعہ سیٹ اپ') : 'EXECUTIVE POINT OF SALE',
+                      style: TextStyle(
+                          color: ThemeManager.palette.headerAccent, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 3)),
+                  if (!_setupMode && _shopName.trim().isNotEmpty && _shopName.trim() != AppInfo.appName) ...[
+                    const SizedBox(height: 10),
+                    Text(_shopName,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15, fontWeight: FontWeight.w600)),
+                  ],
                   const SizedBox(height: 26),
                   Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    elevation: 12,
+                    shadowColor: Colors.black.withValues(alpha: 0.5),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        side: BorderSide(color: ThemeManager.palette.headerAccent.withValues(alpha: 0.35))),
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Column(children: [

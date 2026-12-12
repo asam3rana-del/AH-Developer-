@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+
+import '../db/product_repository.dart';
 
 import '../theme/theme_manager.dart';
 import 'error_log.dart';
@@ -53,45 +56,82 @@ class VoiceInput {
     return _available;
   }
 
-  /// Sheet khol kar ek baat suno; jo bola wapas (cancel / na samjha => null).
-  static Future<String?> listen(BuildContext context, {bool urdu = false}) async {
-    if (!supported) return null;
+  /// Zuban ki pasand (sheet ke button se): 'ur' / 'en'; khali = khud (dukaan ke naam dekh kar).
+  static const keyLang = 'voice_lang';
+
+  /// Sheet khol kar suno. Phone ke sab andaaze wapas (behtar pehle) — cancel / na samjha => khali list.
+  static Future<List<String>> listen(BuildContext context, {bool urdu = false}) async {
+    if (!supported) return const [];
     final ok = await _init();
-    if (!context.mounted) return null;
+    if (!context.mounted) return const [];
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(Loc.t('Voice is not available on this phone (allow the microphone / install Google app).',
               'اس فون پر آواز دستیاب نہیں (مائیک کی اجازت دیں / گوگل ایپ انسٹال کریں)۔'))));
-      return null;
+      return const [];
     }
-    final locale = urdu ? (_urLocale ?? _enLocale) : (_enLocale ?? _urLocale);
-    return showModalBottomSheet<String>(
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(keyLang) ?? '';
+    final useUrdu = saved.isEmpty ? urdu : saved == 'ur';
+    if (!context.mounted) return const [];
+    final heard = await showModalBottomSheet<List<String>>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _ListenSheet(stt: _stt, localeId: locale),
+      builder: (_) => _ListenSheet(
+        stt: _stt,
+        enLocale: _enLocale,
+        urLocale: _urLocale,
+        startUrdu: useUrdu && _urLocale != null,
+        onLangChanged: (ur) => prefs.setString(keyLang, ur ? 'ur' : 'en'),
+      ),
     );
+    return heard ?? const [];
   }
 
-  /// Search ke dabbe mein lagne wala chhota mic (PC par null).
+  /// Search ke dabbe mein lagne wala chhota mic (PC par null). [onHeard] ko phone ke sab andaaze milte hain.
   /// [urdu]: dabane par poocha jata hai (har rebuild par nahi) — dukaan ke naam Urdu likhai mein hon to true.
-  static Widget? button(BuildContext context, void Function(String spoken) onSpoken, {bool Function()? urdu}) {
+  static Widget? button(BuildContext context, void Function(List<String> heard) onHeard, {bool Function()? urdu}) {
     if (!supported) return null;
     return IconButton(
       tooltip: Loc.t('Speak item name', 'آئٹم کا نام بولیں'),
       icon: const Icon(Icons.mic_none_rounded),
       onPressed: () async {
-        final t = await listen(context, urdu: urdu?.call() ?? false);
-        if (t != null && t.trim().isNotEmpty) onSpoken(t.trim());
+        final heard = await listen(context, urdu: urdu?.call() ?? false);
+        if (heard.isNotEmpty) onHeard(heard);
       },
     );
   }
 
-  /// Aam search dabba (Stock, Label, Rates, Dashboard…): bola hua naam — miqdaar / "kilo" wagera nikal kar —
-  /// controller mein, phir [onChanged] (list filter). [focus] = autocomplete ki list khul jaye. PC par null.
+  static List<(String, String)>? _namesCache;
+  static DateTime? _namesAt;
+
+  /// Products ke (naam, search tag) — aam search dabbon mein bola hua naam asli product naam par "jama" ho.
+  static Future<List<(String, String)>> _productNames() async {
+    final at = _namesAt;
+    final cached = _namesCache;
+    if (cached != null && at != null && DateTime.now().difference(at).inSeconds <= 60) return cached;
+    final all = await ProductRepository.instance.listAll();
+    final names = [for (final p in all) (p.name, p.searchTag)];
+    _namesCache = names;
+    _namesAt = DateTime.now();
+    return names;
+  }
+
+  /// Aam search dabba (Stock, Label, Rates, Dashboard…): sab andaaze product naamon se milao; saaf mile to asli
+  /// product ka naam search mein (ghalat suna hua lafz nahi), warna bola hua naam (miqdaar / "kilo" nikal kar).
+  /// [focus] = autocomplete ki list khul jaye. PC par null.
   static Widget? searchMic(BuildContext context, TextEditingController ctrl,
       {ValueChanged<String>? onChanged, FocusNode? focus}) {
-    return button(context, (spoken) {
-      final q = voiceSearchText(spoken);
+    return button(context, (heard) async {
+      var q = voiceSearchText(heard.first);
+      try {
+        final names = await _productNames();
+        final (ranked, query, _) = rankHeard<(String, String)>(heard, names, (n) => n.$1, extra: (n) => n.$2);
+        if (ranked.isNotEmpty && voiceScore(query, ranked.first.$1, ranked.first.$2) >= 0.85) q = ranked.first.$1;
+      } catch (e, st) {
+        ErrorLog.note('voice search names', e, st); // products na mil sakein to bola hua naam hi
+      }
+      if (!context.mounted) return; // screen band ho chuki
       ctrl.value = TextEditingValue(text: q, selection: TextSelection.collapsed(offset: q.length));
       onChanged?.call(q);
       focus?.requestFocus();
@@ -134,8 +174,16 @@ class VoiceInput {
 
 class _ListenSheet extends StatefulWidget {
   final SpeechToText stt;
-  final String? localeId;
-  const _ListenSheet({required this.stt, required this.localeId});
+  final String? enLocale, urLocale;
+  final bool startUrdu;
+  final ValueChanged<bool> onLangChanged;
+  const _ListenSheet({
+    required this.stt,
+    required this.enLocale,
+    required this.urLocale,
+    required this.startUrdu,
+    required this.onLangChanged,
+  });
 
   @override
   State<_ListenSheet> createState() => _ListenSheetState();
@@ -143,9 +191,13 @@ class _ListenSheet extends StatefulWidget {
 
 class _ListenSheetState extends State<_ListenSheet> {
   String _words = '';
+  List<String> _all = const [];
   bool _listening = false;
   String? _error;
   bool _closed = false;
+  late bool _urdu = widget.startUrdu;
+
+  String? get _locale => _urdu ? (widget.urLocale ?? widget.enLocale) : (widget.enLocale ?? widget.urLocale);
 
   @override
   void initState() {
@@ -157,13 +209,15 @@ class _ListenSheetState extends State<_ListenSheet> {
   Future<void> _start() async {
     setState(() {
       _words = '';
+      _all = const [];
       _error = null;
       _listening = true;
     });
     try {
+      if (widget.stt.isListening) await widget.stt.cancel();
       await widget.stt.listen(
         onResult: _onResult,
-        localeId: widget.localeId,
+        localeId: _locale,
         listenFor: const Duration(seconds: 10),
         pauseFor: const Duration(seconds: 3),
       );
@@ -172,14 +226,30 @@ class _ListenSheetState extends State<_ListenSheet> {
     }
   }
 
+  Future<void> _switchLang(bool urdu) async {
+    if (urdu == _urdu) return;
+    setState(() => _urdu = urdu);
+    widget.onLangChanged(urdu);
+    await _start();
+  }
+
   void _onResult(SpeechRecognitionResult r) {
     if (!mounted || _closed) return;
-    setState(() => _words = r.recognizedWords);
+    // Phone ke sab andaaze (pehla sab se pakka) — product list se milan mein sab kaam aate hain.
+    final all = <String>[];
+    for (final a in [r.recognizedWords, ...r.alternates.map((x) => x.recognizedWords)]) {
+      final t = a.trim();
+      if (t.isNotEmpty && !all.contains(t)) all.add(t);
+    }
+    setState(() {
+      _words = r.recognizedWords;
+      _all = all;
+    });
     if (r.finalResult) {
       _listening = false;
-      if (_words.trim().isNotEmpty) {
+      if (all.isNotEmpty) {
         _closed = true;
-        Navigator.of(context).pop(_words.trim());
+        Navigator.of(context).pop(all);
       } else {
         setState(() => _error = Loc.t('Did not catch that — tap the mic and speak again.', 'سمجھ نہیں آیا — مائیک دبا کر دوبارہ بولیں۔'));
       }
@@ -195,7 +265,10 @@ class _ListenSheetState extends State<_ListenSheet> {
           : e.errorMsg.contains('network')
               ? Loc.t('Internet needed for voice (or download the language offline in phone settings).',
                   'آواز کے لیے انٹرنیٹ چاہیے (یا فون کی سیٹنگ میں زبان آف لائن ڈاؤن لوڈ کریں)۔')
-              : Loc.t('Microphone problem: ${e.errorMsg}', 'مائیک کا مسئلہ: ${e.errorMsg}');
+              : e.errorMsg.contains('language')
+                  ? Loc.t('This language is not available on the phone — try the other one.',
+                      'یہ زبان فون پر دستیاب نہیں — دوسری آزمائیں۔')
+                  : Loc.t('Microphone problem: ${e.errorMsg}', 'مائیک کا مسئلہ: ${e.errorMsg}');
     });
   }
 
@@ -209,10 +282,25 @@ class _ListenSheetState extends State<_ListenSheet> {
   @override
   Widget build(BuildContext context) {
     final p = ThemeManager.palette;
+    final both = widget.urLocale != null && widget.enLocale != null;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // Zuban: Urdu mein bolein to Urdu, English naam (Surf, Lipton) ke liye English — pasand yaad rehti hai.
+          if (both)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: true, label: Text('اردو')),
+                  ButtonSegment(value: false, label: Text('English')),
+                ],
+                selected: {_urdu},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => _switchLang(v.first),
+              ),
+            ),
           GestureDetector(
             onTap: _listening ? null : _start,
             child: AnimatedContainer(
@@ -231,7 +319,9 @@ class _ListenSheetState extends State<_ListenSheet> {
           Text(
             _error ??
                 (_words.isEmpty
-                    ? Loc.t('Speak the item, e.g. "cheeni 2 kilo"', 'آئٹم بولیں، مثلاً "چینی دو کلو"')
+                    ? (_urdu
+                        ? 'آئٹم بولیں، مثلاً "چینی دو کلو"'
+                        : Loc.t('Speak the item, e.g. "sugar 2 kilo"', 'آئٹم بولیں، مثلاً "sugar 2 kilo"'))
                     : _words),
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -240,9 +330,9 @@ class _ListenSheetState extends State<_ListenSheet> {
               color: _error != null ? p.red : p.textDark,
             ),
           ),
-          if (!_listening && _error == null && _words.isNotEmpty) ...[
+          if (!_listening && _error == null && _all.isNotEmpty) ...[
             const SizedBox(height: 12),
-            FilledButton(onPressed: () => Navigator.pop(context, _words.trim()), child: Text(Loc.t('Use', 'استعمال کریں'))),
+            FilledButton(onPressed: () => Navigator.pop(context, _all), child: Text(Loc.t('Use', 'استعمال کریں'))),
           ],
         ]),
       ),

@@ -66,7 +66,7 @@ void main() {
       expect(voiceIsConfident('cheeni', rank('cheeni')), isTrue, reason: 'naam hoo-ba-hoo');
       expect(voiceIsConfident('chini', ['CHEENI DESI', 'CHEENI']), isFalse, reason: 'do qareebi => list');
       expect(voiceIsConfident('surf', rank('surf')), isTrue);
-      expect(voiceIsConfident('sugr', rank('sugr')), isTrue, reason: 'sirf ek milta julta');
+      expect(voiceIsConfident('sugr', rank('sugr')), isFalse, reason: 'ek hi milta julta magar pakka nahi => tasdeeq');
       expect(voiceIsConfident('x', const []), isFalse);
     });
 
@@ -87,5 +87,41 @@ void main() {
     expect(voiceSearchText('cheeni do kilo'), 'cheeni');
     expect(voiceSearchText('  surf excel '), 'surf excel');
     expect(voiceSearchText('do'), 'do', reason: 'kuch na bache to poori baat');
+  });
+
+  group('Urdu awaz + ghalat suna hua', () {
+    const names = ['CHEENI', 'CHEENI DESI', 'DOODH OLPERS', 'ATTA 10KG', 'SURF EXCEL', 'CHANNA', 'DALDA GHEE'];
+    List<String> rank(String q) => rankByVoice<String>(q, names, (n) => n);
+
+    test('romanizeUrdu', () {
+      expect(romanizeUrdu('چینی'), 'chini');
+      expect(romanizeUrdu('دودھ'), 'dodh');
+      expect(romanizeUrdu('rice'), 'rice');
+    });
+
+    test('Urdu mein suna, naam Roman mein', () {
+      expect(rank('چینی').first, 'CHEENI');
+      expect(rank('آٹا').first, 'ATTA 10KG');
+      expect(rank('دودھ').first, 'DOODH OLPERS');
+    });
+
+    test('English nizaam ne bigaara ("cheney") => phir bhi list mein Cheeni', () {
+      expect(rank('cheney'), contains('CHEENI'));
+      expect(voiceIsConfident('cheney', rank('cheney')), isFalse, reason: 'shak => list se chunao');
+    });
+
+    test('rankHeard: pehla andaaza ghalat, doosra sahi => sahi item + miqdaar', () {
+      final (items, q, qty) = rankHeard<String>(['cheney do kilo', 'cheeni do kilo'], names, (n) => n);
+      expect(items.first, 'CHEENI');
+      expect(q, 'cheeni');
+      expect(qty, 2);
+    });
+
+    test('rankHeard: kuch na mile => khali, query pehla andaaza', () {
+      final (items, q, qty) = rankHeard<String>(['basmati'], names, (n) => n);
+      expect(items, isEmpty);
+      expect(q, 'basmati');
+      expect(qty, isNull);
+    });
   });
 }

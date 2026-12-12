@@ -142,8 +142,68 @@ double _sim(String a, String b) {
 }
 
 /// 0..1: boli hui baat [query] product ke naam (+ search tag) se kitni milti hai.
-/// Har bola hua lafz naam ke sab se qareebi lafz se milaya jata hai; poora jumla bhi. Shuru se mile to thora ziada.
+/// * Seedha milan (Roman ya Urdu likhai dono taraf ek jaisi ho).
+/// * Urdu likhai => Roman ("چینی" => "chini") phir milan — Urdu mein suna, naam Roman mein likha ho tab bhi.
+/// * Hurf-e-sahih ka dhaancha ("chini" => "chn") — awaz-pehchaan ne vowel bigaar diye hon tab bhi; thora kam wazan.
 double voiceScore(String query, String name, [String extra = '']) {
+  final direct = _directScore(query, name, extra);
+  final rq = romanizeUrdu(query), rn = romanizeUrdu(name), rx = romanizeUrdu(extra);
+  final roman = (rq != query || rn != name || rx != extra) ? _directScore(rq, rn, rx) : 0.0;
+  final skel = _skeletonScore(rq, rn, rx) * 0.85;
+  return math.max(direct, math.max(roman, skel));
+}
+
+/// "chini" => "chn", "doodh" => "ddh": pehla hurf rakh kar vowel (a e i o u y) nikal do; q = k.
+String voiceSkeleton(String word) {
+  final w = normalizeForVoice(word).replaceAll(' ', '').replaceAll('q', 'k');
+  if (w.isEmpty) return '';
+  return w[0] + w.substring(1).replaceAll(RegExp('[aeiouy]'), '');
+}
+
+double _skeletonScore(String query, String name, String extra) {
+  final qWords = normalizeForVoice(query).split(' ').where((w) => w.isNotEmpty).toList();
+  final nWords = normalizeForVoice('$name $extra').split(' ').where((w) => w.isNotEmpty).toList();
+  if (qWords.isEmpty || nWords.isEmpty) return 0;
+  var total = 0.0;
+  for (final w in qWords) {
+    final a = voiceSkeleton(w);
+    if (a.length < 2) return 0; // "do", "ek" jaise chhote lafz se dhaancha bekaar (ghalat milan)
+    var best = 0.0;
+    for (final x in nWords) {
+      final b = voiceSkeleton(x);
+      if (b.length < 2) continue;
+      final s = _sim(a, b);
+      if (s > best) best = s;
+    }
+    total += best;
+  }
+  return total / qWords.length;
+}
+
+/// Urdu likhai => andaazan Roman (awaz-pehchaan Urdu mein ho aur product ke naam Roman mein). Baqi likhai wese hi.
+String romanizeUrdu(String s) {
+  if (!RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return s;
+  const m = {
+    'ا': 'a', 'آ': 'a', 'أ': 'a', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ٹ': 't', 'ث': 's', 'ج': 'j', 'چ': 'ch',
+    'ح': 'h', 'خ': 'kh', 'د': 'd', 'ڈ': 'd', 'ذ': 'z', 'ر': 'r', 'ڑ': 'r', 'ز': 'z', 'ژ': 'zh', 'س': 's',
+    'ش': 'sh', 'ص': 's', 'ض': 'z', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'k', 'ک': 'k',
+    'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ں': 'n', 'و': 'o', 'ہ': 'h', 'ھ': 'h', 'ۃ': 'h',
+    'ة': 'h', 'ء': '', 'ی': 'i', 'ي': 'i', 'ى': 'i', 'ے': 'e', 'ۓ': 'e', 'ئ': 'i', 'ؤ': 'o',
+  };
+  final b = StringBuffer();
+  for (final ch in s.split('')) {
+    if (m.containsKey(ch)) {
+      b.write(m[ch]);
+    } else if (RegExp(r'[\u064B-\u065F\u0670]').hasMatch(ch)) {
+      // zer / zabar / pesh wagera — chhor do
+    } else {
+      b.write(ch);
+    }
+  }
+  return b.toString();
+}
+
+double _directScore(String query, String name, [String extra = '']) {
   final q = normalizeForVoice(query);
   final n = normalizeForVoice('$name $extra');
   if (q.isEmpty || n.isEmpty) return 0;
@@ -169,6 +229,39 @@ double voiceScore(String query, String name, [String extra = '']) {
   return math.max(math.max(perWord * 0.92, whole), oneStrong);
 }
 
+/// Phone ke kai andaaze ([heard], behtar pehle) — har item ka sab se achha milan; miqdaar pehle andaaze se jis mein ho.
+/// Natija: (items behtar pehle, jis andaaze se pehla item mila wo item-naam [query], miqdaar).
+(List<T>, String, double?) rankHeard<T>(List<String> heard, Iterable<T> items, String Function(T) name,
+    {String Function(T)? extra, double minScore = 0.62, int top = 5}) {
+  final parsed = [for (final h in heard) parseVoiceItem(h)];
+  final queries = [for (var i = 0; i < heard.length; i++) parsed[i].query.isEmpty ? heard[i].trim() : parsed[i].query];
+  double? qty;
+  for (final p in parsed) {
+    if (p.qty != null) {
+      qty = p.qty;
+      break;
+    }
+  }
+  final scored = <(T, double, String)>[];
+  for (final it in items) {
+    var best = 0.0;
+    var bestQ = queries.isEmpty ? '' : queries.first;
+    for (var i = 0; i < queries.length; i++) {
+      // pehla andaaza zara behtar maana jaye (phone ka sab se pakka)
+      final s = voiceScore(queries[i], name(it), extra?.call(it) ?? '') * (i == 0 ? 1.0 : 0.97);
+      if (s > best) {
+        best = s;
+        bestQ = queries[i];
+      }
+    }
+    if (best >= minScore) scored.add((it, best, bestQ));
+  }
+  scored.sort((a, b) => b.$2.compareTo(a.$2));
+  final list = [for (final e in scored.take(top)) e.$1];
+  final q = scored.isEmpty ? (queries.isEmpty ? '' : queries.first) : scored.first.$3;
+  return (list, q, qty);
+}
+
 /// Sab se qareeb items (behtar pehle), [minScore] se kam wale bahar. [top] tak.
 List<T> rankByVoice<T>(String query, Iterable<T> items, String Function(T) name,
     {String Function(T)? extra, double minScore = 0.62, int top = 5}) {
@@ -186,7 +279,7 @@ bool voiceIsConfident(String query, List<String> rankedNames) {
   if (rankedNames.isEmpty) return false;
   final s1 = voiceScore(query, rankedNames.first);
   if (s1 >= 1) return true; // naam hoo-ba-hoo
-  if (rankedNames.length == 1) return s1 >= 0.75; // sirf ek hi milta julta
+  if (rankedNames.length == 1) return s1 >= 0.9; // sirf ek hi milta julta — phir bhi pakka ho tab
   if (s1 < 0.9) return false;
   return s1 - voiceScore(query, rankedNames[1]) >= 0.08;
 }

@@ -11,7 +11,7 @@ class AppInfo {
 
   /// Settings mein dukaan ka naam khali ho to bill / receipt / printer / PDF par yeh (kisi aur dukaan ka naam nahi).
   static const defaultShopName = appName;
-  static const address = 'Ibtisaam Traders, Bhikhi';
+  static const address = 'Hanna Solutions, Bhikhi, District Sheikhupura';
   static const supportEmail = 'hannasolutions1@gmail.com';
   static const supportPhone = '03006296815';
   static const supportWhatsAppIntl = '923006296815';
