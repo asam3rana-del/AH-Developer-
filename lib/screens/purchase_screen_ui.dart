@@ -662,7 +662,10 @@ extension _PurchaseUi on _PurchaseScreenState {
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                          suffixIcon: BarcodeScan.button(context, _onScanned),
+                          suffixIcon: VoiceInput.withScan(
+                              BarcodeScan.button(context, _onScanned),
+                              VoiceInput.button(context, _onVoice,
+                                  urdu: () => mostlyUrduNames(_products.map((x) => x.name)))),
                         ),
                       ),
                     ),

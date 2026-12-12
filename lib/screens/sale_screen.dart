@@ -60,6 +60,8 @@ import '../theme/theme_manager.dart';
 import '../db/unit_cost.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
+import '../services/voice_input.dart';
+import '../utils/voice_parse.dart';
 import '../utils/barcode_match.dart';
 import '../app_info.dart';
 import '../widgets/tip_banner.dart';

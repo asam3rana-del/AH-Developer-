@@ -534,3 +534,18 @@ User ki farmaish: sirf ek alert — "aaj ye order dene hain". Late / kal alag na
   "2 orders to deliver today" — "Ali, Bilal". Tap => Orders. Due alert ka on/off isi par bhi.
 * Tareekh guzar gayi aur abhi nahi diya => wo bhi "aaj" mein (warna bhool jata). Tareekh na ho => alert nahi.
 * Code: `ordersDueToday`, `orderAlertBody` (models/customer_order.dart), `services/order_alert_service.dart`.
+
+## AWAZ SE ITEM (Sale, Purchase, Products)
+
+Item search ke dabbe mein **mic** (Android / iPhone; PC par nahi):
+* Bolein "cheeni do kilo", "2 kg sugar", "rice paanch", "anday ek darjan", "چینی دو کلو".
+* Sale / Purchase: item chun liya jata hai aur miqdaar bhar di jati hai. Kai milte julte hon to list — ek tap.
+  Line khud add NAHI hoti: rate / qty dekh kar Add (ghalat item bill mein na jaye). Purchase mein rate pichli
+  khareedari se (pehle jaisa).
+* Products list: bola hua naam search mein.
+* Roman Urdu ki mukhtalif spelling milti hai (chini = cheeni, dudh = doodh, aata = atta) + search tag.
+* Dukaan ke zyada tar naam Urdu likhai mein => Urdu mein suna jata hai; warna English (Pakistan / India).
+* Phone ki apni awaz-pehchaan (Android: Google) — aam taur par internet; language offline download ho to bina.
+* Package: `speech_to_text`. Android: RECORD_AUDIO + RecognitionService query (tools/android_fix.sh);
+  iOS: mic / speech usage likhai (build.yml).
+* Code: `utils/voice_parse.dart` (pure), `services/voice_input.dart`. Test: `test/voice_parse_test.dart`.

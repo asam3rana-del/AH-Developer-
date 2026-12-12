@@ -206,6 +206,8 @@ jobs:
           add NSBluetoothAlwaysUsageDescription "Bluetooth bill printer se print karne ke liye."
           add NSBluetoothPeripheralUsageDescription "Bluetooth bill printer se print karne ke liye."
           add NSLocalNetworkUsageDescription "WiFi / network bill printer se print karne ke liye."
+          add NSMicrophoneUsageDescription "Item ka naam bol kar search karne ke liye mic chahiye."
+          add NSSpeechRecognitionUsageDescription "Boli hui baat ko item ke naam mein badalne ke liye."
           grep -c "UsageDescription" "$P"
 
       # google_mlkit_* (Bill Scan OCR) needs iOS 15.5+; Flutter 3.47 ka template minimum 15.0 hai.

@@ -63,6 +63,7 @@ dependencies:
 
   # Phase 6 — Parties: contact picker (Kotlin PartyActivity.openContactPicker)
   flutter_contacts: ^1.1.9+2               # phone field ka contact picker
+  speech_to_text: ^7.5.0                   # awaz se item search / add (Sale, Purchase, Products) — services/voice_input.dart
 
 dev_dependencies:
   flutter_test:

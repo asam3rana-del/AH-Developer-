@@ -34,6 +34,8 @@ import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
+import '../services/voice_input.dart';
+import '../utils/voice_parse.dart';
 import '../utils/barcode_match.dart';
 import '../widgets/app_ui.dart';
 import '../app_info.dart';

@@ -206,7 +206,8 @@ done
 
 # --- Background sync (SyncKeepAlive / flutter_foreground_task): app minimize hone par bhi sync chale. ---
 # REQUEST_INSTALL_PACKAGES: app ke andar se update (lib/services/app_update.dart, open_filex se APK installer).
-for perm in FOREGROUND_SERVICE FOREGROUND_SERVICE_DATA_SYNC POST_NOTIFICATIONS WAKE_LOCK REQUEST_INSTALL_PACKAGES; do
+# RECORD_AUDIO: awaz se item search (lib/services/voice_input.dart, speech_to_text).
+for perm in FOREGROUND_SERVICE FOREGROUND_SERVICE_DATA_SYNC POST_NOTIFICATIONS WAKE_LOCK REQUEST_INSTALL_PACKAGES RECORD_AUDIO; do
   if ! grep -q "android.permission.$perm\"" "$MANIFEST"; then
     sed -i "0,/<manifest[^>]*>/s//&\n    <uses-permission android:name=\"android.permission.$perm\" \/>/" "$MANIFEST"
   fi
@@ -239,6 +240,11 @@ if ! grep -q 'com.whatsapp' "$MANIFEST"; then
   fi
 fi
 grep -q 'com.whatsapp' "$MANIFEST" || { echo "ERROR: WhatsApp queries not added"; exit 1; }
+# Awaz pehchanne wali service (Android 11+ package visibility) — speech_to_text isi se mic chalata hai.
+if ! grep -q 'android.speech.RecognitionService' "$MANIFEST"; then
+  sed -i 's#<queries>#<queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>#' "$MANIFEST"
+fi
+grep -q 'android.speech.RecognitionService' "$MANIFEST" || { echo "ERROR: RecognitionService query not added"; exit 1; }
 
 # --- Backup ki public Downloads copy (Kotlin BackupHelper.copyToDownloads): MediaStore MethodChannel ---
 # lib/backup/downloads_copy.dart isi channel ("ah_developer/downloads") ko bulata hai. Android 10+ par

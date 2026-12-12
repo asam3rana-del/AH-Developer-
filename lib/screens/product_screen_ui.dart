@@ -318,6 +318,17 @@ extension _ProductScreenUi on _ProductScreenState {
                   ),
                 ),
               ),
+              // Mic: bola hua naam (miqdaar / "kilo" wagera nikal kar) search mein.
+              if (_search.isEmpty && VoiceInput.supported)
+                VoiceInput.button(context, (spoken) {
+                      final v = parseVoiceItem(spoken);
+                      final q = v.query.isEmpty ? spoken : v.query;
+                      _set(() {
+                        _searchCtrl.text = q;
+                        _search = q;
+                      });
+                    }) ??
+                    const SizedBox.shrink(),
               if (_search.isNotEmpty)
                 GestureDetector(
                   onTap: () => _set(() {

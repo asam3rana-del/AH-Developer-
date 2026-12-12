@@ -611,7 +611,9 @@ extension _SaleUi on _SaleScreenState {
                     hintText: 'Search a product to sell  (F2)',
                     border: InputBorder.none,
                     isDense: true,
-                    suffixIcon: BarcodeScan.button(context, _onScanned)),
+                    suffixIcon: VoiceInput.withScan(
+                        BarcodeScan.button(context, _onScanned),
+                        VoiceInput.button(context, _onVoice, urdu: () => mostlyUrduNames(_products.map((x) => x.name))))),
                 ),
               ),
               optionsViewBuilder: (context, onSelected, options) =>
