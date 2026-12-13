@@ -22,6 +22,8 @@ class AboutScreen extends StatelessWidget {
     'Hanna Fitness',
     'Hanna Bakery',
     'Hanna Footwear',
+    'Hanna Cloth',
+    'Hanna Pizza',
   ];
 
   Future<void> _open(BuildContext context, Uri uri) async {
