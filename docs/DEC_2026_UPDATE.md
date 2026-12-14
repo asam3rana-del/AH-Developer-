@@ -577,3 +577,11 @@ Hanna Footwear jaisa:
 * Raqam chhupane ki setting, tap (dikhao / report) aur long-press pehle jaise.
 * New Sale: sunehra gradient + halki chamak. Section unwan: chhoti sunehri lakeer. Tiles: halki gehrai (light),
   gradient icon dabba. Hisaab ke number par koi asar nahi.
+
+## Dec 14: Purchase dashboard par, About Footwear jaisa, Demo khatam
+
+* Dashboard: New Sale ke saath usi khane mein **Purchase** (admin); grid mein Purchase ki jagah **Reports**.
+* About: navy AppBar, hero par patli sunehri chamak + kone mein POS ka halka nishaan, section unwan ke saath khari
+  rangeen patti (Hanna Footwear ka andaaz). Rang scheme ke mutabiq.
+* **Demo / Training shop hata di**: Settings ka card / button nahi. `DemoMode.init` hamesha band — pehle Demo chal
+  raha ho to agli dafa asal dukaan + demo ka login saaf. Hifazati check (sync / backup) wese hi.

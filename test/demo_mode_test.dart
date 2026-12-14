@@ -30,11 +30,29 @@ void main() {
     expect(AppDatabase.databaseFileName, real);
   });
 
-  test('Flag survives restart (prefs)', () async {
-    await DemoMode.setEnabled(true);
+  test('Demo hata diya (Dec 2026): purana flag app khulne par band + demo ka login saaf', () async {
+    SharedPreferences.setMockInitialValues({
+      DemoMode.prefKey: true,
+      'session_username': 'demo-admin',
+      'session_role': 'admin',
+      'theme_mode': 'dark',
+    });
     DemoMode.notifier.value = false; // naya process jaisa
     await DemoMode.init();
-    expect(DemoMode.enabled, isTrue);
+    expect(DemoMode.enabled, isFalse);
+    expect(AppDatabase.databaseFileName, isNot(DemoMode.demoDbFileName));
+    final p = await SharedPreferences.getInstance();
+    expect(p.getBool(DemoMode.prefKey), isNull);
+    expect(p.getString('session_username'), isNull, reason: 'asal dukaan mein asal password se login');
+    expect(p.getString('session_role'), isNull);
+    expect(p.getString('theme_mode'), 'dark', reason: 'baqi settings wese hi');
+  });
+
+  test('Demo kabhi nahi chala => session ko haath nahi lagta', () async {
+    SharedPreferences.setMockInitialValues({'session_username': 'owner'});
+    await DemoMode.init();
+    final p = await SharedPreferences.getInstance();
+    expect(p.getString('session_username'), 'owner');
   });
 
   test('No "not yet synced" warning in demo', () async {

@@ -46,21 +46,52 @@ class AboutScreen extends StatelessWidget {
     final version = 'v${AppInfo.version}${AppInfo.build.isEmpty ? '' : '  ·  build ${AppInfo.build}'}';
     return Scaffold(
       backgroundColor: p.bg,
-      appBar: AppBar(title: Text(Loc.t('About', 'ایپ کے بارے میں'))),
+      appBar: AppBar(
+        backgroundColor: p.navy,
+        foregroundColor: cream,
+        title: Text(Loc.t('About', 'ایپ کے بارے میں')),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-            // ---- hero
+            // ---- hero (Hanna Footwear jaisa: upar patli sunehri chamak, kone mein POS ka halka nishaan)
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                     begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [p.navy, p.navyLight]),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: gold.withValues(alpha: 0.35)),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: gold.withValues(alpha: 0.28)),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 10)),
+                ],
               ),
-              child: Column(children: [
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: Stack(children: [
+                  PositionedDirectional(
+                    end: -28,
+                    bottom: -34,
+                    child: Icon(Icons.point_of_sale_rounded, size: 190, color: gold.withValues(alpha: 0.07)),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      height: 2,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [
+                          gold.withValues(alpha: 0),
+                          gold.withValues(alpha: 0.8),
+                          gold.withValues(alpha: 0),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  Padding(
+              padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
+              child: SizedBox(width: double.infinity, child: Column(children: [
                 const HannaPosLogo(size: 92, glow: true),
                 const SizedBox(height: 16),
                 Text(AppInfo.appName.toUpperCase(),
@@ -86,7 +117,10 @@ class AboutScreen extends StatelessWidget {
                     style: TextStyle(color: cream.withValues(alpha: 0.7), fontSize: 12.5)),
                 Text(AppInfo.address,
                     textAlign: TextAlign.center, style: TextStyle(color: cream.withValues(alpha: 0.5), fontSize: 11.5)),
-              ]),
+              ])),
+                  ),
+                ]),
+              ),
             ),
             _Section(Loc.t('SUPPORT', 'سپورٹ')),
             _Group(children: [
@@ -191,13 +225,22 @@ class _Section extends StatelessWidget {
   const _Section(this.text);
   final String text;
 
+  /// Section ka unwan: khari rangeen patti + gehre mote huroof (Hanna Footwear ka PremiumSection).
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: ThemeManager.palette.textMuted)),
-      );
+  Widget build(BuildContext context) {
+    final p = ThemeManager.palette;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 22, 2, 12),
+      child: Row(children: [
+        Container(width: 4, height: 16, decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(4))),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(text,
+              style: TextStyle(fontSize: 12.5, letterSpacing: 1.6, fontWeight: FontWeight.w900, color: p.textDark)),
+        ),
+      ]),
+    );
+  }
 }
 
 class _Group extends StatelessWidget {

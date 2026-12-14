@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Training / Demo dukaan.
+/// Training / Demo dukaan — Dec 14, 2026: user ki farmaish par app se HATA DI (Settings ka card / button nahi).
+/// [init] hamesha band karta hai: kisi phone par Demo chal raha ho to agli dafa app asal dukaan kholti hai aur
+/// demo ka login (session) saaf — asal password se login. Neeche ke hifazati check (sync / backup band) bekaar
+/// magar mehfooz rehte hain. Demo ki purani file ([demoDbFileName]) ko haath nahi lagaya.
 ///
 /// On hone par app ek ALAG database file kholti hai (asal dukaan ki file ko haath nahi lagta), cloud sync
 /// band rehta hai (demo ki entries kabhi asal cloud / doosre phone par nahi jaatin), aur backup / restore
@@ -26,7 +29,14 @@ class DemoMode {
   /// App start par, DB khulne se PEHLE.
   static Future<void> init() async {
     final p = await SharedPreferences.getInstance();
-    notifier.value = p.getBool(prefKey) ?? false;
+    if (p.getBool(prefKey) ?? false) {
+      // Pehle Demo chal raha tha => band; demo user ka session asal dukaan par na chale.
+      await p.remove(prefKey);
+      for (final k in const ['session_username', 'session_displayName', 'session_role', 'session_permissions']) {
+        await p.remove(k);
+      }
+    }
+    notifier.value = false;
   }
 
   /// Flag badalta hai. DB band / session saaf karna caller ka kaam ([switchTo] dekhein UI mein).

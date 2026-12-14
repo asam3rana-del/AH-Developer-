@@ -7,7 +7,7 @@ part of 'dashboard_screen.dart';
 extension _DashboardHome on _DashboardScreenState {
   // Grid mein ye (is tarteeb se); Sale / Quick Sale bare button mein; baqi "Mazeed" sheet mein.
   static const _primary = <String>[
-    'Purchase',
+    'Reports', // Purchase ab New Sale ke saath bare button mein (Dec 14)
     'Payment\nReceived',
     'Payment\nMade',
     'Collection',
@@ -17,7 +17,7 @@ extension _DashboardHome on _DashboardScreenState {
     'Low Stock',
     'Daily Bills', // Reports ki jagah (Reports ab "Mazeed" mein)
   ];
-  static const _inHero = {'Sale', 'Quick Sale'};
+  static const _inHero = {'Sale', 'Quick Sale', 'Purchase'};
 
   Widget _homeBody(AppPalette p, MediaQueryData mq) {
     final all = _quickActions(p);
@@ -42,7 +42,17 @@ extension _DashboardHome on _DashboardScreenState {
             _searchBar(p),
             if (_query.isNotEmpty) _unifiedResults(p),
             const SizedBox(height: 16),
-            _saleButton(p),
+            // New Sale + Purchase ek hi khane mein (Purchase sirf jinhein ijazat — warna akela Sale poori chaurai).
+            if (byName['Purchase'] case final purchase?)
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(flex: 3, child: _saleButton(p, compact: true)),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 2, child: _purchaseButton(p, purchase)),
+                ]),
+              )
+            else
+              _saleButton(p),
             if (_focus != null || (_wasooli?.total ?? 0) > 0) ...[
               const SizedBox(height: 14),
               _wasooliStrip(p),
@@ -418,7 +428,7 @@ extension _DashboardHome on _DashboardScreenState {
 
   // ─────────────────────────────── Nayi Sale
 
-  Widget _saleButton(AppPalette p) {
+  Widget _saleButton(AppPalette p, {bool compact = false}) {
     final bg = p.premium ? p.accent : p.teal;
     final fg = p.premium ? p.onAccent : Colors.white;
     final chip = p.premium ? p.onAccent : Colors.white.withValues(alpha: 0.18);
@@ -461,10 +471,12 @@ extension _DashboardHome on _DashboardScreenState {
                       style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: fg)),
                   const SizedBox(height: 2),
                   Text(Loc.t('Long press: Quick Sale', 'دیر تک دبائیں: کوئیک سیل'),
-                      style: TextStyle(fontSize: 12.5, color: fg.withValues(alpha: 0.75))),
+                      maxLines: compact ? 2 : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 11.5 : 12.5, color: fg.withValues(alpha: 0.75))),
                 ]),
               ),
-              Icon(Icons.add_rounded, color: fg, size: 26),
+              if (!compact) Icon(Icons.add_rounded, color: fg, size: 26),
             ]),
           ),
         ),
@@ -473,6 +485,41 @@ extension _DashboardHome on _DashboardScreenState {
       ),
     );
   }
+
+  /// New Sale ke saath Purchase: card ka rang, sunehra kinara + icon (Sale se halka — Sale hi asal kaam).
+  Widget _purchaseButton(AppPalette p, _Action a) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: ThemeManager.isDark.value
+              ? null
+              : [BoxShadow(color: p.navy.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+        ),
+        child: Material(
+          color: p.cardWhite,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.accent.withValues(alpha: 0.45))),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _run(a),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(13)),
+                  child: Icon(Icons.inventory_2_outlined, color: p.accent, size: 21),
+                ),
+                const SizedBox(height: 6),
+                Text(Loc.t('Purchase', 'خریداری'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: p.textDark)),
+              ]),
+            ),
+          ),
+        ),
+      );
 
   // ─────────────────────────────── Wasooli patti
 

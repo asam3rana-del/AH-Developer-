@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../db/app_database.dart';
 import '../db/user_repository.dart';
 import '../backup/pc_backup_card.dart';
 import '../backup/pc_backup_mirror.dart';
@@ -13,7 +12,6 @@ import '../widgets/hanna_about_card.dart';
 import '../desktop/desktop_shell.dart' show showDesktopShortcuts;
 import '../models/misc_entities.dart';
 import '../services/credit_guard.dart';
-import '../services/demo_mode.dart';
 import '../services/credit_override_policy.dart';
 import '../services/staff_auth.dart';
 import '../services/app_lock.dart';
@@ -31,7 +29,6 @@ import '../widgets/premium_header.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/sync_section.dart';
 import '../widgets/theme_scheme_picker.dart';
-import '../sync/sync_repository.dart';
 import 'backup_export_screen.dart';
 import 'galla_screen.dart';
 import 'expense_screen.dart';
@@ -356,35 +353,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// Demo dukaan on / off. Pehle chalti sync ruke, DB band ho, session saaf ho; phir flag badalte hi
-  /// MaterialApp (key mein demo) naya banta hai aur login screen nayi file se khulti hai.
-  Future<void> _switchDemo(bool on) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(on ? Loc.t('Open Demo shop?', 'ڈیمو دکان کھولیں؟') : Loc.t('Exit Demo?', 'ڈیمو بند کریں؟')),
-        content: Text(on
-            ? Loc.t(
-                'The app will switch to a separate practice shop. First time, create a demo admin user. '
-                    'Sync and backups stay off until you exit Demo. Your real shop is not changed.',
-                'ایپ ایک الگ پریکٹس دکان پر چلی جائے گی۔ پہلی بار ڈیمو ایڈمن یوزر بنائیں۔ '
-                    'ڈیمو بند کرنے تک سنک اور بیک اپ بند رہیں گے۔ اصل دکان میں کچھ نہیں بدلے گا۔')
-            : Loc.t('Back to the real shop. Log in with your real password.',
-                'اصل دکان پر واپس۔ اپنے اصل پاس ورڈ سے لاگ اِن کریں۔')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Loc.t('Cancel', 'منسوخ کریں'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Loc.t('Continue', 'جاری رکھیں'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await SyncRepository.waitIdle();
-    await AppDatabase.instance.close();
-    await Session.clear();
-    // Is ke baad yeh screen dispose ho jati hai (MaterialApp ka key badalta hai) — context ab use nahi.
-    await DemoMode.setEnabled(on);
-  }
-
   Future<void> _logout() async {
     await Session.clear();
     if (!mounted) return;
@@ -686,22 +654,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // Hanna Fitness jaisa About card (logo, version, Hanna Solutions · Asam Hameed, WhatsApp support).
         const HannaAboutCard(),
         if (admin) _errorLogButton(),
-        if (admin || DemoMode.enabled)
-          _card(Loc.t('Demo / Training shop', 'ڈیمو / ٹریننگ دکان'), Icons.school_outlined, [
-            Text(DemoMode.enabled
-                ? Loc.t('You are in the DEMO shop. Nothing here goes to the real shop, the cloud or other phones.',
-                    'آپ ڈیمو دکان میں ہیں۔ یہاں کی کوئی انٹری اصل دکان، کلاؤڈ یا دوسرے فون پر نہیں جاتی۔')
-                : Loc.t('A separate practice shop for staff training and testing. Real data, sync and backups are not touched.',
-                    'اسٹاف کی ٹریننگ اور ٹیسٹنگ کے لیے الگ دکان۔ اصل ڈیٹا، سنک اور بیک اپ کو ہاتھ نہیں لگتا۔')),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => _switchDemo(!DemoMode.enabled),
-              icon: Icon(DemoMode.enabled ? Icons.storefront : Icons.school_outlined),
-              label: Text(DemoMode.enabled
-                  ? Loc.t('EXIT DEMO — back to real shop', 'ڈیمو بند کریں — اصل دکان')
-                  : Loc.t('OPEN DEMO SHOP', 'ڈیمو دکان کھولیں')),
-            ),
-          ]),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _logout,
