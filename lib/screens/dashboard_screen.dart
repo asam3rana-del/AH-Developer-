@@ -43,6 +43,7 @@ import 'party_transaction_screen.dart';
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
 import 'settings_screen.dart';
+import '../widgets/hanna_pos_logo.dart';
 import 'stock_report_screen.dart';
 import '../services/extra_tools.dart';
 import '../services/error_log.dart';

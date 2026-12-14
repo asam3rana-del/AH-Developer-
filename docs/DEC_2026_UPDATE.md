@@ -568,3 +568,12 @@ Hanna Footwear jaisa:
   dukaan ka naam, sunehri kinare wala card.
 * **About**: hero (logo, version, Hanna Solutions · Asam Hameed, pata), Support (WhatsApp / call / email /
   update), Privacy & data, **HANNA SOFTWARE SERIES** (Hanna POS chamakta). `lib/widgets/hanna_pos_logo.dart`.
+
+## Dashboard — Executive card (Dec 14)
+
+* Upar **Executive card**: scheme ka gehra rang, sunehri kinara + kone mein halka sunehra daira; Hanna POS logo,
+  salaam, dukaan ka naam (sunehra); **aaj ki sale bari sunehri raqam** + bills ki ginti + tareekh / role;
+  neeche shishe jaisi patti mein Lene hain / Dene hain. Switch user / Sync / Settings gol shisha buttons.
+* Raqam chhupane ki setting, tap (dikhao / report) aur long-press pehle jaise.
+* New Sale: sunehra gradient + halki chamak. Section unwan: chhoti sunehri lakeer. Tiles: halki gehrai (light),
+  gradient icon dabba. Hisaab ke number par koi asar nahi.
