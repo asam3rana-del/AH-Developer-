@@ -167,6 +167,15 @@ void main() {
       expect(m.level, MarginLevel.loss);
       expect(m.costInUnit, closeTo(10, 1e-9));
     });
+    test('aakhri purchase rate diya ho to average cost ki jagah wahi (pan pattay wala case)', () {
+      final p = _threeTier(); // average cost 480 per Carton
+      // Average se loss, lekin aakhri khareed 440 thi -> 460 par loss nahi.
+      expect(marginFor(p, 460, 'Carton').level, MarginLevel.loss);
+      expect(marginFor(p, 460, 'Carton', lastBuyCost: 440).level, MarginLevel.low);
+      expect(marginFor(p, 460, 'Carton', lastBuyCost: 440).costInUnit, closeTo(440, 1e-9));
+      // Purchase hi na ho (null / 0) to average cost hi chalti hai.
+      expect(marginFor(p, 460, 'Carton', lastBuyCost: 0).level, MarginLevel.loss);
+    });
   });
 
   group('hold / recall encoding', () {

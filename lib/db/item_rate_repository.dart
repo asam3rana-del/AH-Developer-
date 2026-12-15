@@ -48,6 +48,24 @@ class ItemRateRepository {
 
   /// Cost data: cashier ke liye query hi nahi chalti (data layer par role check),
   /// sirf UI hide karna kaafi nahi. Newest first.
+  /// Sab se nayi (active) purchase ka rate + unit — sale screen ki Loss warning isi se check hoti hai
+  /// (Rate Search ki "Last Cost" jaisa). Cashier ke liye bhi chalta hai; figures UI mein chhupi rehti hain.
+  Future<({double unitCost, String unit})?> lastPurchaseFor(String barcode) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT pi.unitCost AS unitCost, pi.unit AS unit
+      FROM purchase_items pi JOIN purchases p ON pi.billNo = p.billNo
+      WHERE pi.barcode = ? AND p.status = 'active' AND pi.unitCost > 0
+      ORDER BY p.createdAt DESC
+      LIMIT 1
+    ''', [barcode]);
+    if (rows.isEmpty) return null;
+    return (
+      unitCost: (rows.first['unitCost'] as num?)?.toDouble() ?? 0.0,
+      unit: (rows.first['unit'] as String?) ?? '',
+    );
+  }
+
   Future<List<ItemPurchaseRecord>> purchaseRecordsForItem(String barcode) async {
     if (!Session.isAdminOrManager) return const [];
     final db = await AppDatabase.instance.database;

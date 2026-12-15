@@ -463,7 +463,7 @@ extension _SaleUi on _SaleScreenState {
     if (p == null) return const SizedBox.shrink();
     final unit = _selectedUnit.isEmpty ? p.unit : _selectedUnit;
     final price = double.tryParse(_priceCtrl.text.trim()) ?? 0.0;
-    final m = marginFor(p, price, unit);
+    final m = marginFor(p, price, unit, lastBuyCost: _lastBuyCost);
     if (m.level == MarginLevel.none) return const SizedBox.shrink();
 
     // Cost figures are admin/manager only; a cashier still gets the loss

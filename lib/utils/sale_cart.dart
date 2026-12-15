@@ -142,8 +142,9 @@ class MarginInfo {
 /// Loss-protection check shown right where the rate is typed. Mirrors
 /// `updateMarginWarning()`: no cost or no typed price -> nothing to show;
 /// margin <= 0 -> loss; margin < 10% -> low; otherwise ok.
-MarginInfo marginFor(Product? product, double typedPrice, String unit) {
-  final cost = product?.cost ?? 0.0;
+/// [lastBuyCost] (primary unit) diya ho to wahi cost (aakhri purchase rate) — warna product ki average cost.
+MarginInfo marginFor(Product? product, double typedPrice, String unit, {double? lastBuyCost}) {
+  final cost = (lastBuyCost != null && lastBuyCost > 0) ? lastBuyCost : (product?.cost ?? 0.0);
   if (product == null || cost <= 0.0 || typedPrice <= 0.0) return MarginInfo.none;
   final costInUnit = product.fromPrimaryUnitRate(cost, unit);
   final margin = typedPrice - costInUnit;

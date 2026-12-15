@@ -12,6 +12,7 @@ import '../db/party_repository.dart' show PartyRepository;
 import '../db/for_whom_repository.dart';
 import '../db/party_dashboard_repository.dart';
 import '../db/product_repository.dart';
+import '../db/item_rate_repository.dart';
 import '../db/sale_repository.dart';
 import '../db/estimate_repository.dart';
 import '../db/customer_order_repository.dart';
@@ -147,6 +148,9 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
 
   /// Index of the billed line being corrected in place, or null when adding.
   int? _editingIndex;
+
+  /// Chune hue item ki aakhri purchase cost (primary unit) — Loss warning isi se.
+  double? _lastBuyCost;
 
   /// Set when the price box was filled with THIS customer's usual rate.
   String? _customerRateName;

@@ -98,12 +98,28 @@ extension _SaleCart on _SaleScreenState {
       _lastMainPrice = 0.0;
       _customerRateName = null;
       _customerRateSkipNote = null;
+      _lastBuyCost = null;
       _refillAutoPrice();
     });
+    _loadLastBuyCost(p);
     // A regular customer's own usual rate replaces the standard one.
     _suggestCustomerRate();
     _focus(_qtyFocus);
     _revealItemEntry(); // item chunte hi unit / qty / rate wala card upar nazar aaye
+  }
+
+  /// Loss warning average cost ki jagah aakhri purchase rate se (Rate Search ki "Last Cost" jaisa).
+  Future<void> _loadLastBuyCost(Product p) async {
+    try {
+      final last = await ItemRateRepository.instance.lastPurchaseFor(p.barcode);
+      if (!mounted || _pickedProduct?.barcode != p.barcode) return;
+      final cost = last == null
+          ? null
+          : p.toPrimaryUnitRate(last.unitCost, last.unit.trim().isEmpty ? p.unit : last.unit);
+      _set(() => _lastBuyCost = cost);
+    } catch (e) {
+      ErrorLog.note('sale lastBuyCost', e);
+    }
   }
 
   void _refillAutoPrice() {
