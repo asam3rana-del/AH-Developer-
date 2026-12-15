@@ -43,6 +43,14 @@ else
   cat android/gradle/wrapper/gradle-wrapper.properties
 fi
 echo "android.suppressUnsupportedCompileSdk=$TARGET_SDK" >> android/gradle.properties
+# Runner ki RAM (~7 GB) se zyada Gradle/Kotlin memory = "runner has received a shutdown signal" (build beech mein kat jati).
+# flutter create ka default -Xmx8G hata kar had mein rakho.
+sed -i '/^org\.gradle\.jvmargs=/d;/^kotlin\.daemon\.jvmargs=/d' android/gradle.properties
+cat >> android/gradle.properties <<'MEM'
+org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
+kotlin.daemon.jvmargs=-Xmx1536m
+org.gradle.workers.max=2
+MEM
 # Barcode scan (mobile_scanner): ML model APK mein nahi — Google Play services se (APK chhota rehta hai).
 grep -q 'mobile_scanner.useUnbundled' android/gradle.properties || echo "dev.steenbakker.mobile_scanner.useUnbundled=true" >> android/gradle.properties
 # Maven Central / Gradle plugin portal kabhi kabhi pal bhar ko jawab nahi dete ("Could not GET ...",
