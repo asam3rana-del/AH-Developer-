@@ -585,3 +585,15 @@ Hanna Footwear jaisa:
   rangeen patti (Hanna Footwear ka andaaz). Rang scheme ke mutabiq.
 * **Demo / Training shop hata di**: Settings ka card / button nahi. `DemoMode.init` hamesha band — pehle Demo chal
   raha ho to agli dafa asal dukaan + demo ka login saaf. Hifazati check (sync / backup) wese hi.
+
+## Dec 15: Loss warning aakhri khareed se + Hanna AI (offline)
+
+* Sale screen ki Loss / kam munafa warning ab **aakhri purchase rate** se (Rate Search ki "Last Cost" jaisa);
+  purchase na ho to average cost. Reports ka munafa wese hi (average cost).
+* **Hanna AI** (dashboard tile, internet / API ke baghair — `utils/command_parse.dart` + `screens/ai_assistant_screen.dart`):
+  * "Qasir ko 2 kilo pan pattay aur 1 kilo cheeni shopkeeper rate" => sale bill card => **Sale mein kholein**:
+    har item asli Add to Bill raaste se (customer ka rate, stock / loss warning). Pichla adhoora bill Hold mein.
+  * "Haji Adnan se 8 kilo pan pattay 3535" => purchase (sirf admin) => **Purchase mein kholein**.
+  * "aaj / kal / is mahine ki sale", "udhaar", "Qasir ka udhaar", "kam stock", "cheeni ka stock / rate".
+  * Kuch khud save nahi hota. Cashier ko cost / munafa nahi; udhaar sirf admin / manager / due_reminders.
+* CI: Android build ki Gradle memory had mein (runner shutdown se build kat jati thi).

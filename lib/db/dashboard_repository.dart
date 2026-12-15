@@ -160,6 +160,15 @@ class DashboardRepository {
     return DashboardTotals(sale, dashboardProfit(sale, cogs));
   }
 
+  /// Hanna AI: kisi muddat [start, end] ki sale + bills (returned bahar — todayTotals jaisa).
+  Future<({double sale, int bills})> saleBetween(int start, int end) async {
+    final args = [start, end];
+    final sale = await _scalar(
+        "SELECT COALESCE(SUM(total),0) FROM sales WHERE createdAt BETWEEN ? AND ? AND status!='returned'", args);
+    final bills = await _scalar("SELECT COUNT(*) FROM sales WHERE createdAt BETWEEN ? AND ? AND status!='returned'", args);
+    return (sale: sale, bills: bills.round());
+  }
+
   /// Aaj ki sale + bills + munafa (admin) + cash (aaya − gaya) + kal ki sale (muqable ke liye).
   Future<DashboardSummary> todaySummary({DateTime? now}) async {
     final t = now ?? DateTime.now();
