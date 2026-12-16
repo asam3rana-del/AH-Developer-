@@ -150,6 +150,24 @@ void main() {
       expect(c.withParty('Qasir Pan Shop').partyKnown, isTrue);
     });
 
+    test('"ko" sunai na diya: "Hafiz banshup Supari Adda Kila" => Hafiz Pan Shop, supari aadha kilo', () {
+      const supari = Product(barcode: 'sp', name: 'Supari', unit: 'Kg', stock: 5, salePrice: 2000);
+      const morabba = Product(barcode: 'mb', name: 'اشرفی مربہ آدھا کلو', unit: 'Box', stock: 5, salePrice: 140);
+      final c = parseCommand('Hafiz banshup Supari Adda Kila', [supari, morabba, ...shop],
+          customers: ['Hafiz Pan Shop', 'Hafiz Karyana', 'Ali Store']);
+      expect(c.kind, CmdKind.sale);
+      expect(c.party, 'Hafiz Pan Shop');
+      expect(c.items.single.product.barcode, 'sp');
+      expect(c.items.single.qty, 0.5);
+      expect(c.items.single.unit, 'Kg');
+    });
+
+    test('walk-in: item pehle bola to party nahi bani', () {
+      final c = parseCommand('cheeni 2 kilo', shop, customers: ['Cheema Store']);
+      expect(c.party, '');
+      expect(c.items.single.product.barcode, 'ch');
+    });
+
     test('"de do" mein do = 2 nahi', () {
       final c = _p('Ali ko cheeni de do');
       expect(c.items.single.product.barcode, 'ch');

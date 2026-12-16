@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/product.dart';
 import 'rate_mode.dart';
 import 'voice_parse.dart';
@@ -126,7 +128,7 @@ const Map<String, RateMode> _rateModeWords = {
 
 /// Unit ke lafz => ek hi "khandan" (kilo = kg = کلو).
 const Map<String, String> _unitGroup = {
-  'kilo': 'kg', 'kg': 'kg', 'kgs': 'kg', 'kilogram': 'kg', 'kilograms': 'kg', 'کلو': 'kg', 'کلوگرام': 'kg',
+  'kilo': 'kg', 'kila': 'kg', 'killo': 'kg', 'killa': 'kg', 'keelo': 'kg', 'kelo': 'kg', 'kg': 'kg', 'kgs': 'kg', 'kilogram': 'kg', 'kilograms': 'kg', 'کلو': 'kg', 'کلوگرام': 'kg',
   'gram': 'g', 'grams': 'g', 'gm': 'g', 'gms': 'g', 'g': 'g', 'گرام': 'g',
   'litre': 'l', 'liter': 'l', 'litres': 'l', 'liters': 'l', 'ltr': 'l', 'لیٹر': 'l',
   'ml': 'ml',
@@ -150,13 +152,74 @@ String _westernDigits(String s) {
   return b.toString();
 }
 
+/// Awaz-pehchaan ki bigri hui shaklein => ek pehchani hui ("adda kila" = aadha kilo).
+const _aliases = {
+  'adda': 'aadha', 'ada': 'aadha', 'addha': 'aadha', 'adha': 'aadha', 'آدھا': 'aadha', 'ادھا': 'aadha',
+  'آدھی': 'aadha', 'aadhi': 'aadha', 'paaw': 'pao', 'pav': 'pao', 'paao': 'pao', 'پاؤ': 'pao', 'پاو': 'pao',
+};
+
 /// "2kg" => "2 kg", "3,535" => "3535", Urdu hindse => 0-9, raqam ke nishan alag.
 List<String> commandWords(String text) {
   var s = _westernDigits(text.toLowerCase());
   s = s.replaceAllMapped(RegExp(r'(\d),(\d{3})'), (m) => '${m[1]}${m[2]}');
   s = s.replaceAllMapped(RegExp(r'(\d)([a-z؀-ۿ]+)'), (m) => '${m[1]} ${m[2]}');
   s = s.replaceAll(RegExp(r'[،,]'), ' , ').replaceAll(RegExp(r'[.!?۔؟]'), ' ');
-  return s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  return s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).map((w) => _aliases[w] ?? w).toList();
+}
+
+double _simple(String a, String b) {
+  if (a.isEmpty || b.isEmpty) return 0;
+  var prev = List<int>.generate(b.length + 1, (i) => i);
+  for (var i = 1; i <= a.length; i++) {
+    final cur = List<int>.filled(b.length + 1, 0)..[0] = i;
+    for (var j = 1; j <= b.length; j++) {
+      cur[j] = math.min(math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[b.length] / math.max(a.length, b.length);
+}
+
+String _skel(String w) => voiceSkeleton(romanizeUrdu(w));
+
+/// "ko" sunai na diya ("Hafiz banshup supari aadha kilo"): shuru ke lafz kisi customer ke naam jaise hon to
+/// utne lafz party. Pehla lafz naam ke pehle lafz jaisa; agle lafz naam ke baqi hisse jaise (dhaancha) —
+/// "banshup" ~ "Pan Shop". Item ke taur par zyada milta ho to party nahi. Wapas: party ke lafzon ki ginti.
+int leadingPartyWords(List<String> words, List<String> names, List<Product> products) {
+  if (names.isEmpty || words.length < 2) return 0;
+  final first = words.first;
+  if (double.tryParse(first) != null || _unitGroup.containsKey(first)) return 0;
+  final fs = _skel(first);
+  List<String> parts(String n) => n.trim().split(RegExp(r'\s+'));
+  final cands = names.where((n) {
+    final nf = parts(n).first;
+    return (fs.length >= 3 && fs == _skel(nf)) || voiceScore(first, nf) >= 0.9;
+  }).toList();
+  if (cands.isEmpty) return 0;
+  var asItem = 0.0;
+  for (final p in products) {
+    asItem = math.max(asItem, voiceScore(first, p.name, p.searchTag));
+  }
+  if (asItem >= 0.9) return 0;
+  var n = 1;
+  while (n < words.length - 1) {
+    final w = words[n];
+    if (double.tryParse(w) != null || _unitGroup.containsKey(w) || _aliases.containsValue(w)) break;
+    final spoken = words.sublist(1, n + 1).map(_skel).join();
+    var ok = false;
+    for (final c in cands) {
+      final rest = parts(c).skip(1).map(_skel).join();
+      if (rest.isEmpty || spoken.length < 2) continue;
+      final cut = rest.length > spoken.length + 1 ? rest.substring(0, spoken.length + 1) : rest;
+      if (_simple(spoken, cut) >= 0.6) {
+        ok = true;
+        break;
+      }
+    }
+    if (!ok) break;
+    n++;
+  }
+  return n;
 }
 
 bool _any(List<String> words, Set<String> set) => words.any(set.contains);
@@ -180,6 +243,12 @@ double partyScore(String spoken, String name) {
   if (a.isNotEmpty && b.isNotEmpty) {
     final x = voiceSkeleton(romanizeUrdu(a.first)), y = voiceSkeleton(romanizeUrdu(b.first));
     if (x.length >= 3 && x == y) s = s < 0.78 ? 0.78 : s;
+    // Poore naam ka jura hua dhaancha: "hafiz banshup" ~ "Hafiz Pan Shop" (hfzbnshp ~ hfzpnshp).
+    final ca = a.map(_skel).join(), cb = b.map(_skel).join();
+    if (ca.length >= 4) {
+      final j = _simple(ca, cb);
+      if (j >= 0.75 && j > s) s = j;
+    }
   }
   return s;
 }
@@ -378,8 +447,9 @@ Command parseCommand(String text, List<Product> products,
     itemWords = words.sublist(seAt + 1);
   } else {
     kind = _any(words, _purchaseWords) ? CmdKind.purchase : CmdKind.sale;
-    partyWords = const [];
-    itemWords = words;
+    final n = leadingPartyWords(words, kind == CmdKind.sale ? customers : suppliers, products);
+    partyWords = words.sublist(0, n);
+    itemWords = words.sublist(n);
   }
   itemWords = itemWords.where((w) => !_purchaseWords.contains(w) && !_saleWords.contains(w)).toList();
   final partyText = clean(partyWords.where((w) => !_saleWords.contains(w)).toList());
