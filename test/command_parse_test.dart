@@ -126,6 +126,45 @@ void main() {
     });
   });
 
+  group('asli dukaan wali galtiyan (Dec 16)', () {
+    const tissue = Product(barcode: 'ts', name: 'روز پیٹل ٹشو 450', unit: 'box', stock: 10, salePrice: 450);
+    const patti = Product(barcode: 'pt', name: 'پتی 800', unit: 'pcs', stock: 10, salePrice: 200);
+    const shop = [_pan, _cheeni, tissue, patti];
+
+    test('"Kesar Panchal ko sahi mein 2 kilo Patte add karo" => Qasir Pan Shop, pan pattay 2 Kg', () {
+      final c = parseCommand('Kesar Panchal ko sahi mein 2 kilo Patte add karo', shop,
+          customers: _customers, suppliers: _suppliers);
+      expect(c.kind, CmdKind.sale);
+      expect(c.party, 'Qasir Pan Shop');
+      expect(c.partyKnown, isTrue);
+      expect(c.items.single.product.barcode, 'pan');
+      expect(c.items.single.qty, 2);
+      expect(c.items.single.unit, 'Kg');
+      expect(c.missing, isEmpty);
+    });
+
+    test('do milte julte customer => chips, khud na chuno', () {
+      final c = parseCommand('Kesar Panchal ko 2 kilo patte', shop, customers: ['Qasir Pan Shop', 'Kausar Store']);
+      expect(c.partyKnown, isFalse);
+      expect(c.partyAlternatives, containsAll(['Qasir Pan Shop', 'Kausar Store']));
+      expect(c.withParty('Qasir Pan Shop').partyKnown, isTrue);
+    });
+
+    test('"de do" mein do = 2 nahi', () {
+      final c = _p('Ali ko cheeni de do');
+      expect(c.items.single.product.barcode, 'ch');
+      expect(c.items.single.qty, 1);
+    });
+
+    test('item badalna (chip) unit dobara milata hai', () {
+      final c = _p('Ali ko 2 kilo cheeni');
+      final changed = c.withItem(0, _pan);
+      expect(changed.items.single.product.barcode, 'pan');
+      expect(changed.items.single.unit, 'Kg');
+      expect(changed.items.single.qty, 2);
+    });
+  });
+
   test('kai andaaze: jo sab se zyada samjha wahi', () {
     final c = bestCommand(['kasir ko do kilo pan patty', 'Qasir ko 2 kilo pan pattay'], _all,
         customers: _customers, suppliers: _suppliers);

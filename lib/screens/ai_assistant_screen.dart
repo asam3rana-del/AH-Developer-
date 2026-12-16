@@ -219,6 +219,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       return _Msg(Loc.t('You don\'t have access to dues.', 'آپ کو بقایا دیکھنے کی اجازت نہیں۔'), warn: true);
     }
     final rows = await PartyDashboardRepository.instance.loadParties();
+    if (c.kind == CmdKind.partyDue && !c.partyKnown) {
+      return _Msg(Loc.t('Which one? ', 'کون سا؟ ') + c.partyAlternatives.join(' / '), warn: true);
+    }
     if (c.kind == CmdKind.partyDue) {
       final r = rows.where((x) => x.name.trim().toLowerCase() == c.party.trim().toLowerCase()).firstOrNull;
       if (r == null) return _notFound([c.party]);
@@ -327,7 +330,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             itemCount: _msgs.length + (_busy ? 1 : 0),
             itemBuilder: (_, i) => i >= _msgs.length
                 ? const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
-                : _bubble(_msgs[i]),
+                : _bubble(i),
           ),
         ),
         _inputBar(p),
@@ -375,7 +378,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     );
   }
 
-  Widget _bubble(_Msg m) {
+  Widget _bubble(int index) {
+    final m = _msgs[index];
     final p = ThemeManager.palette;
     if (m.mine) {
       return Align(
@@ -389,7 +393,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         ),
       );
     }
-    if (m.bill != null) return _billCard(m.bill!);
+    if (m.bill != null) return _billCard(index, m.bill!);
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -426,14 +430,35 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     );
   }
 
-  Widget _billCard(Command c) {
+  /// Card ka bill badlo (chip se sahi customer / item chuna).
+  void _replaceBill(int index, Command c) => setState(() => _msgs[index] = _Msg('', bill: c));
+
+  Widget _chips(String label, List<String> names, void Function(int) onPick) {
+    final p = ThemeManager.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(label, style: TextStyle(color: p.textMuted, fontSize: AppText.caption)),
+        for (var i = 0; i < names.length; i++)
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            label: Text(names[i], style: const TextStyle(fontSize: AppText.small)),
+            side: BorderSide(color: AppBrand.champagne),
+            onPressed: () => onPick(i),
+          ),
+      ]),
+    );
+  }
+
+  Widget _billCard(int index, Command c) {
     final p = ThemeManager.palette;
     final sale = c.kind == CmdKind.sale;
     final mode = _modeFor(c);
     var total = 0.0;
     var allPriced = true;
     final lines = <Widget>[];
-    for (final it in c.items) {
+    for (var n = 0; n < c.items.length; n++) {
+      final it = c.items[n];
       final pr = it.product;
       final unit = it.unit ?? (sale ? defaultUnitFor(pr) : pr.unit);
       double rate = it.rate ?? 0;
@@ -460,6 +485,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           if (it.unsure)
             Text(Loc.t('Heard "${it.heard}" — check the item', '"${it.heard}" سنا — آئٹم چیک کریں'),
                 style: TextStyle(color: p.orange, fontSize: AppText.caption)),
+          if (it.alternatives.isNotEmpty)
+            _chips(Loc.t('Or:', 'یا:'), [for (final a in it.alternatives) a.name],
+                (i) => _replaceBill(index, c.withItem(n, it.alternatives[i]))),
           if (short)
             Text(Loc.t('Stock is only ${pr.formatStockBreakdown()}', 'سٹاک صرف ${pr.formatStockBreakdown()} ہے'),
                 style: TextStyle(color: p.orange, fontSize: AppText.caption)),
@@ -493,9 +521,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         const SizedBox(height: 4),
         Text('$partyName${sale ? ' · $modeLabel' : ''}',
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.title, color: p.textDark)),
-        if (c.party.isNotEmpty && !c.partyKnown)
+        if (c.party.isNotEmpty && !c.partyKnown && c.partyAlternatives.isEmpty)
           Text(Loc.t('Not in your list — will be a new name', 'آپ کی لسٹ میں نہیں — نیا نام ہوگا'),
               style: TextStyle(color: p.orange, fontSize: AppText.caption)),
+        if (!c.partyKnown && c.partyAlternatives.isNotEmpty)
+          _chips(Loc.t('Did you mean:', 'کیا یہ مطلب تھا:'), c.partyAlternatives,
+              (i) => _replaceBill(index, c.withParty(c.partyAlternatives[i]))),
         ...lines,
         if (c.missing.isNotEmpty)
           Padding(

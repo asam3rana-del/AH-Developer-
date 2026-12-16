@@ -29,7 +29,18 @@ class CmdItem {
 
   /// Naam ka milan pakka nahi — card par "check karein".
   final bool unsure;
-  const CmdItem(this.product, this.qty, this.unit, this.rate, this.heard, {this.unsure = false});
+
+  /// Jo unit bola gaya (kilo / quarter ...) — doosra item chunne par dobara milane ke liye.
+  final String? spokenUnit;
+
+  /// Pakka na ho to qareeb ke doosre items (card par chips — tap se badlo).
+  final List<Product> alternatives;
+  const CmdItem(this.product, this.qty, this.unit, this.rate, this.heard,
+      {this.unsure = false, this.spokenUnit, this.alternatives = const []});
+
+  /// Dukandar ne chip se doosra item chuna.
+  CmdItem withProduct(Product p) =>
+      CmdItem(p, qty, resolveUnit(p, spokenUnit), rate, heard, spokenUnit: spokenUnit);
 }
 
 class Command {
@@ -46,8 +57,29 @@ class Command {
 
   /// stock / rate sawal ka item.
   final Product? product;
+
+  /// Party pakki na ho to qareeb ke naam (card par chips).
+  final List<String> partyAlternatives;
   const Command(this.kind,
-      {this.party = '', this.partyKnown = false, this.rateMode, this.items = const [], this.missing = const [], this.product});
+      {this.party = '',
+      this.partyKnown = false,
+      this.rateMode,
+      this.items = const [],
+      this.missing = const [],
+      this.product,
+      this.partyAlternatives = const []});
+
+  Command withParty(String name) =>
+      Command(kind, party: name, partyKnown: true, rateMode: rateMode, items: items, missing: missing, product: product);
+
+  Command withItem(int index, Product p) => Command(kind,
+      party: party,
+      partyKnown: partyKnown,
+      rateMode: rateMode,
+      items: [for (var i = 0; i < items.length; i++) i == index ? items[i].withProduct(p) : items[i]],
+      missing: missing,
+      product: product,
+      partyAlternatives: partyAlternatives);
 
   /// Kai andaazon mein se behtar chunne ke liye.
   int get score {
@@ -75,6 +107,16 @@ const _helpWords = {'help', 'madad', 'مدد', 'ہیلپ'};
 const _purchaseWords = {'purchase', 'khareed', 'kharid', 'khareedi', 'liya', 'liye', 'aaya', 'aya', 'mangwaya', 'خریداری', 'خریدا', 'لیا', 'آیا'};
 const _rupeeWords = {'rs', 'rupay', 'rupaye', 'rupee', 'rupees', 'rupe', 'روپے', 'روپیہ'};
 const _glueWords = {'ka', 'ke', 'ki', 'ky', 'kay', 'wala', 'wali', 'wale', 'par', 'pe', 'per', 'pr', 'kitna', 'kitni', 'kitne', 'hai', 'he', 'ha', 'hain', 'batao', 'bata', 'dikhao', 'kya', 'kia', 'is', 'iss', 'ye', 'yeh', 'sab', 'list', 'کا', 'کے', 'کی', 'والا', 'والی', 'پر', 'کتنا', 'کتنی', 'ہے', 'ہیں', 'بتاؤ', 'دکھاؤ', 'کیا', 'اس', 'یہ', 'سب', 'لسٹ', 'bill', 'bana', 'banao', 'بل', 'بناؤ'};
+
+/// Bolte hue aane wale fazool lafz — naam / item mein na milen ("sahi mein 2 kilo patte add karo").
+const _fillerWords = {
+  'sahi', 'sahih', 'mein', 'main', 'add', 'karo', 'kro', 'kardo', 'krdo', 'kar', 'kr', 'karna', 'krna', 'karein',
+  'dena', 'dedo', 'de', 'daal', 'dal', 'dalo', 'daalo', 'likho', 'likh', 'bhai', 'bhaijan', 'yaar', 'yar',
+  'please', 'plz', 'zara', 'ji', 'jee', 'acha', 'achha', 'bas', 'mujhe', 'humen', 'chahiye', 'chahye', 'chaiye',
+  'میں', 'صحیح', 'کرو', 'کر', 'کریں', 'دے', 'دینا', 'ڈالو', 'ڈال', 'لکھو', 'بھائی', 'جی', 'ذرا', 'بس', 'مجھے',
+  'چاہیے', 'ایڈ',
+};
+const _doAfter = {'de', 'kar', 'kr', 'karo', 'دے', 'کر'};
 
 const Map<String, RateMode> _rateModeWords = {
   'shopkeeper': RateMode.shopkeeper, 'dukandar': RateMode.shopkeeper, 'dukaandar': RateMode.shopkeeper,
@@ -130,6 +172,29 @@ bool _any(List<String> words, Set<String> set) => words.any(set.contains);
   return best;
 }
 
+/// Party (customer / supplier) ka milan: aam milan, ya pehle lafz ka dhaancha (awaz ne "Qasir Pan Shop" ko
+/// "Kesar Panchal" suna — "ksr" == "ksr").
+double partyScore(String spoken, String name) {
+  var s = voiceScore(spoken, name);
+  final a = spoken.trim().split(RegExp(r'\s+')), b = name.trim().split(RegExp(r'\s+'));
+  if (a.isNotEmpty && b.isNotEmpty) {
+    final x = voiceSkeleton(romanizeUrdu(a.first)), y = voiceSkeleton(romanizeUrdu(b.first));
+    if (x.length >= 3 && x == y) s = s < 0.78 ? 0.78 : s;
+  }
+  return s;
+}
+
+/// Sab se qareeb party + doosre andaaze (pakka na ho to chips ke liye).
+(String?, List<String>) _matchParty(String spoken, List<String> names) {
+  if (spoken.trim().isEmpty || names.isEmpty) return (null, const []);
+  final scored = [for (final n in names) (n, partyScore(spoken, n))]..sort((a, b) => b.$2.compareTo(a.$2));
+  final top = scored.first;
+  final second = scored.length > 1 ? scored[1].$2 : 0.0;
+  // Pakka: achha milan aur doosra naam bohat peeche.
+  if (top.$2 >= 0.7 && (top.$2 >= 0.9 || top.$2 - second >= 0.08)) return (top.$1, const []);
+  return (null, [for (final x in scored.take(3)) if (x.$2 >= 0.45) x.$1]);
+}
+
 /// Product ki ladder mein bola hua unit dhoondo (naam seedha, phir khandan se). Na mile => null.
 String? resolveUnit(Product p, String? spoken) {
   if (spoken == null || spoken.isEmpty) return null;
@@ -173,11 +238,25 @@ CmdItem? _parseItem(List<String> words, List<Product> products, Set<String> know
   final v = parseVoiceItem(rest.join(' '));
   final query = v.query.trim();
   if (query.isEmpty) return null;
-  final hit = _best<Product>(query, products, (p) => p.name, extra: (p) => p.searchTag);
-  if (hit == null) {
+  // Unit bola ho to wahi items aage jo us unit mein bikte hain ("2 kilo patte" => tissue ka dabba nahi).
+  final g = unit == null ? null : _unitGroup[unit];
+  bool fits(Product p) =>
+      resolveUnit(p, unit) != null ||
+      (g == 'kg' && resolveUnit(p, 'gram') != null) ||
+      (g == 'g' && resolveUnit(p, 'kg') != null);
+  final ranked = <(Product, double)>[];
+  for (final p in products) {
+    var s = voiceScore(query, p.name, p.searchTag);
+    if (s < 0.5) continue;
+    if (unit != null) s += fits(p) ? 0.06 : -0.12;
+    if (s >= 0.62) ranked.add((p, s));
+  }
+  ranked.sort((a, b) => b.$2.compareTo(a.$2));
+  if (ranked.isEmpty) {
     missing.add(query);
     return null;
   }
+  final hit = ranked.first;
   final p = hit.$1;
   var qty = v.qty ?? 1;
   var chosen = resolveUnit(p, unit);
@@ -196,8 +275,12 @@ CmdItem? _parseItem(List<String> words, List<Product> products, Set<String> know
       if (rate != null) rate = rate * 1000;
     }
   }
-  final confident = hit.$2 >= 0.9 || voiceIsConfident(query, rankByVoice<Product>(query, products, (x) => x.name).map((x) => x.name).toList());
-  return CmdItem(p, qty, chosen, rate, query, unsure: !confident);
+  final second = ranked.length > 1 ? ranked[1].$2 : 0.0;
+  final confident = hit.$2 >= 0.95 || (hit.$2 >= 0.8 && hit.$2 - second >= 0.1);
+  return CmdItem(p, qty, chosen, rate, query,
+      unsure: !confident,
+      spokenUnit: unit,
+      alternatives: confident ? const [] : [for (final x in ranked.skip(1).take(3)) x.$1]);
 }
 
 bool _isNumberWord(String w) => double.tryParse(w) != null;
@@ -225,12 +308,16 @@ Command parseCommand(String text, List<Product> products,
 
   RateMode? mode;
   final words = <String>[];
-  for (final w in all) {
+  for (var i = 0; i < all.length; i++) {
+    final w = all[i];
     final m = _rateModeWords[w];
     if (m != null) {
       mode = m;
       continue;
     }
+    if (_fillerWords.contains(w)) continue;
+    // "de do" / "kar do" — yahan "do" 2 nahi.
+    if (w == 'do' && i > 0 && _doAfter.contains(all[i - 1])) continue;
     words.add(w);
   }
   final knownUnits = <String>{
@@ -250,8 +337,9 @@ Command parseCommand(String text, List<Product> products,
   if (_any(words, _dueWords)) {
     final names = [...customers, ...suppliers];
     final rest = clean(words.where((w) => !_koWords.contains(w) && !_seWords.contains(w)).toList());
-    final hit = _best<String>(rest, names, (n) => n, min: 0.7);
-    if (hit != null) return Command(CmdKind.partyDue, party: hit.$1, partyKnown: true);
+    final (name, alts) = _matchParty(rest, names);
+    if (name != null) return Command(CmdKind.partyDue, party: name, partyKnown: true);
+    if (alts.isNotEmpty) return Command(CmdKind.partyDue, party: rest, partyAlternatives: alts);
     return const Command(CmdKind.dues);
   }
 
@@ -304,15 +392,14 @@ Command parseCommand(String text, List<Product> products,
   }
   if (items.isEmpty && missing.isEmpty) return const Command(CmdKind.unknown);
 
-  var party = partyText;
-  var known = false;
-  final list = kind == CmdKind.sale ? customers : suppliers;
-  final hit = _best<String>(partyText, list, (n) => n, min: 0.7);
-  if (hit != null) {
-    party = hit.$1;
-    known = true;
-  }
-  return Command(kind, party: party, partyKnown: known, rateMode: mode, items: items, missing: missing);
+  final (name, alts) = _matchParty(partyText, kind == CmdKind.sale ? customers : suppliers);
+  return Command(kind,
+      party: name ?? partyText,
+      partyKnown: name != null,
+      rateMode: mode,
+      items: items,
+      missing: missing,
+      partyAlternatives: alts);
 }
 
 /// Phone ke kai andaaze — jo sab se zyada samajh aaye wahi.
