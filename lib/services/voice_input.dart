@@ -32,11 +32,24 @@ class VoiceInput {
   static bool get supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   static Future<bool> _init() async {
-    if (_inited) return _available;
-    _inited = true;
+    if (!_inited) {
+      _inited = true;
+      try {
+        _available = await _stt.initialize(onError: (_) {}, onStatus: (_) {});
+      } catch (e) {
+        ErrorLog.note('voice init', e);
+        _available = false;
+      }
+    }
+    if (_available) await _loadLocales();
+    return _available;
+  }
+
+  /// Har dafa naye siray se: dukandar ne phone ki settings mein Urdu abhi add ki ho to bhi foran mile.
+  /// Kai Android phone poori list nahi batate — tab bhi Urdu / English dono ke button (ur-PK / phone ki apni).
+  static Future<void> _loadLocales() async {
     try {
-      _available = await _stt.initialize(onError: (_) {}, onStatus: (_) {});
-      if (_available) {
+      {
         final ids = (await _stt.locales()).map((l) => l.localeId).toList();
         String? pick(List<String> prefs) {
           for (final p in prefs) {
@@ -47,13 +60,14 @@ class VoiceInput {
           return null;
         }
 
-        _enLocale = pick(['en_PK', 'en_IN', 'en_GB', 'en_US']);
-        _urLocale = pick(['ur_PK', 'ur_IN']);
+        _enLocale = pick(['en_PK', 'en_IN', 'en_GB', 'en_US']) ?? 'en-US';
+        _urLocale = pick(['ur_PK', 'ur_IN']) ?? 'ur-PK';
       }
-    } catch (_) {
-      _available = false;
+    } catch (e) {
+      ErrorLog.note('voice locales', e);
+      _enLocale ??= 'en-US';
+      _urLocale ??= 'ur-PK';
     }
-    return _available;
   }
 
   /// Zuban ki pasand (sheet ke button se): 'ur' / 'en'; khali = khud (dukaan ke naam dekh kar).
@@ -263,8 +277,8 @@ class _ListenSheetState extends State<_ListenSheet> {
       _error = e.errorMsg.contains('no_match') || e.errorMsg.contains('speech_timeout')
           ? Loc.t('Did not catch that — tap the mic and speak again.', 'سمجھ نہیں آیا — مائیک دبا کر دوبارہ بولیں۔')
           : e.errorMsg.contains('network')
-              ? Loc.t('Internet needed for voice (or download the language offline in phone settings).',
-                  'آواز کے لیے انٹرنیٹ چاہیے (یا فون کی سیٹنگ میں زبان آف لائن ڈاؤن لوڈ کریں)۔')
+              ? Loc.t('Voice service could not connect — check internet and tap the mic again (or try the other language).',
+                  'آواز کی سروس نہیں جڑی — انٹرنیٹ چیک کر کے دوبارہ مائیک دبائیں (یا دوسری زبان آزمائیں)۔')
               : e.errorMsg.contains('language')
                   ? Loc.t('This language is not available on the phone — try the other one.',
                       'یہ زبان فون پر دستیاب نہیں — دوسری آزمائیں۔')
