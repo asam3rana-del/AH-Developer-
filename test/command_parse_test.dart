@@ -183,6 +183,46 @@ void main() {
     });
   });
 
+  group('qadam ba qadam + seekhna (Dec 16)', () {
+    test('customer: qareeb ke naam, behtar pehle', () {
+      final r = rankPartyNames(['Kesar Panchal'], ['Ali Store', 'Qasir Pan Shop', 'Kausar Store']);
+      expect(r.first, anyOf('Qasir Pan Shop', 'Kausar Store'));
+      expect(r, containsAll(['Qasir Pan Shop', 'Kausar Store']));
+      expect(r, isNot(contains('Ali Store')));
+    });
+
+    test('customer: seekha hua naam sab se pehle', () {
+      final learned = {'p:${learnKey('kesar panchal')}': 'Qasir Pan Shop'};
+      final r = rankPartyNames(['Kesar Panchal'], ['Kausar Store', 'Qasir Pan Shop'], learned: learned);
+      expect(r.first, 'Qasir Pan Shop');
+    });
+
+    test('item: "supari adda kila" => aadha kilo, unit wala pehle', () {
+      const supari = Product(barcode: 'sp', name: 'Supari', unit: 'Kg', stock: 5, salePrice: 2000);
+      const bombay = Product(barcode: 'bs', name: 'Bombay Supari', unit: 'pcs', stock: 5, salePrice: 20);
+      final g = guessItemText(['supari adda kila'], [bombay, supari, _cheeni])!;
+      expect(g.ranked.first.$1.barcode, 'sp');
+      final it = g.pick(g.ranked.first.$1);
+      expect(it.qty, 0.5);
+      expect(it.unit, 'Kg');
+    });
+
+    test('item: seekha hua barcode pakka', () {
+      final learned = {'i:${learnKey('patte')}': 'pan'};
+      final g = guessItemText(['2 kilo patte'], _all, learned: learned)!;
+      expect(g.ranked.first.$1.barcode, 'pan');
+      expect(g.confident, isTrue);
+    });
+
+    test('jumla: seekha hua customer seedha pakka', () {
+      final learned = {'p:${learnKey('kesar panchal')}': 'Qasir Pan Shop'};
+      final c = parseCommand('Kesar Panchal ko 2 kilo patte', _all,
+          customers: ['Qasir Pan Shop', 'Kausar Store'], learned: learned);
+      expect(c.party, 'Qasir Pan Shop');
+      expect(c.partyKnown, isTrue);
+    });
+  });
+
   test('kai andaaze: jo sab se zyada samjha wahi', () {
     final c = bestCommand(['kasir ko do kilo pan patty', 'Qasir ko 2 kilo pan pattay'], _all,
         customers: _customers, suppliers: _suppliers);

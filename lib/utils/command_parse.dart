@@ -254,8 +254,10 @@ double partyScore(String spoken, String name) {
 }
 
 /// Sab se qareeb party + doosre andaaze (pakka na ho to chips ke liye).
-(String?, List<String>) _matchParty(String spoken, List<String> names) {
+(String?, List<String>) _matchParty(String spoken, List<String> names, [Map<String, String> learned = const {}]) {
   if (spoken.trim().isEmpty || names.isEmpty) return (null, const []);
+  final taught = learned['p:${learnKey(spoken)}'];
+  if (taught != null && names.contains(taught)) return (taught, const []);
   final scored = [for (final n in names) (n, partyScore(spoken, n))]..sort((a, b) => b.$2.compareTo(a.$2));
   final top = scored.first;
   final second = scored.length > 1 ? scored[1].$2 : 0.0;
@@ -280,7 +282,51 @@ String? resolveUnit(Product p, String? spoken) {
 }
 
 /// Ek item ka hissa: "2 kilo pan pattay 3535" => naam, qty, unit, rate.
-CmdItem? _parseItem(List<String> words, List<Product> products, Set<String> knownUnits, List<String> missing) {
+/// Ek item ki awaz ka andaza: naam, miqdaar, bola hua unit / rate + milte julte items (behtar pehle).
+class ItemGuess {
+  final String query;
+  final double? qtySaid;
+  final String? spokenUnit;
+  final double? rate;
+  final List<(Product, double)> ranked;
+  const ItemGuess(this.query, this.qtySaid, this.spokenUnit, this.rate, this.ranked);
+
+  double get topScore => ranked.isEmpty ? 0 : ranked.first.$2;
+
+  /// Pakka: seekha hua / bilkul saaf, ya doosra bohat peeche.
+  bool get confident {
+    if (ranked.isEmpty) return false;
+    final second = ranked.length > 1 ? ranked[1].$2 : 0.0;
+    return topScore >= 0.95 || (topScore >= 0.8 && topScore - second >= 0.1);
+  }
+
+  /// Chuna gaya item => bill ki line (unit ladder se; kilo bola aur item gram mein ho to miqdaar badli).
+  CmdItem pick(Product p, {bool unsure = false, List<Product> alternatives = const []}) {
+    var qty = qtySaid ?? 1;
+    var r = rate;
+    var chosen = resolveUnit(p, spokenUnit);
+    if (spokenUnit == null && qtySaid != null && qtySaid! < 1) chosen = resolveUnit(p, 'kg');
+    if (chosen == null && spokenUnit != null) {
+      final g = _unitGroup[spokenUnit];
+      if (g == 'kg' && resolveUnit(p, 'gram') != null) {
+        chosen = resolveUnit(p, 'gram');
+        qty = qty * 1000;
+        if (r != null) r = r / 1000;
+      } else if (g == 'g' && resolveUnit(p, 'kg') != null) {
+        chosen = resolveUnit(p, 'kg');
+        qty = qty / 1000;
+        if (r != null) r = r * 1000;
+      }
+    }
+    return CmdItem(p, qty, chosen, r, query,
+        unsure: unsure, spokenUnit: spokenUnit, alternatives: alternatives);
+  }
+}
+
+/// Seekhi hui yaadein ki chabi (heard => chuna gaya): "Kesar  Panchal" = "kesar panchal".
+String learnKey(String heard) => normalizeForVoice(heard);
+
+ItemGuess? _guessItem(List<String> words, List<Product> products, Set<String> knownUnits, Map<String, String> learned) {
   String? unit;
   double? rate;
   final rest = <String>[];
@@ -313,44 +359,86 @@ CmdItem? _parseItem(List<String> words, List<Product> products, Set<String> know
       resolveUnit(p, unit) != null ||
       (g == 'kg' && resolveUnit(p, 'gram') != null) ||
       (g == 'g' && resolveUnit(p, 'kg') != null);
+  final taught = learned['i:${learnKey(query)}'];
   final ranked = <(Product, double)>[];
   for (final p in products) {
+    if (taught != null && p.barcode == taught) {
+      ranked.add((p, 1.5)); // dukandar ne khud sikhaya
+      continue;
+    }
     var s = voiceScore(query, p.name, p.searchTag);
     if (s < 0.5) continue;
     if (unit != null) s += fits(p) ? 0.06 : -0.12;
     if (s >= 0.62) ranked.add((p, s));
   }
   ranked.sort((a, b) => b.$2.compareTo(a.$2));
-  if (ranked.isEmpty) {
-    missing.add(query);
+  return ItemGuess(query, v.qty, unit, rate, ranked);
+}
+
+CmdItem? _parseItem(
+    List<String> words, List<Product> products, Set<String> knownUnits, List<String> missing, Map<String, String> learned) {
+  final g = _guessItem(words, products, knownUnits, learned);
+  if (g == null) return null;
+  if (g.ranked.isEmpty) {
+    missing.add(g.query);
     return null;
   }
-  final hit = ranked.first;
-  final p = hit.$1;
-  var qty = v.qty ?? 1;
-  var chosen = resolveUnit(p, unit);
-  // Pao / aadha bola aur unit na batayi => kilo samjho (agar item kilo mein hai).
-  if (unit == null && v.qty != null && v.qty! < 1) chosen = resolveUnit(p, 'kg');
-  // Kilo bola par item gram mein bikta hai (ya ulta) => miqdaar badlo.
-  if (chosen == null && unit != null) {
-    final g = _unitGroup[unit];
-    if (g == 'kg' && resolveUnit(p, 'gram') != null) {
-      chosen = resolveUnit(p, 'gram');
-      qty = qty * 1000;
-      if (rate != null) rate = rate / 1000;
-    } else if (g == 'g' && resolveUnit(p, 'kg') != null) {
-      chosen = resolveUnit(p, 'kg');
-      qty = qty / 1000;
-      if (rate != null) rate = rate * 1000;
+  final ok = g.confident;
+  return g.pick(g.ranked.first.$1,
+      unsure: !ok, alternatives: ok ? const [] : [for (final x in g.ranked.skip(1).take(3)) x.$1]);
+}
+
+Set<String> _knownUnits(List<Product> products) => <String>{
+      for (final p in products)
+        for (final t in p.unitLadder()) t.unit.trim().toLowerCase(),
+    }..removeWhere((u) => u.isEmpty);
+
+/// Fazool lafz / rate-mode nikal kar saaf lafz (qadam ba qadam ke liye).
+List<String> _cleanWords(String text) {
+  final all = commandWords(text);
+  final out = <String>[];
+  for (var i = 0; i < all.length; i++) {
+    final w = all[i];
+    if (_rateModeWords.containsKey(w) || _fillerWords.contains(w) || _koWords.contains(w)) continue;
+    if (w == 'do' && i > 0 && _doAfter.contains(all[i - 1])) continue;
+    out.add(w);
+  }
+  return out;
+}
+
+/// QADAM BA QADAM: sirf ek item bola ("supari aadha kilo") — phone ke sab andaazon mein se behtar.
+ItemGuess? guessItemText(List<String> heard, List<Product> products, {Map<String, String> learned = const {}}) {
+  final units = _knownUnits(products);
+  ItemGuess? best;
+  for (final h in heard) {
+    final g = _guessItem(_cleanWords(h), products, units, learned);
+    if (g == null) continue;
+    if (best == null || g.topScore > best.topScore) best = g;
+  }
+  return best;
+}
+
+/// QADAM BA QADAM: customer ka naam bola — seekha hua pehle, phir qareeb ke (zyada se zyada [max]).
+List<String> rankPartyNames(List<String> heard, List<String> names,
+    {Map<String, String> learned = const {}, int max = 4}) {
+  final best = <String, double>{};
+  for (final h in heard) {
+    final spoken = _cleanWords(h).where((w) => !_glueWords.contains(w) && !_saleWords.contains(w)).join(' ');
+    if (spoken.isEmpty) continue;
+    final taught = learned['p:${learnKey(spoken)}'];
+    if (taught != null && names.contains(taught)) best[taught] = 2;
+    for (final n in names) {
+      final sc = partyScore(spoken, n);
+      if (sc >= 0.45 && sc > (best[n] ?? 0)) best[n] = sc;
     }
   }
-  final second = ranked.length > 1 ? ranked[1].$2 : 0.0;
-  final confident = hit.$2 >= 0.95 || (hit.$2 >= 0.8 && hit.$2 - second >= 0.1);
-  return CmdItem(p, qty, chosen, rate, query,
-      unsure: !confident,
-      spokenUnit: unit,
-      alternatives: confident ? const [] : [for (final x in ranked.skip(1).take(3)) x.$1]);
+  final list = best.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  return [for (final e in list.take(max)) e.key];
 }
+
+/// Party ke lafz (saaf) — seekhne ki chabi ke liye.
+String spokenPartyText(String heard) =>
+    _cleanWords(heard).where((w) => !_glueWords.contains(w) && !_saleWords.contains(w)).join(' ');
 
 bool _isNumberWord(String w) => double.tryParse(w) != null;
 
@@ -371,7 +459,7 @@ List<List<String>> _splitItems(List<String> words) {
 
 /// Bola / likha hukam samjho. [customers] / [suppliers]: list ke naam (party milane ke liye).
 Command parseCommand(String text, List<Product> products,
-    {List<String> customers = const [], List<String> suppliers = const []}) {
+    {List<String> customers = const [], List<String> suppliers = const [], Map<String, String> learned = const {}}) {
   final all = commandWords(text);
   if (all.isEmpty) return const Command(CmdKind.unknown);
 
@@ -389,10 +477,7 @@ Command parseCommand(String text, List<Product> products,
     if (w == 'do' && i > 0 && _doAfter.contains(all[i - 1])) continue;
     words.add(w);
   }
-  final knownUnits = <String>{
-    for (final p in products)
-      for (final t in p.unitLadder()) t.unit.trim().toLowerCase(),
-  }..removeWhere((u) => u.isEmpty);
+  final knownUnits = _knownUnits(products);
   final hasDigits = words.any((w) => double.tryParse(w) != null);
   final koAt = words.indexWhere(_koWords.contains);
   final seAt = words.indexWhere(_seWords.contains);
@@ -406,7 +491,7 @@ Command parseCommand(String text, List<Product> products,
   if (_any(words, _dueWords)) {
     final names = [...customers, ...suppliers];
     final rest = clean(words.where((w) => !_koWords.contains(w) && !_seWords.contains(w)).toList());
-    final (name, alts) = _matchParty(rest, names);
+    final (name, alts) = _matchParty(rest, names, learned);
     if (name != null) return Command(CmdKind.partyDue, party: name, partyKnown: true);
     if (alts.isNotEmpty) return Command(CmdKind.partyDue, party: rest, partyAlternatives: alts);
     return const Command(CmdKind.dues);
@@ -457,12 +542,12 @@ Command parseCommand(String text, List<Product> products,
   final missing = <String>[];
   final items = <CmdItem>[];
   for (final seg in _splitItems(itemWords)) {
-    final it = _parseItem(seg, products, knownUnits, missing);
+    final it = _parseItem(seg, products, knownUnits, missing, learned);
     if (it != null) items.add(it);
   }
   if (items.isEmpty && missing.isEmpty) return const Command(CmdKind.unknown);
 
-  final (name, alts) = _matchParty(partyText, kind == CmdKind.sale ? customers : suppliers);
+  final (name, alts) = _matchParty(partyText, kind == CmdKind.sale ? customers : suppliers, learned);
   return Command(kind,
       party: name ?? partyText,
       partyKnown: name != null,
@@ -474,10 +559,10 @@ Command parseCommand(String text, List<Product> products,
 
 /// Phone ke kai andaaze — jo sab se zyada samajh aaye wahi.
 Command bestCommand(List<String> heard, List<Product> products,
-    {List<String> customers = const [], List<String> suppliers = const []}) {
+    {List<String> customers = const [], List<String> suppliers = const [], Map<String, String> learned = const {}}) {
   Command? best;
   for (var i = 0; i < heard.length; i++) {
-    final c = parseCommand(heard[i], products, customers: customers, suppliers: suppliers);
+    final c = parseCommand(heard[i], products, customers: customers, suppliers: suppliers, learned: learned);
     if (best == null || c.score > best.score) best = c;
   }
   return best ?? const Command(CmdKind.unknown);
