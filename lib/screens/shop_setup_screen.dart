@@ -279,7 +279,7 @@ class _ShopSetupScreenState extends State<ShopSetupScreen> {
             Loc.t('3. Extra sections', '3۔ اضافی حصے'),
             Loc.t('Sale, purchase, khata and stock are always on. Turn on only what your shop needs — keeps the app simple.',
                 'سیل، خریداری، کھاتہ اور اسٹاک ہمیشہ آن۔ صرف وہی آن کریں جو آپ کی دکان کو چاہیے — ایپ سادہ رہے گی۔')),
-        for (final t in ExtraTool.values)
+        for (final t in ExtraTools.offered)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(

@@ -199,7 +199,7 @@ extension _SettingsCards on _SettingsScreenState {
         style: TextStyle(fontSize: 12.5, color: ThemeManager.palette.textMuted),
       ),
       const SizedBox(height: 4),
-      for (final t in ExtraTool.values)
+      for (final t in ExtraTools.offered)
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           dense: true,

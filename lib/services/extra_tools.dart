@@ -52,7 +52,15 @@ class ExtraTools {
     return (existing, data);
   }
 
-  static bool on(ExtraTool t) => _on[t] ?? true;
+  /// Dec 17: Customer / Supplier ka Amanat (deposit) / Qarz (loan) hissa app se hata diya — hamesha OFF aur
+  /// Settings / Shop setup ki list mein bhi nahi. DATA NAHI MITA: purani entries party ke khate mein
+  /// (sirf parhne ke liye) nazar aati rehti hain, taa ke koi raqam chhupi na rahe.
+  static const removed = {ExtraTool.amanat};
+
+  /// Settings / Shop setup mein dikhne wale tools (hataye hue nahi).
+  static List<ExtraTool> get offered => [for (final t in ExtraTool.values) if (!removed.contains(t)) t];
+
+  static bool on(ExtraTool t) => removed.contains(t) ? false : (_on[t] ?? true);
 
   static Future<void> load() async {
     try {

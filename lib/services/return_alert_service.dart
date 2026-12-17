@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db/due_reminders_repository.dart';
 import 'due_alert_service.dart';
+import 'extra_tools.dart';
 import 'session.dart';
 
 /// Roz ek notification: Amanat / Loan parties jin ki wapsi ki tarikh AAJ hai ya guzar chuki
@@ -28,6 +29,8 @@ class ReturnAlertService {
   /// Notification dikhao (agar koi tarikh aa chuki ho). true = dikhayi gayi.
   static Future<bool> checkAndNotify({DateTime? now, bool force = false}) async {
     if (!DueAlertService.supported) return false;
+    // Dec 17: Amanat / Qarz hissa hata diya — us ki wapsi ki tarikh ka notification bhi nahi.
+    if (!ExtraTools.on(ExtraTool.amanat)) return false;
     try {
       final t = now ?? DateTime.now();
       final prefs = await SharedPreferences.getInstance();

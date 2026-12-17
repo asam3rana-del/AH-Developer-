@@ -17,9 +17,16 @@ void main() {
   test('pehle se faisla ho chuka (decided) => sab ON default, DB nahi chhuta', () async {
     SharedPreferences.setMockInitialValues({'extra_tools_decided': true});
     await ExtraTools.load();
-    for (final t in ExtraTool.values) {
+    for (final t in ExtraTools.offered) {
       expect(ExtraTools.on(t), isTrue, reason: t.name);
     }
+  });
+
+  test('Dec 17: Amanat / Qarz hata diya — hamesha OFF, list mein bhi nahi', () async {
+    SharedPreferences.setMockInitialValues({'extra_tools_decided': true, 'extra_tool_amanat': true});
+    await ExtraTools.load();
+    expect(ExtraTools.on(ExtraTool.amanat), isFalse);
+    expect(ExtraTools.offered, isNot(contains(ExtraTool.amanat)));
   });
 
   test('OFF yaad rehta hai, revision badhta hai', () async {
