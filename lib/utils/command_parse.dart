@@ -418,6 +418,38 @@ ItemGuess? guessItemText(List<String> heard, List<Product> products, {Map<String
   return best;
 }
 
+/// QADAM BA QADAM: ek saath kai item ("2 kilo cheeni aur 1 kilo daal") — har item ka alag andaza.
+/// Phone ke andaazon mein se woh jis ke zyada item mile (jama score). Na mile wale item ka ranked khali.
+List<ItemGuess> guessItemsText(List<String> heard, List<Product> products, {Map<String, String> learned = const {}}) {
+  final units = _knownUnits(products);
+  List<ItemGuess> best = const [];
+  var bestScore = -1.0;
+  for (final h in heard) {
+    final out = <ItemGuess>[];
+    var score = 0.0;
+    for (final seg in _splitItems(_cleanWords(h))) {
+      final g = _guessItem(seg, products, units, learned);
+      if (g == null) continue;
+      out.add(g);
+      score += g.ranked.isEmpty ? 0 : (g.topScore > 1 ? 1 : g.topScore);
+    }
+    if (out.isNotEmpty && score > bestScore) {
+      best = out;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/// QADAM BA QADAM, customer wale qadam par poora jumla bola ("Qasir ko 2 kilo patte"):
+/// "ko" se pehle customer, baad mein items. "ko" na ho => null.
+(String, String)? splitPartySentence(String heard) {
+  final words = commandWords(heard);
+  final at = words.indexWhere(_koWords.contains);
+  if (at <= 0 || at >= words.length - 1) return null;
+  return (words.sublist(0, at).join(' '), words.sublist(at + 1).join(' '));
+}
+
 /// QADAM BA QADAM: customer ka naam bola — seekha hua pehle, phir qareeb ke (zyada se zyada [max]).
 List<String> rankPartyNames(List<String> heard, List<String> names,
     {Map<String, String> learned = const {}, int max = 4}) {
