@@ -400,7 +400,40 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
         Row(children: [
           tile(widget.isCustomer ? Loc.t('Last Sale', 'آخری سیل') : Loc.t('Last Purchase', 'آخری خریداری'), last,
               p.textDark),
+          // Dec 17: opening balance pehle Receivable mein judta tha par kahin likha nahi tha — customer ko
+          // hisaab ghalat lagta tha. Sirf dikhana; koi raqam / formula nahi badla.
+          if (st.opening.abs() > 0.009)
+            tile(Loc.t('Opening Balance', 'ابتدائی بیلنس'), _rs(st.opening), p.textDark)
+          else
+            const Expanded(child: SizedBox()),
         ]),
+        if (_hisaabMatches(st)) _hisaabLine(p, st),
     ]);
+  }
+
+  /// Opening + kul bill − kul wusool == roz ka baqaya? (stuck / qarz wale customer par na mile to line nahi.)
+  bool _hisaabMatches(PartyTxStats st) =>
+      st.opening.abs() > 0.009 &&
+      st.stuck.abs() < 0.009 &&
+      (st.opening + st.totalAmount - st.totalPaid - st.closing).abs() < 1.0;
+
+  Widget _hisaabLine(AppPalette p, PartyTxStats st) {
+    String n(double v) => _rs(v).replaceFirst('Rs ', '');
+    final bill = widget.isCustomer ? Loc.t('Sales', 'سیل') : Loc.t('Purchases', 'خریداری');
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 10),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: p.border))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(Loc.t('Hisaab', 'حساب'), style: TextStyle(fontSize: 11.5, color: p.textMuted)),
+        const SizedBox(height: 3),
+        Text(
+          '${Loc.t('Opening', 'ابتدائی')} ${n(st.opening)} + $bill ${n(st.totalAmount)} − '
+          '${Loc.t('Paid', 'ادا')} ${n(st.totalPaid)} = ${_rs(st.closing)}',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.textDark),
+        ),
+      ]),
+    );
   }
 }
