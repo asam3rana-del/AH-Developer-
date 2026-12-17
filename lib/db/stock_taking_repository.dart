@@ -61,6 +61,25 @@ List<Product> filterStockTakeProducts(List<Product> all, String query) {
 }
 
 /// Kitne items ki gintee likhi ja chuki (sirf wo jo number hain) — Kotlin updateSummary().
+/// Dec 17: Stock Taking mein har unit ka alag khana (Kg / Quarter / Gram). [tiers]: unit => likha text.
+/// Wapas: SMALLEST unit ki gintee ka text — sab khali => null (gina hi nahi); koi lafz number na ho => wahi text
+/// (taa ke countedItems / firstInvalidCount usay pakren). "1 Kg + 3 Quarter" => "1750".
+String? combineTierCounts(Product p, Map<String, String> tiers) {
+  var any = false;
+  var total = 0.0;
+  for (final e in tiers.entries) {
+    final t = e.value.trim();
+    if (t.isEmpty) continue;
+    any = true;
+    final v = double.tryParse(t);
+    if (v == null || !v.isFinite) return t;
+    total += p.toSmallestUnits(v, e.key);
+  }
+  if (!any) return null;
+  final r = (total * 10000).round() / 10000;
+  return r == r.truncateToDouble() ? r.toInt().toString() : r.toString();
+}
+
 int countedItems(Map<String, String> entered) =>
     entered.values.where((t) => double.tryParse(t.trim()) != null).length; // NaN/Infinity validateCount rokta hai
 

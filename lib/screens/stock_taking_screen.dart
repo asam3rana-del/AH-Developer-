@@ -13,7 +13,8 @@ import '../services/voice_input.dart';
 ///
 /// Usool (Kotlin jaise):
 ///  * KHALI field = "aaj nahi gina" (0 nahi) — sirf jin ki gintee likhi wahi chuute hain.
-///  * Gintee product ki SMALLEST unit mein (Product.stock ki basis) — row par unit ka naam likha hai.
+///  * Dec 17: kai unit wale item (Kg / Quarter / Gram) ke row par HAR unit ka alag khana — pehle sirf smallest
+///    unit thi, "2" likhne par 2 Gram ban jata tha. Jo bharein wo smallest mein jud kar (combineTierCounts) jata hai.
 ///  * Search se list filter hone par likhi hui ginti gum nahi hoti (controller barcode ke hisaab se).
 ///  * Confirm = sab lines + `STOCK_TAKE` ledger rows + sync_queue ek transaction mein + ek audit entry.
 ///
@@ -43,8 +44,10 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
   final _search = TextEditingController();
   final _note = TextEditingController();
 
-  /// barcode -> gintee ka controller. Filtering se row rebuild hoti hai, controller nahi — isliye ginti bachi rehti hai.
+  /// "barcode|unit" -> gintee ka controller (har unit ka alag khana). Filtering se row rebuild hoti hai,
+  /// controller nahi — isliye ginti bachi rehti hai.
   final Map<String, TextEditingController> _counts = {};
+  Map<String, Product> _byBarcode = const {};
 
   List<Product>? _all;
   String? _error;
@@ -74,6 +77,7 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
       if (!mounted) return;
       setState(() {
         _all = list;
+        _byBarcode = {for (final p in list) p.barcode: p};
         _error = null;
       });
     } catch (e) {
@@ -81,13 +85,26 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
     }
   }
 
-  TextEditingController _controllerFor(String barcode) => _counts.putIfAbsent(barcode, () => TextEditingController());
+  TextEditingController _controllerFor(String barcode, String unit) =>
+      _counts.putIfAbsent('$barcode|$unit', () => TextEditingController());
 
-  /// Sirf wo entries jin mein kuch likha hai (barcode -> text).
-  Map<String, String> get _entered => {
-        for (final e in _counts.entries)
-          if (e.value.text.trim().isNotEmpty) e.key: e.value.text,
-      };
+  /// Sirf wo items jin mein kuch likha hai: barcode -> SMALLEST unit ki gintee (sab unit ke khane jor kar).
+  Map<String, String> get _entered {
+    final tiers = <String, Map<String, String>>{};
+    for (final e in _counts.entries) {
+      if (e.value.text.trim().isEmpty) continue;
+      final i = e.key.lastIndexOf('|');
+      (tiers[e.key.substring(0, i)] ??= {})[e.key.substring(i + 1)] = e.value.text;
+    }
+    final out = <String, String>{};
+    tiers.forEach((barcode, t) {
+      final p = _byBarcode[barcode];
+      if (p == null) return;
+      final v = combineTierCounts(p, t);
+      if (v != null) out[barcode] = v;
+    });
+    return out;
+  }
 
   void _toast(String m, {bool long = false}) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(m), duration: Duration(seconds: long ? 4 : 2)));
@@ -272,47 +289,77 @@ class _StockTakingBodyState extends State<_StockTakingBody> {
         ]),
       );
 
+  Widget _countField(AppPalette p, Product pr, String unit, {double? width}) {
+    final field = NumericKeypadField(
+      controller: _controllerFor(pr.barcode, unit),
+      allowDecimal: true,
+      label: '${pr.name} — ${Loc.t('Counted', 'گنتی')} ($unit)',
+      style: TextStyle(fontSize: 14, color: p.textDark),
+      decoration: InputDecoration(
+        isDense: true,
+        hintText: Loc.t('Counted', 'گنتی'),
+        hintStyle: TextStyle(color: p.textMuted),
+        filled: true,
+        fillColor: p.fieldFill,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.border)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.border)),
+      ),
+      onChanged: (_) => setState(() {}),
+      onDone: () => setState(() {}),
+    );
+    return SizedBox(
+      width: width,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(unit, style: TextStyle(fontSize: 11.5, color: p.textMuted)),
+        const SizedBox(height: 3),
+        field,
+      ]),
+    );
+  }
+
   Widget _row(AppPalette p, Product pr) {
-    final unit = pr.smallestUnitName();
+    // Bari unit pehle (Kg, Quarter, Gram).
+    final units = [for (final t in pr.unitLadder().reversed) t.unit];
+    final multi = units.length > 1;
+    final counted = multi ? _entered[pr.barcode] : null;
+    final countedV = counted == null ? null : double.tryParse(counted);
+    final info = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
+      const SizedBox(height: 3),
+      Text('${Loc.t('System: ', 'سسٹم: ')}${pr.formatStockBreakdown()}', style: TextStyle(fontSize: 12.5, color: p.textMuted)),
+    ]);
     return Container(
       key: ValueKey(pr.barcode),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: _box(p, 14),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(pr.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: p.textDark)),
-            const SizedBox(height: 3),
-            Text('${Loc.t('System: ', 'سسٹم: ')}${pr.formatStockBreakdown()}',
-                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
-            const SizedBox(height: 2),
-            Text(Loc.t('Count in $unit', 'گنتی $unit میں'), style: TextStyle(fontSize: 11.5, color: p.textMuted)),
-          ]),
-        ),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 92,
-          child: NumericKeypadField(
-            controller: _controllerFor(pr.barcode),
-            allowDecimal: true,
-            label: '${pr.name} — ${Loc.t('Counted', 'گنتی')} ($unit)',
-            style: TextStyle(fontSize: 14, color: p.textDark),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: Loc.t('Counted', 'گنتی'),
-              hintStyle: TextStyle(color: p.textMuted),
-              filled: true,
-              fillColor: p.fieldFill,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.border)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.border)),
-            ),
-            onChanged: (_) => setState(() {}),
-            onDone: () => setState(() {}),
-          ),
-        ),
-      ]),
+      child: !multi
+          ? Row(children: [
+              Expanded(child: info),
+              const SizedBox(width: 10),
+              _countField(p, pr, units.isEmpty ? pr.smallestUnitName() : units.first, width: 92),
+            ])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              info,
+              const SizedBox(height: 8),
+              Row(children: [
+                for (var i = 0; i < units.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _countField(p, pr, units[i])),
+                ],
+              ]),
+              if (countedV != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${Loc.t('Count', 'گنتی')} = ${pr.copyWith(stock: countedV).formatStockBreakdown()}'
+                    ' (${formatStockTakeQty(countedV)} ${pr.smallestUnitName()})'
+                    '${(countedV - pr.stock).abs() > 0.0001 ? ' · ${countedV > pr.stock ? '+' : ''}${formatStockTakeQty(countedV - pr.stock)} ${pr.smallestUnitName()}' : ''}',
+                    style: TextStyle(fontSize: 12, color: p.flatTealFg),
+                  ),
+                ),
+            ]),
     );
   }
 

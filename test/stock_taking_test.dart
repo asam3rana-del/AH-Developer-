@@ -124,4 +124,23 @@ void main() {
       expect(s.contains('Eggs: 4 \u2192 6 (+2)'), isTrue);
     });
   });
+
+  group('combineTierCounts (Dec 17: har unit ka khana)', () {
+    const pan = Product(
+        barcode: 'pan', name: 'Pan', unit: 'Kg', secondaryUnit: 'Quarter', secondaryUnitQty: 4,
+        tertiaryUnit: 'Gram', tertiaryUnitQty: 250, stock: 1500);
+    test('1 Kg + 3 Quarter = 1750 Gram', () => expect(combineTierCounts(pan, {'Kg': '1', 'Quarter': '3'}), '1750'));
+    test('sirf Kg "2" = 2000 (pehle 2 Gram ban jata tha)', () => expect(combineTierCounts(pan, {'Kg': '2'}), '2000'));
+    test('sirf Gram', () => expect(combineTierCounts(pan, {'Gram': '300'}), '300'));
+    test('sab khali = gina nahi', () => expect(combineTierCounts(pan, {'Kg': ' ', 'Gram': ''}), isNull));
+    test('galat text wapas (countedItems usay nahi ginta)', () {
+      final v = combineTierCounts(pan, {'Kg': 'abc'});
+      expect(v, 'abc');
+      expect(countedItems({'pan': v!}), 0);
+    });
+    test('variance smallest unit mein', () {
+      final v = buildVariances({'pan': combineTierCounts(pan, {'Kg': '1', 'Quarter': '3'})!}, {'pan': pan});
+      expect(v.single.delta, 250);
+    });
+  });
 }
