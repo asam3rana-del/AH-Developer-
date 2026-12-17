@@ -597,3 +597,10 @@ Hanna Footwear jaisa:
   * "aaj / kal / is mahine ki sale", "udhaar", "Qasir ka udhaar", "kam stock", "cheeni ka stock / rate".
   * Kuch khud save nahi hota. Cashier ko cost / munafa nahi; udhaar sirf admin / manager / due_reminders.
 * CI: Android build ki Gradle memory had mein (runner shutdown se build kat jati thi).
+
+## Dec 17
+* Party Details: Opening Balance + Hisaab line. Stock Taking: har unit ka khana.
+* Amanat (deposit) / Qarz (loan) hissa hataya (ExtraTools.removed) — data nahi mita, purani entries khate mein.
+* Hanna AI qadam ba qadam v2: haal ke customers chips, poora jumla ("Qasir ko ...") customer qadam par,
+  ek saath kai item ("aur"), pakke khud / baqi ek ek, "lisst mein talash" (customer / item), "chhorein",
+  miqdaar par tap kar ke likho.

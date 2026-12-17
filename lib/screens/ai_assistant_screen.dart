@@ -52,6 +52,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   List<Product> _products = const [];
   List<String> _customers = const [];
   List<String> _suppliers = const [];
+  List<String> _recent = const [];
   final _customerRateType = <String, String>{};
   bool _busy = false;
 
@@ -90,11 +91,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       final products = await ProductRepository.instance.listAll();
       final customers = await CustomerRepository.instance.listAll();
       final suppliers = _admin ? await SupplierRepository.instance.listAll() : const [];
+      var recent = const <String>[];
+      try {
+        recent = await DashboardRepository.instance.recentCustomerNames();
+      } catch (e) {
+        ErrorLog.note('ai recent', e);
+      }
       if (!mounted) return;
       setState(() {
         _products = products;
         _customers = [for (final c in customers) c.name];
         _suppliers = [for (final s in suppliers) s.name];
+        _recent = recent;
         for (final c in customers) {
           _customerRateType[c.name.trim().toLowerCase()] = c.rateType;
         }
@@ -343,6 +351,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               products: _products,
               customers: _customers,
               customerRateType: _customerRateType,
+              recentCustomers: _recent,
               onReload: _load,
             )
           : Column(children: [

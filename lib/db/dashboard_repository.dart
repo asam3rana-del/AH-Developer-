@@ -160,6 +160,17 @@ class DashboardRepository {
     return DashboardTotals(sale, dashboardProfit(sale, cogs));
   }
 
+  /// Hanna AI (qadam ba qadam): haal hi mein jin customers ko sale hui — pehle qadam par ek tap se chunne ke liye.
+  Future<List<String>> recentCustomerNames({int limit = 8}) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery(
+        "SELECT c.name AS name FROM sales s JOIN customers c ON c.id = s.customerId "
+        "WHERE s.status != 'returned' AND TRIM(COALESCE(c.name, '')) != '' "
+        "GROUP BY s.customerId ORDER BY MAX(s.createdAt) DESC LIMIT ?",
+        [limit]);
+    return [for (final r in rows) '${r['name']}'];
+  }
+
   /// Hanna AI: kisi muddat [start, end] ki sale + bills (returned bahar — todayTotals jaisa).
   Future<({double sale, int bills})> saleBetween(int start, int end) async {
     final args = [start, end];

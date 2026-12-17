@@ -223,6 +223,30 @@ void main() {
     });
   });
 
+  group('qadam ba qadam v2 (Dec 17)', () {
+    test('ek saath kai item', () {
+      final g = guessItemsText(['2 kilo cheeni aur 1 kilo pan pattay'], _all);
+      expect(g.length, 2);
+      expect(g[0].ranked.first.$1.barcode, 'ch');
+      expect(g[0].pick(g[0].ranked.first.$1).qty, 2);
+      expect(g[1].ranked.first.$1.barcode, 'pan');
+    });
+
+    test('na milne wala item khali ranked ke saath', () {
+      final g = guessItemsText(['2 kilo cheeni aur 1 xyzqw'], _all);
+      expect(g.length, 2);
+      expect(g[1].ranked, isEmpty);
+    });
+
+    test('customer wale qadam par poora jumla', () {
+      final s = splitPartySentence('Qasir ko 2 kilo patte aur 1 kilo cheeni');
+      expect(s, isNotNull);
+      expect(s!.$1, 'qasir');
+      expect(s.$2, '2 kilo patte aur 1 kilo cheeni');
+      expect(splitPartySentence('qasir pan shop'), isNull);
+    });
+  });
+
   test('kai andaaze: jo sab se zyada samjha wahi', () {
     final c = bestCommand(['kasir ko do kilo pan patty', 'Qasir ko 2 kilo pan pattay'], _all,
         customers: _customers, suppliers: _suppliers);
