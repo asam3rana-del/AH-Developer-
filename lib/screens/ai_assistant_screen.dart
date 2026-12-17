@@ -7,6 +7,9 @@ import '../db/product_repository.dart';
 import '../db/reports_repository.dart' show ReportPeriod, reportRangeFor;
 import '../db/supplier_repository.dart';
 import '../models/product.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../services/ai_memory.dart';
 import '../services/error_log.dart';
 import '../services/permissions.dart';
 import '../services/session.dart';
@@ -19,6 +22,7 @@ import '../utils/rate_mode.dart';
 import '../utils/sale_cart.dart' show defaultUnitFor, formatQty, formatAmount;
 import '../utils/voice_parse.dart' show mostlyUrduNames;
 import '../widgets/app_ui.dart';
+import 'ai_step_view.dart';
 import 'purchase_screen.dart';
 import 'sale_screen.dart';
 
@@ -51,6 +55,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final _customerRateType = <String, String>{};
   bool _busy = false;
 
+  /// true = qadam ba qadam (customer => item => item), false = ek jumla / sawal (chat).
+  bool _stepMode = true;
+  static const _modeKey = 'ai_step_mode';
+
   bool get _admin => Session.isAdmin;
   bool get _seesCost => Session.isAdminOrManager;
 
@@ -59,6 +67,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     super.initState();
     _msgs.add(_Msg(_helpText()));
     _load();
+    SharedPreferences.getInstance().then((prefs) {
+      final v = prefs.getBool(_modeKey);
+      if (v != null && mounted) setState(() => _stepMode = v);
+    });
+  }
+
+  void _setMode(bool step) {
+    setState(() => _stepMode = step);
+    SharedPreferences.getInstance().then((prefs) => prefs.setBool(_modeKey, step));
   }
 
   @override
@@ -116,7 +133,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     _toBottom();
     _Msg reply;
     try {
-      final cmd = bestCommand(said, _products, customers: _customers, suppliers: _suppliers);
+      final learned = await AiMemory.load();
+      final cmd = bestCommand(said, _products, customers: _customers, suppliers: _suppliers, learned: learned);
       reply = await _answer(cmd);
     } catch (e) {
       ErrorLog.note('ai answer', e);
@@ -292,13 +310,42 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       backgroundColor: p.bg,
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(Loc.t('Hanna AI assistant', 'حنا AI اسسٹنٹ')),
-          Text(Loc.t('Speak or type — you check before saving', 'بولیں یا لکھیں — سیو سے پہلے آپ دیکھیں گے'),
+          Text(Loc.t('Hanna AI', 'حنا AI'), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(Loc.t('You check before saving', 'سیو سے پہلے آپ دیکھیں گے'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: AppText.caption, color: AppBrand.champagne)),
         ]),
-        actions: [Padding(padding: const EdgeInsets.only(right: 14), child: Icon(Icons.auto_awesome_rounded, color: AppBrand.champagne))],
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                selectedBackgroundColor: AppBrand.champagne,
+                selectedForegroundColor: AppBrand.onFill(AppBrand.champagne),
+                foregroundColor: AppBrand.champagne,
+                side: BorderSide(color: AppBrand.champagne),
+              ),
+              segments: [
+                ButtonSegment(value: true, label: Text(Loc.t('Step by step', 'قدم بہ قدم'))),
+                ButtonSegment(value: false, label: Text(Loc.t('Ask', 'سوال'))),
+              ],
+              selected: {_stepMode},
+              onSelectionChanged: (v) => _setMode(v.first),
+            ),
+          ),
+        ],
       ),
-      body: Column(children: [
+      body: _stepMode
+          ? AiStepView(
+              products: _products,
+              customers: _customers,
+              customerRateType: _customerRateType,
+              onReload: _load,
+            )
+          : Column(children: [
         SizedBox(
           height: 46,
           child: ListView(
@@ -487,7 +534,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 style: TextStyle(color: p.orange, fontSize: AppText.caption)),
           if (it.alternatives.isNotEmpty)
             _chips(Loc.t('Or:', 'یا:'), [for (final a in it.alternatives) a.name],
-                (i) => _replaceBill(index, c.withItem(n, it.alternatives[i]))),
+                (i) {
+              AiMemory.rememberItem(it.heard, it.alternatives[i].barcode);
+              _replaceBill(index, c.withItem(n, it.alternatives[i]));
+            }),
           if (short)
             Text(Loc.t('Stock is only ${pr.formatStockBreakdown()}', 'سٹاک صرف ${pr.formatStockBreakdown()} ہے'),
                 style: TextStyle(color: p.orange, fontSize: AppText.caption)),
@@ -526,7 +576,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               style: TextStyle(color: p.orange, fontSize: AppText.caption)),
         if (!c.partyKnown && c.partyAlternatives.isNotEmpty)
           _chips(Loc.t('Did you mean:', 'کیا یہ مطلب تھا:'), c.partyAlternatives,
-              (i) => _replaceBill(index, c.withParty(c.partyAlternatives[i]))),
+              (i) {
+            AiMemory.rememberParty(c.party, c.partyAlternatives[i]);
+            _replaceBill(index, c.withParty(c.partyAlternatives[i]));
+          }),
         ...lines,
         if (c.missing.isNotEmpty)
           Padding(
