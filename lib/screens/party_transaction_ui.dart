@@ -299,12 +299,15 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
 
   Widget _chips(AppPalette p) {
     Widget chip(String label, TxFilter mode) {
-      final active = _filter == mode;
+      final active = !_ledger && _filter == mode;
       return Padding(
         padding: const EdgeInsets.only(right: 10),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => _set(() => _filter = mode),
+          onTap: () => _set(() {
+            _filter = mode;
+            _ledger = false;
+          }),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
@@ -318,12 +321,34 @@ extension _PartyTransactionUi on _PartyTransactionScreenState {
       );
     }
 
-    return Row(children: [
-      chip(Loc.t('All', 'سب'), TxFilter.all),
-      chip(Loc.t('Bills', 'بل'), TxFilter.bills),
-      chip(Loc.t('Payments', 'ادائیگیاں'), TxFilter.payments),
-      if (_hasLoanRows) chip(_loanChipLabel, TxFilter.loan),
-    ]);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        chip(Loc.t('All', 'سب'), TxFilter.all),
+        chip(Loc.t('Bills', 'بل'), TxFilter.bills),
+        chip(Loc.t('Payments', 'ادائیگیاں'), TxFilter.payments),
+        if (_hasLoanRows) chip(_loanChipLabel, TxFilter.loan),
+        if (_canLedger)
+          InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: _openLedger,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: _ledger ? AppBrand.primary : p.border.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.menu_book_outlined, size: 15, color: _ledger ? AppBrand.onPrimary : p.textMuted),
+                const SizedBox(width: 5),
+                Text(Loc.t('Ledger', 'لیجر'),
+                    style: TextStyle(
+                        fontSize: 12.5, fontWeight: FontWeight.bold, color: _ledger ? AppBrand.onPrimary : p.textMuted)),
+              ]),
+            ),
+          ),
+      ]),
+    );
   }
 
   /// Ek hi card: (stuck ho to) Daily/Stuck/Total Payable, phir Total Sales/Paid/Overdue/Credit Limit/Last Sale.

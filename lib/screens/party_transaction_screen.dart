@@ -8,6 +8,9 @@ import '../db/app_database.dart';
 import '../db/due_reminders_repository.dart' show whatsAppDigits;
 import '../db/party_repository.dart';
 import '../db/party_transaction_repository.dart';
+import '../db/party_reports_repository.dart' show PartyReportsRepository, RunningLine, buildLedgerLines, runLedger;
+import '../services/error_log.dart';
+import '../services/permissions.dart';
 import '../db/user_repository.dart';
 import '../db/purchase_history_repository.dart';
 import '../db/sale_history_repository.dart';
@@ -45,6 +48,7 @@ import 'balance_history_screen.dart';
 import '../widgets/tip_banner.dart';
 part 'party_transaction_dialogs.dart';
 part 'party_transaction_ui.dart';
+part 'party_transaction_ledger.dart';
 
 /// Mirrors PartyTransactionActivity.kt.
 ///
@@ -101,6 +105,10 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
   PartyTxStats? _stats;
   List<TxEntry> _entries = const [];
   TxFilter _filter = TxFilter.all;
+
+  /// Ledger chip: opening se chalta hua balance (party_transaction_ledger.dart).
+  bool _ledger = false;
+  List<RunningLine>? _ledgerRows;
   // Amanat / Loan (sirf customers): party ki qism aur bachi hui raqam (signed: loan +, amanat -). Display-only.
   String _loanKind = '';
   double _loanOutstanding = 0.0;
@@ -970,7 +978,9 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
                   const SizedBox(height: 10),
                   _chips(p),
                   const SizedBox(height: 12),
-                  if (visible.isEmpty)
+                  if (_ledger)
+                    _ledgerView(p)
+                  else if (visible.isEmpty)
                     _placeholder(
                       p,
                       _entries.isEmpty
