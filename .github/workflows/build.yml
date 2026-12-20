@@ -97,6 +97,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: pubspec-lock
+          retention-days: 5
           path: pubspec.lock
           if-no-files-found: warn
 
@@ -264,6 +265,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ios-build
+          retention-days: 5
           path: build/ios/iphoneos/Runner.app
 
   build-android:
@@ -346,6 +348,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
+          retention-days: 5
           path: build/app/outputs/flutter-apk/app-release.apk
 
       # Google Play sirf Android App Bundle (.aab) leta hai. Wahi signing key (upload key) se.
@@ -357,6 +360,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android-aab
+          retention-days: 5
           path: build/app/outputs/bundle/release/app-release.aab
 
   build-windows:
@@ -560,6 +564,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: windows-build
+          retention-days: 5
           path: |
             AH-Kiryana-Store-windows.zip
             installer_out/Hanna-POS-Setup.exe
@@ -568,6 +573,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: windows-installer
+          retention-days: 5
           path: |
             installer_out/Hanna-POS-Setup.exe
             installer_out/sha256.txt
