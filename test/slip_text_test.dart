@@ -79,9 +79,34 @@ void main() {
     });
   });
 
-  group('whatsAppMono (premium bill poora monospace)', () {
-    test('poora text ``` mein', () {
-      expect(whatsAppMono('a\nb\n'), '```\na\nb\n```');
+  group('whatsAppMono => phone ke aam font wala text (Dec 20)', () {
+    test('lakeerein chhoti, columns "=" / ":", total bold', () {
+      const src = '   ✦ Ali Store ✦\n'
+          '════════════════════════════════\n'
+          '           DAILY BILL\n'
+          '════════════════════════════════\n'
+          'Customer: Mirza Qasim\n'
+          '────────────────────────────────\n'
+          'Previous balance        Rs 11029\n'
+          '1. Cheeni\n'
+          '   3 Kg x 140               420\n'
+          '════════════════════════════════\n'
+          "Today's balance          Rs 500\n"
+          '════════════════════════════════';
+      final out = whatsAppMono(src).split('\n');
+      expect(out[0], '*Ali Store*');
+      expect(out[1], waHeavy);
+      expect(out[2], '*DAILY BILL*');
+      expect(out[5], waLight);
+      expect(out[6], 'Previous balance: Rs 11029');
+      expect(out[8], '   3 Kg x 140 = 420');
+      expect(out[10], "*Today's balance: Rs 500*");
+      expect(out.every((l) => l.length <= 40), isTrue);
+    });
+    test('Urdu line baayen se (LTR nishan)', () {
+      final out = whatsAppMono('1. کوثر آئل\n   3 Liter x 570      1710');
+      expect(out.split('\n').first, '\u200E1. کوثر آئل');
+      expect(out.split('\n')[1], '   3 Liter x 570 = 1710');
     });
     test('khali / pehle se ``` => jaisa hai', () {
       expect(whatsAppMono(''), '');

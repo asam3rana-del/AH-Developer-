@@ -33,12 +33,66 @@ String wrapBillHeaderForWhatsApp(String billText) {
   return '```\n$header\n```\n${lines.sublist(i).join('\n')}';
 }
 
-/// PREMIUM bill / return text: POORA text WhatsApp ``` (monospace) mein — raqam ke columns aur ═ / ─ lakeerein
-/// seedhi rahein (sirf header nahi). Pehle se ``` mein ho to jaisa hai.
+/// WhatsApp bill text (Dec 20): pehle poora ``` (monospace) mein jata tha — lekin Urdu naam wale bill par WhatsApp
+/// monospace lagata hi nahi, phir 32 harf ki ═ lakeer phone par toot kar do line, khaali-jagah wale columns
+/// idhar udhar aur Urdu lines daayen chali jati thin. Ab aisa text jo AAM font mein bhi saaf dikhe:
+///  * ═ / ─ lakeer => chhoti (phone ki chaurai mein)
+///  * "baayan    daayan" columns => "baayan = daayan" (item: "3 Liter x 570 = 1710") ya "baayan: daayan"
+///  * do bhaari lakeeron ke beech wali line (TOTAL / Today's balance) => *bold*
+///  * Urdu wali line ke shuru mein LTR nishan — line baayen se, baqi bill ki tarah
+///  * beech mein rakhe (centered) lines ki aage wali khaali jagah hata di; dukaan ka naam *bold*
+/// Naam purana (whatsAppMono) taa ke sab jagah yahi chale. Pehle se ``` wala text jaisa hai.
 String whatsAppMono(String text) {
   final t = text.trimRight();
   if (t.isEmpty || t.startsWith('```')) return text;
-  return '```\n$t\n```';
+  return whatsAppFriendly(t);
+}
+
+final _heavyLine = RegExp(r'^\s*═+\s*$');
+final _lightLine = RegExp(r'^\s*─+\s*$');
+final _gap = RegExp(r'^(\s*)(\S.*?\S|\S)\s{2,}(\S.*)$');
+final _arabic = RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]');
+const _ltr = '\u200E';
+const waHeavy = '══════════════';
+const waLight = '──────────────';
+
+String whatsAppFriendly(String text) {
+  final src = text.trimRight().split('\n');
+  final out = <String>[];
+  for (var i = 0; i < src.length; i++) {
+    final raw = src[i].trimRight();
+    if (_heavyLine.hasMatch(raw)) {
+      out.add(waHeavy);
+      continue;
+    }
+    if (_lightLine.hasMatch(raw)) {
+      out.add(waLight);
+      continue;
+    }
+    var line = raw;
+    final m = _gap.firstMatch(line);
+    if (m != null) {
+      final indent = m.group(1)!.length >= 2 ? '   ' : '';
+      final left = m.group(2)!, right = m.group(3)!.trim();
+      // "Date: 20/12/2026  10:30 AM" => sirf ek space (waqt); item => "=", baqi => ":".
+      line = RegExp(r'^\d{1,2}:\d{2}').hasMatch(right)
+          ? '$indent$left $right'
+          : (left.contains(' x ') ? '$indent$left = $right' : '$indent$left: $right');
+    } else if (raw.startsWith('  ') && !raw.trimLeft().startsWith(RegExp(r'\d'))) {
+      line = raw.trimLeft(); // centered (dukaan / title / Powered by)
+    }
+    final prevHeavy = i > 0 && _heavyLine.hasMatch(src[i - 1]);
+    final nextHeavy = i + 1 < src.length && _heavyLine.hasMatch(src[i + 1]);
+    final t = line.trim();
+    if (t.startsWith('✦') && t.endsWith('✦')) {
+      line = '*${t.replaceAll('✦', '').trim()}*';
+    } else if (prevHeavy && nextHeavy && t.isNotEmpty && !t.startsWith('*')) {
+      line = '*$t*';
+    }
+    if (_arabic.hasMatch(line)) line = '$_ltr$line';
+    out.add(line);
+  }
+  return out.join('\n');
 }
 
 /// Payment Received (customer) / Payment Made (supplier) ki slip. [balanceNow] = us waqt party ka baqi

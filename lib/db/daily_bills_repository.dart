@@ -163,7 +163,7 @@ String _hm(int ms) {
 }
 
 /// Share / print ke liye text bill — baqi bills jaisa PREMIUM format (32 harf, `═` / `─`, ✦ dukaan ✦, aakhir mein
-/// Powered by). WhatsApp par poora ``` (monospace) mein jata hai (daily_bills_screen).
+/// Powered by). WhatsApp par whatsAppMono() se phone ke aam font wala text banta hai (slip_text.dart).
 String dailyBillText(DailyParty p, DateTime day, {String shopName = '', String shopPhone = '', int width = 32}) {
   final b = StringBuffer();
   final f = ReceiptFmt(width);
