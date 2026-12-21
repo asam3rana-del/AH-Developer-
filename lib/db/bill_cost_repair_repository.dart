@@ -33,7 +33,9 @@ bool isSuspiciousLineCost(double cost, double amount) {
 /// Product ki maujooda cost se line ki sahi cost.
 /// [storedFactor] = line par save hui conversionFactor (smallest per entered unit); 0 ho to product ki ladder se.
 double repairedLineCost(Product p, double qty, String unit, double storedFactor) {
-  final smallestQty = storedFactor > 0 ? qty * storedFactor : p.toSmallestUnits(qty, unit);
+  // Unit maujooda ladder mein ho to ladder (jama factor purani "smallest" unit mein ho sakta hai — Dec 21).
+  final smallestQty =
+      (storedFactor > 0 && !p.hasUnit(unit)) ? qty * storedFactor : p.toSmallestUnits(qty, unit);
   final perSmallest = costPerSmallestOf(p.cost, p.smallestUnitFactor());
   final raw = smallestQty * perSmallest;
   return (raw * 100).roundToDouble() / 100;

@@ -29,6 +29,10 @@ bool isCostDrifted(double avgPrimary, double lastPrimary) {
 /// Purchase line ka rate (us line ki unit mein) -> product ki primary unit ka rate.
 /// [conversionFactor] = line par save hua smallest-per-unit (0 = purani row, product ki ladder se).
 double purchaseRateToPrimary(Product p, double unitCost, String unit, double conversionFactor) {
+  // Dec 21 bug (نسوار555): pehle Bag / Pkt tha (1 Bag = 41 Pkt), phir pcs juri (1 Bag = 492 pcs). Purane
+  // bill ka factor 41 (Pkt mein) / naya 492 (pcs mein) = rate 12 guna. Rate "per Bag" saaf hai — unit
+  // ladder mein ho to seedha ladder se; jama factor sirf jab woh unit ab item mein hi na ho.
+  if (unit.trim().isNotEmpty && p.hasUnit(unit)) return p.toPrimaryUnitRate(unitCost, unit);
   final primaryFactor = p.smallestUnitFactor();
   if (conversionFactor > 0 && primaryFactor > 0) {
     // unitCost per (conversionFactor smallest) -> per primary (primaryFactor smallest)

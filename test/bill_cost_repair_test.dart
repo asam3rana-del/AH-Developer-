@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ah_developer_kiryana_store/db/bill_cost_repair_repository.dart';
+import 'package:ah_developer_kiryana_store/db/cost_check_repository.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 
 void main() {
@@ -45,6 +46,30 @@ void main() {
     });
     test('stored factor 0 ho to ladder se', () {
       expect(repairedLineCost(p, 1, 'outer', 0), 2360);
+    });
+  });
+
+  group('Dec 21: baad mein nayi chhoti unit (pcs) juri — purana factor 12 guna na kare', () {
+    // نسوار555: pehle Bag = 41 Pkt (factor 41, smallest Pkt), ab Bag = 41 Pkt = 492 pcs.
+    const naswar = Product(
+      barcode: 'n',
+      name: 'Naswar 555',
+      unit: 'Bag',
+      secondaryUnit: 'Pkt',
+      secondaryUnitQty: 41,
+      tertiaryUnit: 'pcs',
+      tertiaryUnitQty: 12,
+      stock: 0,
+      cost: 10700,
+    );
+    test('purchase rate per Bag (purana factor 41) => 10700, 128400 nahi', () {
+      expect(purchaseRateToPrimary(naswar, 10700, 'Bag', 41), closeTo(10700, 0.01));
+    });
+    test('unit ab item mein na ho to jama factor hi', () {
+      expect(purchaseRateToPrimary(naswar, 100, 'Peti', 246), closeTo(200, 0.01));
+    });
+    test('1 Pkt ki cost (purana factor 1) => ~261, 3132 nahi', () {
+      expect(repairedLineCost(naswar, 1, 'Pkt', 1), closeTo(260.98, 0.01));
     });
   });
 }

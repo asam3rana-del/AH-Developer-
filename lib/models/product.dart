@@ -242,6 +242,11 @@ extension ProductUnitLogic on Product {
 
   double smallestUnitFactor() => unitLadder().last.smallestPerUnit;
 
+  /// Dec 21: yeh unit (naam) item ki MAUJOODA ladder mein hai? Bill par jama purana conversionFactor tab
+  /// purani "smallest" unit mein ho sakta hai (baad mein nayi chhoti unit — jaise pcs — judi ho), is liye
+  /// cost ke hisaab mein unit maujood ho to ladder hi sahi.
+  bool hasUnit(String unitName) => unitLadder().any((t) => _sameUnit(t.unit, unitName));
+
   double smallestPerSecondary() {
     for (final t in unitLadder()) {
       if (_sameUnit(t.unit, secondaryUnit)) return t.smallestPerUnit;
