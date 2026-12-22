@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ah_developer_kiryana_store/db/party_repository.dart' show shouldRememberRateType;
 import 'package:ah_developer_kiryana_store/db/sale_repository.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/models/sale.dart';
@@ -147,6 +148,20 @@ void main() {
       expect(o.skip, CustomerRateSkip.belowCost);
     });
 
+    test('Dec 22: udhaar wale customer — item rate badla phir bhi purana rate', () {
+      final o = evaluateCustomerRate(_juice.copyWith(ratesAt: 3000),
+          lastUnitPrice: 550, lastUnit: 'Carton', chosenUnit: 'Carton', lastSoldAt: 2000, keepOldRate: true);
+      expect(o.suggestion!.primaryRate, 550);
+      expect(o.skip, CustomerRateSkip.none);
+    });
+
+    test('Dec 22: udhaar wale ka purana rate cost se kam ho to phir bhi nahi', () {
+      final o = evaluateCustomerRate(_juice,
+          lastUnitPrice: 480, lastUnit: 'Carton', chosenUnit: 'Carton', lastSoldAt: 2000, keepOldRate: true);
+      expect(o.suggestion, isNull);
+      expect(o.skip, CustomerRateSkip.belowCost);
+    });
+
     test('unknown ratesAt / sale time skips the staleness rule', () {
       final o = evaluateCustomerRate(_juice,
           lastUnitPrice: 550, lastUnit: 'Carton', chosenUnit: 'Carton');
@@ -279,6 +294,18 @@ void main() {
       for (final l in text.split('\n')) {
         expect(l.length, lessThanOrEqualTo(32), reason: l);
       }
+    });
+  });
+
+  group('shouldRememberRateType (Dec 22)', () {
+    test('udhaar + nayi category => yaad', () {
+      expect(shouldRememberRateType(balance: 500, current: '', chosen: 'shopkeeper'), isTrue);
+      expect(shouldRememberRateType(balance: 500, current: 'retail', chosen: 'shopkeeper'), isTrue);
+    });
+    test('udhaar nahi / wahi category => nahi', () {
+      expect(shouldRememberRateType(balance: 0, current: '', chosen: 'shopkeeper'), isFalse);
+      expect(shouldRememberRateType(balance: -100, current: '', chosen: 'shopkeeper'), isFalse);
+      expect(shouldRememberRateType(balance: 500, current: 'Shopkeeper', chosen: 'shopkeeper'), isFalse);
     });
   });
 }

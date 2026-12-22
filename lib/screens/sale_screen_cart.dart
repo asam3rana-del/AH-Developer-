@@ -201,7 +201,11 @@ extension _SaleCart on _SaleScreenState {
 
     final unit = _selectedUnit.isEmpty ? product.unit : _selectedUnit;
     final outcome = evaluateCustomerRate(product,
-        lastUnitPrice: last.unitPrice, lastUnit: last.unit, chosenUnit: unit, lastSoldAt: last.soldAt);
+        lastUnitPrice: last.unitPrice,
+        lastUnit: last.unit,
+        chosenUnit: unit,
+        lastSoldAt: last.soldAt,
+        keepOldRate: customer.balance > 0.009); // udhaar wale ko purana rate (Dec 22)
     final suggestion = outcome.suggestion;
     if (suggestion == null) {
       // Purana rate nahi lagana: item ka apna (naya) rate rehta hai, bas wajah dikha do.

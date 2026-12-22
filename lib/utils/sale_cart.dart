@@ -235,10 +235,13 @@ CustomerRateOutcome evaluateCustomerRate(
   required String lastUnit,
   required String chosenUnit,
   int lastSoldAt = 0,
+  bool keepOldRate = false,
 }) {
   final s = customerRateFor(p, lastUnitPrice: lastUnitPrice, lastUnit: lastUnit, chosenUnit: chosenUnit);
   if (s == null) return const CustomerRateOutcome(null, CustomerRateSkip.none);
-  if (p.ratesAt > 0 && lastSoldAt > 0 && p.ratesAt > lastSoldAt) {
+  // Dec 22: udhaar wale customer ([keepOldRate]) ko item ka rate badalne ke baad bhi us ka purana rate —
+  // sirf cost se neeche ho to nahi (neeche wala check).
+  if (!keepOldRate && p.ratesAt > 0 && lastSoldAt > 0 && p.ratesAt > lastSoldAt) {
     return const CustomerRateOutcome(null, CustomerRateSkip.rateChanged);
   }
   if (p.cost > 0 && s.primaryRate <= p.cost) {

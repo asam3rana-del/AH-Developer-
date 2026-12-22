@@ -375,6 +375,29 @@ class PartyRepository {
     await CustomerRepository.instance.refresh();
   }
 
+  /// Dec 22: udhaar wale customer ki category (Retail / Wholesale / Shopkeeper) bill ke Sale Type se khud yaad.
+  /// Sirf jab customer list mein ho, us ka baqaya chal raha ho (> 0) aur category alag ho. Wapas: badli?
+  Future<bool> rememberRateTypeIfOwing(String customerName, String rateType) async {
+    final name = customerName.trim();
+    if (name.isEmpty || rateType.trim().isEmpty) return false;
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('customers',
+        columns: ['id', 'balance', 'rateType'], where: 'LOWER(TRIM(name)) = ?', whereArgs: [name.toLowerCase()], limit: 1);
+    if (rows.isEmpty) return false;
+    final r = rows.first;
+    final id = r['id'] as int?;
+    final bal = (r['balance'] as num?)?.toDouble() ?? 0.0;
+    final cur = (r['rateType'] as String?) ?? '';
+    if (id == null || !shouldRememberRateType(balance: bal, current: cur, chosen: rateType)) return false;
+    await db.transaction((txn) async {
+      await txn.update('customers', {'rateType': rateType, 'updatedAt': _now(), 'dirty': 1},
+          where: 'id = ?', whereArgs: [id]);
+      await SyncQueueHelper.enqueueCustomer(txn, id);
+    });
+    await CustomerRepository.instance.refresh();
+    return true;
+  }
+
   Future<void> updateCustomer(Customer customer) async {
     if (customer.id == null) throw ArgumentError('updateCustomer: id missing');
     final db = await AppDatabase.instance.database;
@@ -806,3 +829,7 @@ class PartyRepository {
     return CleanupPaymentsResult(removed, recalc);
   }
 }
+
+/// Udhaar chal raha (> 0) aur bill ka Sale Type customer ki category se alag => yaad rakho. PURE.
+bool shouldRememberRateType({required double balance, required String current, required String chosen}) =>
+    balance > 0.009 && chosen.trim().isNotEmpty && chosen.trim().toLowerCase() != current.trim().toLowerCase();

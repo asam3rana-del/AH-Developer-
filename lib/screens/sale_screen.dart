@@ -681,6 +681,12 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         extraToAccount: _extraToAccount == true && extra > 0.009 ? extra : 0,
         extraMethod: _splitPayments.isNotEmpty ? _splitPayments.last.method : _paymentMethod,
       );
+      // Dec 22: udhaar wale customer ki category is bill ke Sale Type se yaad (agli dafa khud).
+      try {
+        await PartyRepository.instance.rememberRateTypeIfOwing(_customerCtrl.text, rateModeName(_rateMode));
+      } catch (e, st) {
+        ErrorLog.note('remember rate type', e, st);
+      }
       if (!mounted) return;
       // Kotlin SaleSaveSuccess: har stock warning alag toast (save phir bhi ho chuka hai).
       for (final w in stockWarnings) {
