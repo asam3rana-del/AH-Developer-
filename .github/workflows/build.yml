@@ -340,7 +340,9 @@ jobs:
       # Har build ka versionCode badhta hai, taake Android use update maane.
       # Gradle signing passwords System.getenv() se padhta hai, isliye yahan bhi env zaroori hai.
       # APP_BUILD: app ko apna build number pata ho (update check: naya build > is ka build).
-      - run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
+      # Dec 24: sirf ARM phones (32-bit armeabi-v7a + 64-bit arm64) — x86_64 (emulator / purane Intel tablet) ka
+      # code nikal diya: APK ~91 MB se kaafi chhoti, ek hi APK (update ka URL wahi). Play ka AAB alag (Play khud bant'ta hai).
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
