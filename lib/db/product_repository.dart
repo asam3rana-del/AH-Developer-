@@ -11,6 +11,7 @@ import '../services/session.dart';
 import '../sync/sync_queue_helper.dart';
 import 'watch_util.dart';
 import 'recycle_bin_repository.dart';
+import 'line_factor_stamp.dart';
 
 /// Dart port of ProductDao (Database.kt). Room's `Flow<List<Product>>` is
 /// mirrored here with a broadcast StreamController that re-queries and
@@ -98,6 +99,8 @@ class ProductRepository {
             'ratesAt': rateEdited ? DateTime.now().millisecondsSinceEpoch : current.ratesAt,
           };
           stockDelta = r.stock - current.stock;
+          // Dec 24: purane bills ke factor bhi isi nisbat se (warna baad ki wapsi / delete ghalat stock).
+          if (r.changed) await restampLineFactors(txn, product.barcode, ladderRatio(current, product));
         }
       }
       await txn.insert('products', row, conflictAlgorithm: ConflictAlgorithm.replace);

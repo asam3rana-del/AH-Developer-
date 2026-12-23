@@ -8,6 +8,8 @@ import 'sync_apply_rest.dart';
 import 'sync_push_plan.dart' show decodePayload;
 import 'sync_queue_dao.dart';
 import 'sync_types.dart';
+import '../models/product.dart';
+import '../db/line_factor_stamp.dart';
 
 /// Kotlin `SyncApi.applyServerChanges()` — pull ki hui changes local tables mein merge.
 ///
@@ -393,6 +395,12 @@ Future<void> applyProducts(DatabaseExecutor db, List<SyncDoc> rows, {required in
     };
     // Bulk rate sirf tab lo jab cloud doc mein ho: purane device / Kotlin app ka doc local bulk rate 0 na kar de.
     if (row.containsKey('bulkPrice')) common['bulkPrice'] = _d(row['bulkPrice']) ?? 0.0;
+    // Dec 24: doosre device ne item ki unit ladder badli => is device ke purane bills ke factor bhi usi nisbat se
+    // (stock to cloud se pehle hi naye hisaab mein aata hai). line_factor_stamp.dart.
+    if (existing != null) {
+      await restampLineFactors(
+          db, barcode, ladderRatio(Product.fromMap(existing), Product.fromMap({...existing, ...common})));
+    }
     if (row.containsKey('bulkMinQty')) common['bulkMinQty'] = _d(row['bulkMinQty']) ?? 0.0;
     if (row.containsKey('wholesaleBulkPrice')) common['wholesaleBulkPrice'] = _d(row['wholesaleBulkPrice']) ?? 0.0;
     if (row.containsKey('wholesaleBulkMinQty')) common['wholesaleBulkMinQty'] = _d(row['wholesaleBulkMinQty']) ?? 0.0;

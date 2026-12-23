@@ -7,6 +7,7 @@ import '../services/demo_mode.dart';
 import 'return_undo_repository.dart';
 import 'stock_ledger.dart';
 import 'balance_audit_repository.dart';
+import 'line_factor_stamp.dart';
 
 /// Ports the Room schema from Database.kt table-for-table so data shape
 /// stays identical to the Android app (useful if you ever need to import/
@@ -22,7 +23,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'ah_developer_kiryana_store.db';
-  static const _dbVersion = 46;
+  static const _dbVersion = 47;
 
   Database? _db;
 
@@ -648,6 +649,10 @@ class AppDatabase {
       for (final sql in BalanceAuditRepository.createSql) {
         await db.execute(sql);
       }
+    }
+    if (oldVersion < 47) {
+      // v47 (Dec 24): unit ladder badalne ke baad purane bills ke bigre factor theek (line_factor_stamp.dart).
+      await repairStaleLineFactors(db);
     }
     // products.searchTag was added to _onCreate WITHOUT a migration step, so a database created by the
     // earliest builds (schema v1) never got the column. Found by the real-file migration test
