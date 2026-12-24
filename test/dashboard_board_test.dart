@@ -10,6 +10,7 @@ import 'package:ah_developer_kiryana_store/db/dashboard_board_repository.dart';
 import 'package:ah_developer_kiryana_store/db/expense_repository.dart';
 import 'package:ah_developer_kiryana_store/db/sale_repository.dart';
 import 'package:ah_developer_kiryana_store/db/stock_ledger.dart';
+import 'package:ah_developer_kiryana_store/db/user_repository.dart';
 import 'package:ah_developer_kiryana_store/desktop/desktop_prefs.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/screens/dashboard_screen.dart';
@@ -41,6 +42,8 @@ void main() {
       await db.insert('products', p.toMap());
       await StockLedger.logOpeningStock(db, code, 500, unitCost: cost, now: now);
     }
+    // Dukaan ka naam ho — warna admin ko pehli dafa Setup screen khulti (dashboard dhak jata).
+    await UserRepository.instance.setSetting('shop_name', 'IBTISAAM Kiryana');
     Session.role = role;
   }
 
