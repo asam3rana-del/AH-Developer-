@@ -318,10 +318,6 @@ extension _ProductScreenUi on _ProductScreenState {
                   ),
                 ),
               ),
-              // Mic: bola hua naam (miqdaar / "kilo" wagera nikal kar) search mein.
-              if (_search.isEmpty && VoiceInput.supported)
-                VoiceInput.searchMic(context, _searchCtrl, onChanged: (q) => _set(() => _search = q)) ??
-                    const SizedBox.shrink(),
               if (_search.isNotEmpty)
                 GestureDetector(
                   onTap: () => _set(() {

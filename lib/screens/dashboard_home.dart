@@ -7,7 +7,6 @@ part of 'dashboard_screen.dart';
 extension _DashboardHome on _DashboardScreenState {
   // Grid mein ye (is tarteeb se); Sale / Quick Sale bare button mein; baqi "Mazeed" sheet mein.
   static const _primary = <String>[
-    'Hanna AI', // bol kar sale / purchase / hisaab (Dec 15)
     'Reports', // Purchase ab New Sale ke saath bare button mein (Dec 14)
     'Payment\nReceived',
     'Payment\nMade',

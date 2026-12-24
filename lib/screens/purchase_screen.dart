@@ -34,9 +34,6 @@ import '../widgets/unit_dialog.dart';
 import '../theme/theme_manager.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
-import '../services/voice_input.dart';
-import '../utils/voice_parse.dart';
-import '../utils/command_parse.dart' show CmdItem;
 import '../utils/barcode_match.dart';
 import '../widgets/app_ui.dart';
 import '../app_info.dart';
@@ -44,7 +41,6 @@ import '../widgets/tip_banner.dart';
 
 part 'purchase_screen_dialogs.dart';
 part 'purchase_screen_ui.dart';
-part 'purchase_screen_ai.dart';
 
 /// Mirrors PurchaseActivity.kt.
 ///
@@ -64,10 +60,7 @@ class PurchaseScreen extends StatefulWidget {
   /// Party screen ke "Add Purchase" se: supplier ka naam pehle se bhara hua (sirf nayi purchase par).
   final String? initialSupplier;
 
-  /// Hanna AI ki tayyar purchase (asli "Add" raaste se judti hai; save admin khud kare).
-  final List<CmdItem>? aiItems;
-
-  const PurchaseScreen({super.key, this.editBillNo, this.initialSupplier, this.aiItems});
+  const PurchaseScreen({super.key, this.editBillNo, this.initialSupplier});
 
   @override
   State<PurchaseScreen> createState() => _PurchaseScreenState();
@@ -180,10 +173,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
       _loadForEdit();
     } else {
       _restoreDraft().then((_) => _restoreEntry()).then((_) {
-        if (mounted && (widget.aiItems?.isNotEmpty ?? false)) {
-          _applyAiItems();
-          return;
-        }
         final sName = widget.initialSupplier;
         if (!mounted || sName == null || sName.trim().isEmpty) return;
         setState(() => _supplierCtrl.text = sName.trim());

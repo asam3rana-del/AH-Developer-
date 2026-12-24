@@ -51,7 +51,6 @@ import '../utils/split_payment.dart';
 import '../utils/stock_touch_policy.dart';
 import '../utils/stock_policy.dart';
 import '../utils/rate_mode.dart';
-import '../utils/command_parse.dart' show CmdItem;
 import '../widgets/app_ui.dart';
 import '../widgets/autocomplete_options.dart';
 import '../widgets/held_bills_dialog.dart';
@@ -62,8 +61,6 @@ import '../theme/theme_manager.dart';
 import '../db/unit_cost.dart';
 import '../widgets/contact_pick_button.dart';
 import '../services/barcode_scan.dart';
-import '../services/voice_input.dart';
-import '../utils/voice_parse.dart';
 import '../utils/barcode_match.dart';
 import '../app_info.dart';
 import '../widgets/tip_banner.dart';
@@ -72,7 +69,6 @@ part 'sale_screen_dialogs.dart';
 part 'sale_screen_ui.dart';
 part 'sale_screen_cart.dart';
 part 'sale_screen_estimate.dart';
-part 'sale_screen_ai.dart';
 
 class SaleScreen extends StatefulWidget {
   /// null = new sale. An invoice number re-opens that SAVED bill for
@@ -87,12 +83,7 @@ class SaleScreen extends StatefulWidget {
   /// Party screen ke "Add Sale" se: customer ka naam pehle se bhara hua (sirf naye sale par).
   final String? initialCustomer;
 
-  /// Hanna AI ka tayyar bill: yeh items asli "Add to Bill" raaste se judte hain (save dukandar khud kare).
-  final List<CmdItem>? aiItems;
-  final RateMode? aiRateMode;
-
-  const SaleScreen(
-      {super.key, this.editInvoice, this.openQuickSale = false, this.initialCustomer, this.aiItems, this.aiRateMode});
+  const SaleScreen({super.key, this.editInvoice, this.openQuickSale = false, this.initialCustomer});
 
   @override
   State<SaleScreen> createState() => _SaleScreenState();
@@ -214,10 +205,6 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
     });
     _load().then((_) {
       final c = widget.initialCustomer;
-      if (mounted && !_isEdit && (widget.aiItems?.isNotEmpty ?? false)) {
-        _applyAiItems();
-        return;
-      }
       if (!mounted || _isEdit || c == null || c.trim().isEmpty) return;
       setState(() => _customerCtrl.text = c.trim());
     });

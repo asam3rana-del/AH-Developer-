@@ -11,18 +11,15 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/screens/about_screen.dart';
-import 'package:ah_developer_kiryana_store/screens/ai_assistant_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/party_transaction_screen.dart';
-import 'package:ah_developer_kiryana_store/screens/sale_screen.dart';
 import 'package:ah_developer_kiryana_store/screens/stock_taking_screen.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
 import 'package:ah_developer_kiryana_store/theme/app_theme.dart';
 import 'package:ah_developer_kiryana_store/theme/theme_manager.dart';
-import 'package:ah_developer_kiryana_store/utils/command_parse.dart';
 
 /// FLOWS (Dec 24): screen KHOL KAR KAAM karna aur nateeja dekhna — sirf "khulti hai" nahi. Har test is hafte
-/// dukaan par pakri gayi ek ghalti ki hifazat hai (opening balance chhupa, stock taking smallest unit, AI bill,
-/// AI => Sale, aazmaishi update switch).
+/// dukaan par pakri gayi ek ghalti ki hifazat hai (opening balance chhupa, stock taking smallest unit, aazmaishi
+/// update switch).
 const _pan = Product(
   barcode: 'PAN',
   name: 'Pan',
@@ -155,31 +152,6 @@ void main() {
     await type('Quarter', '3');
     expect(find.textContaining('1750 Gram'), findsOneWidget); // pehle "1" = 1 Gram ban jata tha
     expect(find.textContaining('+250 Gram'), findsOneWidget);
-    await close(t);
-  });
-
-  testWidgets('Hanna AI qadam ba qadam: Walk-in => "2 kilo pan" bill mein 2 Kg', (t) async {
-    await open(t, const AiAssistantScreen());
-    await t.tap(find.text('Walk-in'));
-    await settle(t, rounds: 3);
-    await t.enterText(find.byType(TextField).last, '2 kilo pan');
-    await t.testTextInput.receiveAction(TextInputAction.send);
-    await settle(t);
-    expect(find.text('2 Kg'), findsOneWidget);
-    expect(find.textContaining('Open in Sale (1)'), findsOneWidget);
-    await close(t);
-  });
-
-  testWidgets('AI ka bill Sale screen mein: customer + 2 Kg line', (t) async {
-    await open(
-        t,
-        SaleScreen(
-          initialCustomer: 'Ali',
-          aiItems: [CmdItem(_pan, 2, 'Kg', null, 'pan')],
-        ));
-    await settle(t);
-    expect(find.textContaining('2 Kg'), findsWidgets);
-    expect(find.text('Pan'), findsWidgets);
     await close(t);
   });
 

@@ -6,7 +6,6 @@ import '../theme/theme_manager.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart';
 import '../widgets/app_ui.dart';
-import '../services/voice_input.dart';
 
 /// Mirrors BulkDefaultUnitActivity.kt + extra: Default Sale Unit AUR Quick Sale Unit, jab chahen badlein.
 ///  * "Review" tab: purani ek-ek product wali queue (jin ka Sale unit abhi manual set nahi) — Save & Next.
@@ -401,7 +400,6 @@ class _BulkDefaultUnitScreenState extends State<BulkDefaultUnitScreen> {
         decoration: InputDecoration(
           isDense: true,
           prefixIcon: const Icon(Icons.search, size: 20),
-          suffixIcon: VoiceInput.searchMic(context, _searchCtrl, onChanged: (v) => setState(() => _search = v)),
           hintText: Loc.t('Search product', 'پروڈکٹ تلاش کریں'),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),

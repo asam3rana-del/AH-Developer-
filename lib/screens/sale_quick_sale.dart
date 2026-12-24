@@ -5,7 +5,6 @@ import '../db/bill_cost_repair_repository.dart' show isSuspiciousLineCost, repai
 import '../db/cost_check_repository.dart';
 import '../models/product.dart';
 import '../services/session.dart';
-import '../services/voice_input.dart';
 import '../utils/stock_policy.dart';
 import '../utils/loc.dart';
 import '../utils/sale_cart.dart';
@@ -273,8 +272,7 @@ class _QuickSaleDialogState extends State<_QuickSaleDialog> {
                   controller: controller,
                   focusNode: focusNode,
                   textInputAction: TextInputAction.next,
-                  decoration: _dec(Loc.t('Type to search…', 'تلاش کے لیے لکھیں…'))
-                      .copyWith(suffixIcon: VoiceInput.searchMic(context, controller, focus: focusNode)),
+                  decoration: _dec(Loc.t('Type to search…', 'تلاش کے لیے لکھیں…')),
                   onSubmitted: (v) {
                     final match = _findByName(v);
                     if (match != null) _select(match);

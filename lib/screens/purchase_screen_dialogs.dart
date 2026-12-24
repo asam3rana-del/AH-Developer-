@@ -2,22 +2,6 @@ part of 'purchase_screen.dart';
 
 // _PurchaseScreenState ka hissa — purchase_screen.dart se alag kiya (sirf jagah badli, code wahi; setState => _set).
 extension _PurchaseDialogs on _PurchaseScreenState {
-  /// Mic: "cheeni das kilo" => product chuno (kai hon to ek tap), miqdaar bharo; rate pichli khareedari se.
-  Future<void> _onVoice(List<String> heard) async {
-    // Phone ke sab andaaze product list se milao (pehla andaaza aksar ghalat hota hai, doosra sahi).
-    final (ranked, q, qty) = rankHeard<Product>(heard, _products, (p) => p.name, extra: (p) => p.searchTag);
-    if (ranked.isEmpty) {
-      _set(() => _itemCtrl.text = q);
-      _toast(Loc.t('No item like "$q" — type it (new item) or speak again',
-          '"$q" جیسا آئٹم نہیں ملا — لکھیں (نیا آئٹم) یا دوبارہ بولیں'));
-      return;
-    }
-    final p = await VoiceInput.pickMatch<Product>(context, q, ranked, (x) => x.name);
-    if (p == null || !mounted) return;
-    await _onProductPicked(p);
-    if (qty != null && mounted) _set(() => _qtyCtrl.text = qtyText(qty));
-  }
-
   // ------------------------------------------------------------ new product
 
   /// Kotlin openAddProductDialog(): purchase ke beech mein naya product (naam, unit, retail, wholesale).

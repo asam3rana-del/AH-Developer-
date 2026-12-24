@@ -17,7 +17,6 @@ import '../theme/theme_manager.dart';
 import '../services/session.dart';
 import '../widgets/role_guard.dart';
 import '../services/barcode_scan.dart';
-import '../services/voice_input.dart';
 import '../utils/barcode_match.dart';
 import '../widgets/app_ui.dart';
 part 'product_card.dart';

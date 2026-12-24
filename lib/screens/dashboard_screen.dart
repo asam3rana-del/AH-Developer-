@@ -26,7 +26,6 @@ import '../widgets/menu_row.dart' show IconBadge;
 import '../widgets/party_quick_add_menu.dart' show showPartyPickerForPayment;
 import '../widgets/role_guard.dart';
 import '../widgets/todays_collection_card.dart';
-import 'ai_assistant_screen.dart';
 import 'amanat_loan_screen.dart';
 import 'backup_export_screen.dart';
 import 'daily_bills_screen.dart';
@@ -49,7 +48,6 @@ import 'stock_report_screen.dart';
 import '../services/extra_tools.dart';
 import '../services/error_log.dart';
 import '../services/dashboard_prefs.dart';
-import '../services/voice_input.dart';
 import '../utils/money_format.dart';
 import 'reports_screen.dart';
 import 'galla_screen.dart';
@@ -579,10 +577,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _Action('Quick Sale', 'کوئیک سیل', 'Fast single-item sale', 'ایک آئٹم کی تیز سیل', Icons.timer_outlined, p.flatPurpleBg,
           p.flatPurpleFg,
           open: () => const SaleScreen(openQuickSale: true)),
-      // Hanna AI (offline): bol kar sale / purchase / hisaab — kuch khud save nahi hota.
-      _Action('Hanna AI', 'حنا AI', 'Speak: sale, purchase, reports', 'بول کر: سیل، خریداری، رپورٹ', Icons.auto_awesome_rounded,
-          p.flatAmberBg, p.flatAmberFg,
-          open: () => const AiAssistantScreen()),
       if (role == 'admin')
         _Action('Purchase', 'خریداری', 'Record a purchase', 'خریداری درج کریں', Icons.inventory_2_outlined, p.flatCoralBg, p.flatCoralFg,
             open: () => const RoleGuard(allowed: _admin, child: PurchaseScreen())),

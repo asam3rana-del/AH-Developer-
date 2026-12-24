@@ -71,23 +71,6 @@ extension _SaleCart on _SaleScreenState {
     }
   }
 
-  /// Mic: "cheeni do kilo" => product chuno (kai milte julte hon to ek tap), miqdaar bharo. Line khud add NAHI —
-  /// rate / qty dekh kar Add (ghalat item bill mein na jaye).
-  Future<void> _onVoice(List<String> heard) async {
-    // Phone ke sab andaaze product list se milao (pehla andaaza aksar ghalat hota hai, doosra sahi).
-    final (ranked, q, qty) = rankHeard<Product>(heard, _products, (p) => p.name, extra: (p) => p.searchTag);
-    if (ranked.isEmpty) {
-      _set(() => _itemCtrl.text = q);
-      _toast(Loc.t('No item like "$q" — type or speak again', '"$q" جیسا آئٹم نہیں ملا — لکھیں یا دوبارہ بولیں'));
-      _focus(_itemFocus);
-      return;
-    }
-    final p = await VoiceInput.pickMatch<Product>(context, q, ranked, (x) => x.name);
-    if (p == null || !mounted) return;
-    _onProductPicked(p);
-    if (qty != null && !_qtyIsAmountMode) _qtyCtrl.text = formatQty(qty);
-  }
-
   void _onProductPicked(Product p) {
     _set(() {
       _pickedProduct = p;
