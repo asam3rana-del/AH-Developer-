@@ -335,7 +335,10 @@ class _TestShopSwitchState extends State<_TestShopSwitch> {
   @override
   Widget build(BuildContext context) {
     final p = ThemeManager.palette;
-    return SwitchListTile(
+    // Apna Material: _Group ka rangeen dabba ListTile ki ink chhupa deta (flows_test ne pakra).
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
       value: _on ?? false,
       onChanged: _on == null
           ? null
@@ -349,6 +352,7 @@ class _TestShopSwitchState extends State<_TestShopSwitch> {
       subtitle: Text(
           Loc.t('New updates reach this phone before other shops', 'نئی اپڈیٹ باقی دکانوں سے پہلے اس فون پر'),
           style: TextStyle(color: p.textMuted, fontSize: 12)),
+      ),
     );
   }
 }
