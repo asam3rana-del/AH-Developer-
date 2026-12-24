@@ -77,6 +77,8 @@ class BackupScheduler with WidgetsBindingObserver {
       // Dono ek saath due hon (jaise sham ko pehli baar app khula) to ek hi backup, dono stamp.
       final file = await BackupHelper.backupNow();
       if (file == null) {
+        // Doosra backup (app / background) isi waqt bana raha hai — ghalti nahi; wo stamp likh dega.
+        if (BackupHelper.lastWasBusy) return;
         // fail / DB nahi — agli check par dobara koshish; magar record rahe (pehle chupke se ghayab).
         ErrorLog.note('auto backup', BackupHelper.lastError ?? 'backup nahi bana');
         return;

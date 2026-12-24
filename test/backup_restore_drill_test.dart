@@ -136,6 +136,23 @@ void main() {
     return f.copy(copy.path);
   }
 
+  test('doosra backup (background isolate) lock rakhe ho to backup chupke se rukta; purana lock hat jata', () async {
+    await seed();
+    final lock = File(p(await BackupHelper.backupFolder(), '.backup.lock'));
+    await lock.create();
+    expect(await BackupHelper.backupNow(), isNull);
+    expect(BackupHelper.lastWasBusy, isTrue);
+    // 20 min purana lock (app beech mein band hui) => hata kar backup ban jata hai, aur lock wapas khatam.
+    await lock.setLastModified(DateTime.now().subtract(const Duration(minutes: 20)));
+    final f = await BackupHelper.backupNow();
+    expect(f, isNotNull, reason: '${BackupHelper.lastError}');
+    expect(BackupHelper.lastWasBusy, isFalse);
+    expect(await lock.exists(), isFalse);
+    // Koi adhoori temp file peeche nahi.
+    final left = (await BackupHelper.backupFolder()).listSync().where((e) => e.path.endsWith('_tmp'));
+    expect(left, isEmpty);
+  });
+
   test('backup is encrypted and needs a password', () async {
     await seed();
     final f = await makeBackupCopy();
