@@ -50,6 +50,13 @@ class UpdateInfo {
   bool requiredFor(int current) => current < minBuild && build > current;
 }
 
+/// Dec 24 — test dukaan dono files dekhti hai: jis mein bara build ho wahi. Ek hi ho to wahi. PURE.
+UpdateInfo? pickNewerUpdate(UpdateInfo? stable, UpdateInfo? test) {
+  if (stable == null) return test;
+  if (test == null) return stable;
+  return test.build > stable.build ? test : stable;
+}
+
 /// PURE (test hota hai). [platform]: 'android' / 'windows' / 'ios'. Ghalat / adhuri file = null.
 UpdateInfo? parseUpdateInfo(String body, String platform) {
   try {
@@ -115,12 +122,35 @@ class AppUpdate {
     return null;
   }
 
+  static const _kTestShop = 'update_test_shop';
+
+  /// Is phone par naye update PEHLE aate hain (aazmaishi dukaan)? About screen ka switch.
+  static Future<bool> isTestShop() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_kTestShop) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setTestShop(bool on) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_kTestShop, on);
+    await p.remove(_kLast); // agli dafa foran check
+  }
+
   static Future<UpdateInfo?> fetch() async {
     final plat = _platform;
     if (plat == null || AppInfo.updateUrl.isEmpty) return null;
+    final stable = await _fetchFrom(AppInfo.updateUrl, plat);
+    if (AppInfo.testUpdateUrl.isEmpty || !await isTestShop()) return stable;
+    return pickNewerUpdate(stable, await _fetchFrom(AppInfo.testUpdateUrl, plat));
+  }
+
+  static Future<UpdateInfo?> _fetchFrom(String url, String plat) async {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
-      final uri = Uri.parse(AppInfo.updateUrl).replace(queryParameters: {'t': '${DateTime.now().millisecondsSinceEpoch ~/ 60000}'});
+      final uri = Uri.parse(url).replace(queryParameters: {'t': '${DateTime.now().millisecondsSinceEpoch ~/ 60000}'});
       final req = await client.getUrl(uri);
       final res = await req.close().timeout(const Duration(seconds: 10));
       if (res.statusCode != 200) return null;

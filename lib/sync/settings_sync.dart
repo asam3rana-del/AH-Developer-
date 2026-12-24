@@ -16,6 +16,7 @@ import 'sync_queue_dao.dart';
 import 'sync_queue_helper.dart';
 import 'sync_repository.dart';
 import 'sync_worker.dart';
+import '../services/error_log.dart';
 
 /// Kotlin `SettingsSync.kt` — Settings ka Cloud Sync hissa. Yahan sirf LOGIC hai (widget nahi), taake
 /// test ho sake; UI `lib/widgets/sync_section.dart` mein hai.
@@ -296,7 +297,9 @@ class SettingsSync {
     var stuck = 0;
     try {
       stuck = (await SyncQueueDao(db).stuck()).length;
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('sync stuck count', e);
+    }
     var rows = <Map<String, Object?>>[];
     try {
       rows = await db.query('audit', orderBy: 'createdAt DESC, id DESC', limit: historyLimit);

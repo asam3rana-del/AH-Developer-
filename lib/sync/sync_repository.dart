@@ -9,6 +9,7 @@ import 'clock_check.dart';
 import 'cloud_config_store.dart';
 import 'sync_queue_dao.dart';
 import 'sync_types.dart';
+import '../services/error_log.dart';
 
 /// Kotlin `SyncRepository.kt` — SyncApi (Firestore) ko local DB se jorta hai.
 /// `SyncRepository.syncNow()` ek poora cycle chalata hai:
@@ -182,7 +183,9 @@ class SyncRepository {
       try {
         await hbApi.bumpHeartbeat().timeout(const Duration(seconds: 15));
         bumped = true;
-      } catch (_) {}
+      } catch (e) {
+      ErrorLog.note('sync heartbeat', e);
+    }
     }
 
     // ---- 2. PULL ----

@@ -30,4 +30,18 @@ void main() {
     expect(a.requiredFor(35), isFalse);
     expect(a.requiredFor(40), isFalse);
   });
+
+  group('pickNewerUpdate (Dec 24: test dukaan)', () {
+    const a = UpdateInfo(version: '1.0.10', build: 10, url: 'https://x/a.apk');
+    const b = UpdateInfo(version: '1.0.12', build: 12, url: 'https://x/b.apk');
+    test('bara build', () {
+      expect(pickNewerUpdate(a, b)!.build, 12);
+      expect(pickNewerUpdate(b, a)!.build, 12);
+    });
+    test('ek hi ho to wahi', () {
+      expect(pickNewerUpdate(null, b)!.build, 12);
+      expect(pickNewerUpdate(a, null)!.build, 10);
+      expect(pickNewerUpdate(null, null), isNull);
+    });
+  });
 }

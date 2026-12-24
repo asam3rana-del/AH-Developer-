@@ -18,6 +18,11 @@ on:
         type: boolean
         required: false
         default: false
+      rollout:
+        description: 'publish_update kis ko? test = sirf aazmaishi dukaanein (About > Test shop). Theek chale to "Promote update" workflow chala kar sab ko. all = seedha sab ko.'
+        type: choice
+        options: [test, all]
+        default: test
       update_notes:
         description: 'Update mein kya naya hai (customers ko dialog mein dikhega)'
         required: false
@@ -597,6 +602,7 @@ jobs:
       UPDATES_REPO: asam3rana-del/hanna-updates
       BUILD: ${{ github.run_number }}
       NOTES: ${{ inputs.update_notes }}
+      ROLLOUT: ${{ inputs.rollout || 'test' }}
     steps:
       - name: Token check
         run: |
@@ -621,10 +627,9 @@ jobs:
           gh release create "pos-build-$BUILD" --repo "$UPDATES_REPO" --title "Hanna POS build $BUILD" --notes "$NOTES" \
             dist/app-release.apk dist/Hanna-POS-Setup.exe
 
-      - name: hanna-pos.json badlo
+      - name: hanna-pos-test.json (aur rollout=all par hanna-pos.json) badlo
         run: |
           set -e
-          SHA_FILE=$(gh api "repos/$UPDATES_REPO/contents/hanna-pos.json" --jq .sha 2>/dev/null || echo "")
           export WIN_SHA=$(tr -d ' \r\n' < dist/sha256.txt)
           export APK_SHA=$(sha256sum dist/app-release.apk | cut -d' ' -f1)
           python3 - <<'PY'
@@ -638,13 +643,24 @@ jobs:
                         "sha256": os.environ["WIN_SHA"], "notes": notes},
             "min_build": 0,
           }
-          open("hanna-pos.json", "w").write(json.dumps(data, indent=2) + "\n")
+          open("update.json", "w").write(json.dumps(data, indent=2) + "\n")
           PY
-          cat hanna-pos.json
-          CONTENT=$(base64 -w0 hanna-pos.json)
-          if [ -n "$SHA_FILE" ]; then
-            gh api -X PUT "repos/$UPDATES_REPO/contents/hanna-pos.json" -f message="hanna-pos build-$BUILD" -f content="$CONTENT" -f sha="$SHA_FILE" > /dev/null
+          cat update.json
+          CONTENT=$(base64 -w0 update.json)
+          put() {
+            SHA_FILE=$(gh api "repos/$UPDATES_REPO/contents/$1" --jq .sha 2>/dev/null || echo "")
+            if [ -n "$SHA_FILE" ]; then
+              gh api -X PUT "repos/$UPDATES_REPO/contents/$1" -f message="$1 build-$BUILD" -f content="$CONTENT" -f sha="$SHA_FILE" > /dev/null
+            else
+              gh api -X PUT "repos/$UPDATES_REPO/contents/$1" -f message="$1 build-$BUILD" -f content="$CONTENT" > /dev/null
+            fi
+          }
+          # Aazmaishi dukaanein hamesha pehle (dono surat mein).
+          put hanna-pos-test.json
+          if [ "$ROLLOUT" = "all" ]; then
+            put hanna-pos.json
+            echo "Update published (SAB ko): Hanna POS build-$BUILD"
           else
-            gh api -X PUT "repos/$UPDATES_REPO/contents/hanna-pos.json" -f message="hanna-pos build-$BUILD" -f content="$CONTENT" > /dev/null
+            echo "Update published (sirf TEST dukaanein): Hanna POS build-$BUILD. Theek chale to Actions > Promote update chalayein."
+            echo "::notice::Sirf test dukaanon ko gaya. Sab ko bhejne ke liye: Actions > Promote update > Run workflow."
           fi
-          echo "Update published: Hanna POS build-$BUILD"

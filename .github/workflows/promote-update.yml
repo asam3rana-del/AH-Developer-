@@ -1,0 +1,43 @@
+# Dec 24 — AAZMAISHI UPDATE KO SAB TAK. Build workflow ka publish_update (rollout = test) naya build sirf
+# hanna-pos-test.json mein likhta hai (About > "Test shop" wale phone). 1-2 din theek chale to yeh chalayein:
+# hanna-pos-test.json jaisi hai wahi hanna-pos.json (sab dukaanein) mein. Naya build nahi banta.
+name: Promote update
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Test dukaanon par theek chala? Sab ko bhejne ke liye "haan" likhein'
+        required: true
+        default: ''
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+      UPDATES_REPO: asam3rana-del/hanna-updates
+    steps:
+      - name: Tasdeeq
+        run: |
+          if [ "${{ inputs.confirm }}" != "haan" ]; then
+            echo "::error::confirm mein 'haan' likhein."
+            exit 1
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::UPDATES_TOKEN secret nahi mila."
+            exit 1
+          fi
+      - name: hanna-pos-test.json => hanna-pos.json
+        run: |
+          set -e
+          gh api "repos/$UPDATES_REPO/contents/hanna-pos-test.json" --jq .content | base64 -d > update.json
+          python3 -c "import json; d=json.load(open('update.json')); print('Build', d['android']['build']); assert d['android']['url'].startswith('https://')"
+          CONTENT=$(base64 -w0 update.json)
+          SHA_FILE=$(gh api "repos/$UPDATES_REPO/contents/hanna-pos.json" --jq .sha 2>/dev/null || echo "")
+          if [ -n "$SHA_FILE" ]; then
+            gh api -X PUT "repos/$UPDATES_REPO/contents/hanna-pos.json" -f message="promote test => all" -f content="$CONTENT" -f sha="$SHA_FILE" > /dev/null
+          else
+            gh api -X PUT "repos/$UPDATES_REPO/contents/hanna-pos.json" -f message="promote test => all" -f content="$CONTENT" > /dev/null
+          fi
+          echo "::notice::Ab sab dukaanon ko update jayega (6 ghante ke andar / Check for update par)."

@@ -23,6 +23,10 @@ class AppInfo {
   /// ki `hanna-pos.json` (Hanna Installment ki `update.json` alag — dono ek repo mein). Khali = check band.
   static const updateUrl = 'https://raw.githubusercontent.com/asam3rana-del/hanna-updates/main/hanna-pos.json';
 
+  /// Dec 24: AAZMAISHI update — sirf "test dukaan" (About > switch) wale phone yeh bhi dekhte hain. CI ka
+  /// publish_update (rollout = test) pehle sirf yahan; "Promote update" workflow phir sab ki hanna-pos.json mein.
+  static const testUpdateUrl = 'https://raw.githubusercontent.com/asam3rana-del/hanna-updates/main/hanna-pos-test.json';
+
   /// CI: `--dart-define=APP_BUILD=<run number>`; local / purani build par khali.
   static const build = String.fromEnvironment('APP_BUILD');
 }

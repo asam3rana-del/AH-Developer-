@@ -604,3 +604,11 @@ Hanna Footwear jaisa:
 * Hanna AI qadam ba qadam v2: haal ke customers chips, poora jumla ("Qasir ko ...") customer qadam par,
   ek saath kai item ("aur"), pakke khud / baqi ek ek, "lisst mein talash" (customer / item), "chhorein",
   miqdaar par tap kar ke likho.
+
+## Dec 24 — jaiza ke baad
+* APK sirf ARM (91 => 63 MB). Units badalne ka andha kona: ladder badalne par purane bills ke factor usi nisbat
+  se (line_factor_stamp.dart, sync bhi), DB v47 bigre factor theek.
+* AAZMAISHI UPDATE: Run workflow > publish_update + rollout = test => sirf hanna-pos-test.json (About > "Test shop"
+  switch wale phone). Theek chale to Actions > "Promote update" (confirm = haan) => hanna-pos.json (sab).
+  rollout = all => seedha sab.
+* Backup / sync ki 10 chup ghaltiyan ab ErrorLog (crash_reports) mein; had 113 => 103.

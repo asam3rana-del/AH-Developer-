@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///    kam Error log mein jaye (`ErrorLog.note`). Baqi app mein ginti sirf GHAT sakti hai (ratchet).
 const _maxScreenLines = 1100; // lib/screens, lib/widgets
 const _maxDataLines = 1450; // lib/db, lib/sync (sync_queue_helper: static API — 1402)
-const _maxSilentCatches = 113; // poori lib; kam karo to yeh number bhi ghatao
+const _maxSilentCatches = 103; // poori lib; kam karo to yeh number bhi ghatao
 
 List<File> _dart(String dir) =>
     Directory(dir).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).toList();

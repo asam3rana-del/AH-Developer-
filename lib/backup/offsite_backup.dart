@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/due_alert_service.dart';
 import 'backup_helper.dart';
+import '../services/error_log.dart';
 
 /// Phone se BAHAR backup (phone gum / kharab / chori ho to data bache).
 ///
@@ -33,7 +34,9 @@ class OffsiteBackup {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setInt(keyLastShared, (now ?? DateTime.now()).millisecondsSinceEpoch);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('offsite last shared', e);
+    }
   }
 
   /// 0 = kabhi nahi.

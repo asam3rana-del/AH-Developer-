@@ -158,6 +158,7 @@ class AboutScreen extends StatelessWidget {
                 sub: version,
                 onTap: () => AppUpdate.checkNow(context),
               ),
+              const _TestShopSwitch(),
             ]),
             _Section(Loc.t('PRIVACY & DATA', 'پرائیویسی اور ڈیٹا')),
             _Group(children: [
@@ -308,6 +309,46 @@ class _Tile extends StatelessWidget {
           Icon(Icons.chevron_right, color: p.textMuted),
         ]),
       ),
+    );
+  }
+}
+
+/// Dec 24 — aazmaishi dukaan: naye update yahan pehle (hanna-pos-test.json), baqi sab ko "Promote update" ke baad.
+class _TestShopSwitch extends StatefulWidget {
+  const _TestShopSwitch();
+
+  @override
+  State<_TestShopSwitch> createState() => _TestShopSwitchState();
+}
+
+class _TestShopSwitchState extends State<_TestShopSwitch> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    AppUpdate.isTestShop().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ThemeManager.palette;
+    return SwitchListTile(
+      value: _on ?? false,
+      onChanged: _on == null
+          ? null
+          : (v) async {
+              setState(() => _on = v);
+              await AppUpdate.setTestShop(v);
+            },
+      secondary: Icon(Icons.science_outlined, color: p.navyInk),
+      title: Text(Loc.t('Test shop (get updates first)', 'آزمائشی دکان (اپڈیٹ پہلے)'),
+          style: TextStyle(fontWeight: FontWeight.w600, color: p.textDark)),
+      subtitle: Text(
+          Loc.t('New updates reach this phone before other shops', 'نئی اپڈیٹ باقی دکانوں سے پہلے اس فون پر'),
+          style: TextStyle(color: p.textMuted, fontSize: 12)),
     );
   }
 }

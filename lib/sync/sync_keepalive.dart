@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
 import '../app_info.dart';
+import '../services/error_log.dart';
 
 /// Android par app minimize / back karne ke baad bhi sync chalti rahe.
 ///
@@ -60,7 +61,9 @@ class SyncKeepAlive {
     if (!_started || !Platform.isAndroid) return;
     try {
       await FlutterForegroundTask.stopService();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('sync keepalive stop', e);
+    }
     _started = false;
   }
 }

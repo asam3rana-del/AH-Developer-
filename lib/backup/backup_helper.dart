@@ -265,7 +265,9 @@ class BackupHelper {
       // Sirf sab se naye rakhein — warna channel hamesha fail ho to list barhti rahe.
       final trimmed = list.length > _maxPendingDownloads ? list.sublist(list.length - _maxPendingDownloads) : list;
       await prefs.setStringList(_pendingDownloadsKey, trimmed);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('backup pending list', e);
+    }
   }
 
   /// Jin backups ki public Downloads copy background mein nahi ban saki, unki copy ab banata hai.
@@ -290,7 +292,9 @@ class BackupHelper {
         }
       }
       await prefs.setStringList(_pendingDownloadsKey, remaining);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('backup pending list', e);
+    }
     return done;
   }
 
@@ -400,7 +404,9 @@ class BackupHelper {
         final d = await openDatabase(db.path, singleInstance: false);
         await d.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
         await d.close();
-      } catch (_) {}
+      } catch (e) {
+      ErrorLog.note('backup wal checkpoint', e);
+    }
     }
     return db;
   }
@@ -509,7 +515,9 @@ class BackupHelper {
   static Future<void> _resetSyncCheckpoint() async {
     try {
       await SyncRepository.resetSyncCheckpoint(0);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('restore sync reset', e);
+    }
   }
 
   static Future<bool> _isValidSqliteDb(File file) async {
@@ -575,7 +583,9 @@ class BackupHelper {
     }
     try {
       await AppDatabase.instance.checkpointWal();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('backup checkpointWal', e);
+    }
     await dbFile.copy(out.path);
   }
 

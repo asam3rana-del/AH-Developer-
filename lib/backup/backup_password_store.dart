@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../services/error_log.dart';
 
 /// Mirrors BackupPasswordStore.kt — backup password Keystore (Android) / Keychain (iOS)
 /// mein; plain SharedPreferences mein kabhi nahi.
@@ -70,7 +71,9 @@ class BackupPasswordStore {
   static Future<void> markAcknowledged() async {
     try {
       await _storage.write(key: _keyAck, value: '1');
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('backup password ack', e);
+    }
   }
 
   static Future<void> setPassword(String newPassword) async {
