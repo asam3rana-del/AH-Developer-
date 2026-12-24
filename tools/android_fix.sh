@@ -598,27 +598,51 @@ class MainActivity : FlutterFragmentActivity() {
         if (!dir.exists() && !dir.mkdirs()) return false
         source.copyTo(File(dir, fileName), overwrite = true)
         try {
-            dir.listFiles { f -> f.isFile && f.name.endsWith(".ibbackup") }
-                ?.sortedByDescending { it.lastModified() }?.drop(KEEP_DOWNLOADS)?.forEach { it.delete() }
+            val mine = dir.listFiles { f -> f.isFile && f.name.endsWith(".ibbackup") &&
+                (f.name.startsWith("HannaPOS_") || f.name.startsWith("IBTISAAM_")) }
+            if (mine != null) pickOld(mine.map { Pair(it, it.lastModified()) }).forEach { it.delete() }
         } catch (e: Exception) { e.printStackTrace() }
         return true
     }
 
-    // Dec 24: Downloads/<folder> mein bhi copies jama ho rahi thin. Sirf .ibbackup jo is app ne daali (MediaStore
-    // doosri apps/user ki files dikhata hi nahi), sab se nayi KEEP_DOWNLOADS rakho. Fail par kuch nahi.
-    private val KEEP_DOWNLOADS = 40
+    // Dec 24: Downloads/<folder> mein bhi copies jama ho rahi thin. App folder wala hi usool
+    // (lib/backup/backup_prune.dart): naye 10 + 30 din tak har din ka ek + 6 mahine tak har mahine ka ek.
+    // Sirf .ibbackup jo is app ne daali (MediaStore doosri apps/user ki files dikhata hi nahi). Fail par kuch nahi.
+    private fun <T> pickOld(items: List<Pair<T, Long>>): List<T> {
+        val sorted = items.sortedByDescending { it.second }
+        val cal = java.util.Calendar.getInstance()
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+        val dayCut = (cal.clone() as java.util.Calendar).apply { add(java.util.Calendar.DAY_OF_MONTH, -30) }.timeInMillis
+        val monthCut = (cal.clone() as java.util.Calendar).apply {
+            set(java.util.Calendar.DAY_OF_MONTH, 1); add(java.util.Calendar.MONTH, -6) }.timeInMillis
+        val fmtDay = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val fmtMonth = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US)
+        val days = HashSet<String>(); val months = HashSet<String>()
+        val out = ArrayList<T>()
+        for ((i, item) in sorted.withIndex()) {
+            val d = java.util.Date(item.second)
+            val firstDay = days.add(fmtDay.format(d))
+            val firstMonth = months.add(fmtMonth.format(d))
+            if (i < 10) continue
+            if (firstDay && item.second >= dayCut) continue
+            if (firstMonth && item.second >= monthCut) continue
+            out.add(item.first)
+        }
+        return out
+    }
     private fun pruneDownloads(folder: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         try {
             val col = MediaStore.Downloads.EXTERNAL_CONTENT_URI
             val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?"
             val args = arrayOf(Environment.DIRECTORY_DOWNLOADS + "/" + folder + "/", "%.ibbackup")
-            val ids = ArrayList<Long>()
-            contentResolver.query(col, arrayOf(MediaStore.MediaColumns._ID), sel, args,
-                MediaStore.MediaColumns.DATE_ADDED + " DESC")?.use { c ->
-                while (c.moveToNext()) ids.add(c.getLong(0))
+            val items = ArrayList<Pair<Long, Long>>()
+            contentResolver.query(col, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_ADDED),
+                sel, args, null)?.use { c ->
+                while (c.moveToNext()) items.add(Pair(c.getLong(0), c.getLong(1) * 1000L))
             }
-            for (id in ids.drop(KEEP_DOWNLOADS)) {
+            for (id in pickOld(items)) {
                 contentResolver.delete(android.content.ContentUris.withAppendedId(col, id), null, null)
             }
         } catch (e: Exception) { e.printStackTrace() }

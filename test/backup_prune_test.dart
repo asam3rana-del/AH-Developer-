@@ -32,8 +32,24 @@ void main() {
       expect(kept.contains('d$d-a'), isTrue, reason: 'din $d');
       expect(kept.contains('d$d-b'), isFalse, reason: 'din $d');
     }
-    for (var d = 31; d < 60; d++) {
-      expect(kept.contains('d$d-a'), isFalse);
+    // 30 din se purane: sirf har mahine ka sab se naya ek
+    final nov = kept.where((k) => f[k]!.isBefore(now.subtract(const Duration(days: 31)))).toList();
+    for (final k in nov) {
+      expect(k.endsWith('-a'), isTrue);
+    }
+    final months = nov.map((k) => '${f[k]!.year}-${f[k]!.month}').toSet();
+    expect(months.length, nov.length, reason: 'ek mahina = ek file');
+  });
+
+  test('6 mahine tak har mahine ka ek, us se purana mitta', () {
+    final f = {for (var m = 0; m < 12; m++) 'm$m': DateTime(2026, 12 - m, 10)};
+    f['new'] = now;
+    final del = BackupPrune.pick(f, now: now, latest: 1).toSet();
+    for (var m = 1; m <= 6; m++) {
+      expect(del.contains('m$m'), isFalse, reason: 'mahina $m');
+    }
+    for (var m = 7; m < 12; m++) {
+      expect(del.contains('m$m'), isTrue, reason: 'mahina $m');
     }
   });
 
