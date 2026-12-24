@@ -137,7 +137,7 @@ jobs:
           fi
 
       - name: flutter test
-        run: flutter test --reporter expanded --exclude-tags smoke
+        run: flutter test --reporter expanded --exclude-tags smoke --exclude-tags bench
 
       # Screens kholne wale smoke tests (test/smoke/). Ab GATE hain: koi screen khulte hi crash ho to build rukti hai.
       # (Overflow sirf [OVERFLOW] log hota hai — test font asal font se chaura hai.)

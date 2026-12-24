@@ -2,3 +2,5 @@
 # (fail ho to warning, build nahi rukta) jab tak ye pakke na ho jayein — .github/workflows/build.yml.
 tags:
   smoke:
+  # bench = raftaar naapna (Actions > Bench). Aam CI mein nahi.
+  bench:

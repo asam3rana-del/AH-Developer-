@@ -1,0 +1,23 @@
+# Dec 24 — RAFTAAR NAAPNA: bari dukaan ka Full Backup (CSV + PDF) kitna waqt leta hai (test/bench/).
+# Actions > Bench > Run workflow. Nateeja log mein "[BENCH]" lines.
+name: Bench
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.x'
+          cache: true
+      - run: flutter pub get
+      - name: flutter test --tags bench
+        run: flutter test --tags bench --reporter expanded 2>&1 | tee bench.log
+      - name: Nateeja
+        if: always()
+        run: grep "\[BENCH\]" bench.log || true
