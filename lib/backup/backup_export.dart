@@ -396,27 +396,42 @@ class BackupExport {
     );
   }
 
-  static pw.Widget _table(List<String> headers, List<double> weights, List<List<String>> rows) {
+  /// Dec 24 (raftaar): ek bohat lambi pw.Table MultiPage mein pages par todte hue bohat dheemi (5000 bill = 21 sec CI
+  /// par, phone par minute). Ab [_chunk] lines ke tukre — har tukra apni chhoti table (pehle mein header). Wapas
+  /// widgets ki LIST (MultiPage inhein pages mein baant sake; Column mein lapetne se page nahi tootta).
+  static const _chunk = 100;
+  static List<pw.Widget> _table(List<String> headers, List<double> weights, List<List<String>> rows) {
     if (rows.isEmpty) {
-      return pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 8),
-        child: pw.Text('- no records -', style: const pw.TextStyle(fontSize: 9, color: _gray)),
-      );
+      return [
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 8),
+          child: pw.Text('- no records -', style: const pw.TextStyle(fontSize: 9, color: _gray)),
+        ),
+      ];
     }
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 8),
-      child: pw.Table(
-        columnWidths: {for (var i = 0; i < weights.length; i++) i: pw.FlexColumnWidth(weights[i])},
-        border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: _line, width: 0.6)),
-        children: [
-          pw.TableRow(
-            decoration: const pw.BoxDecoration(color: _blue),
-            children: [for (final h in headers) _cell(h, header: true)],
-          ),
-          for (final r in rows) pw.TableRow(children: [for (final c in r) _cell(c)]),
-        ],
-      ),
-    );
+    final widths = {for (var i = 0; i < weights.length; i++) i: pw.FlexColumnWidth(weights[i])};
+    const border = pw.TableBorder(horizontalInside: pw.BorderSide(color: _line, width: 0.6));
+    final out = <pw.Widget>[];
+    for (var i = 0; i < rows.length; i += _chunk) {
+      final part = rows.sublist(i, i + _chunk > rows.length ? rows.length : i + _chunk);
+      final last = i + _chunk >= rows.length;
+      out.add(pw.Padding(
+        padding: pw.EdgeInsets.only(bottom: last ? 8 : 0),
+        child: pw.Table(
+          columnWidths: widths,
+          border: border,
+          children: [
+            if (i == 0)
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: _blue),
+                children: [for (final h in headers) _cell(h, header: true)],
+              ),
+            for (final r in part) pw.TableRow(children: [for (final c in r) _cell(c)]),
+          ],
+        ),
+      ));
+    }
+    return out;
   }
 
   static Future<Uint8List> buildPdf(BackupData data, int start, int end, {DateTime? generatedAt}) async {
@@ -432,7 +447,7 @@ class BackupExport {
           style: const pw.TextStyle(fontSize: 9, color: _gray)),
       pw.SizedBox(height: 6),
       _heading('Business Summary'),
-      _table(['Metric', 'Value'], [2, 1], [
+      ..._table(['Metric', 'Value'], [2, 1], [
         ['Total Sales (period)', _rs(t.totalSales)],
         ['Total Purchases (period)', _rs(t.totalPurchases)],
         ['Total Expenses (period)', _rs(t.totalExpenses)],
@@ -441,44 +456,39 @@ class BackupExport {
         ['Current Stock Value (current)', _rs(t.stockValue)],
       ]),
       _heading('Day Book (Roznamcha)'),
-      _table(['Date', 'Type', 'Ref#', 'Party', 'Total', 'Paid', 'Status'], [1.6, 0.8, 1, 1.6, 1, 1, 0.9],
+      ..._table(['Date', 'Type', 'Ref#', 'Party', 'Total', 'Paid', 'Status'], [1.6, 0.8, 1, 1.6, 1, 1, 0.9],
           [for (final r in data.dayBook) [_dt(r.date), r.type, r.ref, r.party, _rs(r.total), _rs(r.paid), r.status]]),
-      _heading('Sales'),
-      _table(['Date', 'Invoice', 'Customer', 'Total', 'Paid', 'Status'], [1.5, 1.2, 1.6, 1, 1, 0.9],
-          [for (final r in data.sales) [_dt(r.createdAt), r.ref, r.party, _rs(r.total), _rs(r.paid), r.status]]),
-      _heading('Purchases'),
-      _table(['Date', 'Bill#', 'Supplier', 'Total', 'Paid', 'Status'], [1.5, 1.2, 1.6, 1, 1, 0.9],
-          [for (final r in data.purchases) [_dt(r.createdAt), r.ref, r.party, _rs(r.total), _rs(r.paid), r.status]]),
+      // Dec 24: alag 'Sales' / 'Purchases' tables hata di — Day Book mein wahi bills (Type column ke saath). CSV mein sab.
       _heading('Customers'),
-      _table(['Name', 'Phone', 'Opening Bal', 'Current Bal', 'Stuck Bal'], [1.5, 1.1, 1, 1, 1],
+      ..._table(['Name', 'Phone', 'Opening Bal', 'Current Bal', 'Stuck Bal'], [1.5, 1.1, 1, 1, 1],
           [for (final c in data.customers) [c.name, c.phone, _rs(c.openingBalance), _rs(c.balance), _rs(c.stuckBalance)]]),
       for (final c in data.customers)
         if (data.customerLedgers[c.id] != null) ...[
           _heading('Ledger: ${c.name}'),
-          _table(['Date', 'Invoice', 'Total', 'Paid', 'Status'], [1.6, 1.2, 1, 1, 0.9], [
+          ..._table(['Date', 'Invoice', 'Total', 'Paid', 'Status'], [1.6, 1.2, 1, 1, 0.9], [
             for (final r in data.customerLedgers[c.id]!) [_dt(r.createdAt), r.ref, _rs(r.total), _rs(r.paid), r.status]
           ]),
         ],
       _heading('Suppliers'),
-      _table(['Name', 'Phone', 'Opening Bal', 'Current Bal'], [1.6, 1.2, 1, 1],
+      ..._table(['Name', 'Phone', 'Opening Bal', 'Current Bal'], [1.6, 1.2, 1, 1],
           [for (final s in data.suppliers) [s.name, s.phone, _rs(s.openingBalance), _rs(s.balance)]]),
       for (final s in data.suppliers)
         if (data.supplierLedgers[s.id] != null) ...[
           _heading('Ledger: ${s.name}'),
-          _table(['Date', 'Bill#', 'Total', 'Paid'], [1.6, 1.2, 1, 1], [
+          ..._table(['Date', 'Bill#', 'Total', 'Paid'], [1.6, 1.2, 1, 1], [
             for (final r in data.supplierLedgers[s.id]!) [_dt(r.createdAt), r.ref, _rs(r.total), _rs(r.paid)]
           ]),
         ],
       _heading('Products & Stock'),
-      _table(['Barcode', 'Name', 'Category', 'Stock', 'Sale Price', 'Cost'], [1, 1.6, 1, 1.2, 0.9, 0.9], [
+      ..._table(['Barcode', 'Name', 'Category', 'Stock', 'Sale Price', 'Cost'], [1, 1.6, 1, 1.2, 0.9, 0.9], [
         for (final pr in data.products)
           [pr.barcode, pr.name, pr.category, pr.formatStockBreakdown(), _rs(pr.salePrice), _rs(pr.cost)]
       ]),
       _heading('Expenses'),
-      _table(['Date', 'Category', 'Description', 'Amount'], [1.4, 1, 1.8, 0.9],
+      ..._table(['Date', 'Category', 'Description', 'Amount'], [1.4, 1, 1.8, 0.9],
           [for (final e in data.expenses) [_dt(e.createdAt), e.category, e.description, _rs(e.amount)]]),
       _heading('Cash / Bank Transactions'),
-      _table(['Date', 'Type', 'Method', 'Amount', 'Reason'], [1.4, 0.8, 0.9, 0.9, 1.6],
+      ..._table(['Date', 'Type', 'Method', 'Amount', 'Reason'], [1.4, 0.8, 0.9, 0.9, 1.6],
           [for (final c in data.cashTx) [_dt(c.createdAt), c.type, c.method, _rs(c.amount), c.reason]]),
     ];
 
