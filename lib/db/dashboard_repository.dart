@@ -44,16 +44,20 @@ List<Product> dashboardSearch(List<Product> all, String query, {int limit = 6}) 
 /// Aaj ka profit = aaj ki sale (discount ke baad) - COGS (Kotlin FIX: pehle discount ignore hota tha).
 double dashboardProfit(double sale, double cogs) => sale - cogs;
 
+/// Dashboard party search mein zyada se zyada itne naam (is se zyada => "naam aage likhein" line).
+const dashboardPartyLimit = 200;
+
 /// Dashboard Party search: naam (case-insensitive) ya phone (substring); khali query = kuch nahi.
 /// [customers] / [suppliers] filter chips; [canSeeSuppliers] false (cashier) => suppliers kabhi nahi.
 /// Customers pehle, phir naam ke hisaab se; pehle [limit] nateeje. PURE — test ke liye.
+/// Dec 24: pehle sirf 8 dikhte the ("malik" ke baaqi naam chhup jate) — ab [dashboardPartyLimit] tak sab.
 List<PartyRow> dashboardPartySearch(
   List<PartyRow> all,
   String query, {
   bool customers = true,
   bool suppliers = true,
   bool canSeeSuppliers = true,
-  int limit = 8,
+  int limit = dashboardPartyLimit,
 }) {
   final q = query.trim();
   if (q.isEmpty) return const [];

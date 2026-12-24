@@ -358,6 +358,12 @@ extension _DashboardDesktopUi on _DashboardScreenState {
           _partyRow(p, _partyMatches[i]),
           if (i != _partyMatches.length - 1) Divider(height: 1, thickness: 1, color: p.border),
         ],
+        if (_partyMatches.length >= dashboardPartyLimit)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(Loc.t('More parties — type more of the name', 'مزید پارٹیاں — نام مزید لکھیں'),
+                style: TextStyle(fontSize: 12.5, color: p.textMuted)),
+          ),
       ]),
     );
   }

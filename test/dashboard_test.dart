@@ -95,6 +95,12 @@ void main() {
       expect(dashboardPartySearch(all, 'ali', suppliers: false).map((r) => r.id), [2]);
       expect(dashboardPartySearch(all, 'ali', customers: false).map((r) => r.id), [1]);
     });
+    test('8 se zyada naam bhi sab dikhte hain (pehle sirf 8)', () {
+      final many = [for (var i = 0; i < 20; i++) row(i, 'Malik $i', '', true)];
+      expect(dashboardPartySearch(many, 'malik'), hasLength(20));
+      final lots = [for (var i = 0; i < 300; i++) row(i, 'Malik $i', '', true)];
+      expect(dashboardPartySearch(lots, 'malik'), hasLength(dashboardPartyLimit));
+    });
     test('cashier ko supplier nahi', () {
       expect(dashboardPartySearch(all, 'ali', canSeeSuppliers: false).map((r) => r.id), [2]);
     });
