@@ -590,13 +590,38 @@ class MainActivity : FlutterFragmentActivity() {
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
             val out = contentResolver.openOutputStream(uri) ?: return false
             out.use { o -> FileInputStream(source).use { it.copyTo(o) } }
+            pruneDownloads(folder)
             return true
         }
         @Suppress("DEPRECATION")
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), folder)
         if (!dir.exists() && !dir.mkdirs()) return false
         source.copyTo(File(dir, fileName), overwrite = true)
+        try {
+            dir.listFiles { f -> f.isFile && f.name.endsWith(".ibbackup") }
+                ?.sortedByDescending { it.lastModified() }?.drop(KEEP_DOWNLOADS)?.forEach { it.delete() }
+        } catch (e: Exception) { e.printStackTrace() }
         return true
+    }
+
+    // Dec 24: Downloads/<folder> mein bhi copies jama ho rahi thin. Sirf .ibbackup jo is app ne daali (MediaStore
+    // doosri apps/user ki files dikhata hi nahi), sab se nayi KEEP_DOWNLOADS rakho. Fail par kuch nahi.
+    private val KEEP_DOWNLOADS = 40
+    private fun pruneDownloads(folder: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        try {
+            val col = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?"
+            val args = arrayOf(Environment.DIRECTORY_DOWNLOADS + "/" + folder + "/", "%.ibbackup")
+            val ids = ArrayList<Long>()
+            contentResolver.query(col, arrayOf(MediaStore.MediaColumns._ID), sel, args,
+                MediaStore.MediaColumns.DATE_ADDED + " DESC")?.use { c ->
+                while (c.moveToNext()) ids.add(c.getLong(0))
+            }
+            for (id in ids.drop(KEEP_DOWNLOADS)) {
+                contentResolver.delete(android.content.ContentUris.withAppendedId(col, id), null, null)
+            }
+        } catch (e: Exception) { e.printStackTrace() }
     }
 }
 KT

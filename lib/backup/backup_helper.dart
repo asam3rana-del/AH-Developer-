@@ -14,6 +14,7 @@ import '../services/demo_mode.dart';
 import '../sync/device_tag.dart';
 import '../sync/sync_repository.dart';
 import 'backup_crypto.dart';
+import 'backup_prune.dart';
 import 'offsite_backup.dart';
 import 'pc_backup_mirror.dart';
 import 'downloads_copy.dart';
@@ -218,6 +219,8 @@ class BackupHelper {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_lastBackupKey, DateTime.now().millisecondsSinceEpoch);
+    // Purane backups mitao (naye 10 + har din ka ek, 30 din) — folder bharta na jaye.
+    await BackupPrune.run(dest.parent, isOurBackupName);
     return dest;
   }
 
