@@ -79,11 +79,45 @@ class ShellNavObserver extends NavigatorObserver {
 }
 
 /// Sidebar ka ek item. [screen] null => Dashboard (stack ki jarr par wapas).
-class _NavItem {
+class ShellNavItem {
   final String id, en, ur;
   final IconData icon;
   final Widget Function()? screen;
-  const _NavItem(this.id, this.en, this.ur, this.icon, [this.screen]);
+  const ShellNavItem(this.id, this.en, this.ur, this.icon, [this.screen]);
+}
+
+/// Menu ki list (role / ijazat ke mutabiq): PC sidebar aur tablet dashboard (Dec 24) dono mein.
+List<ShellNavItem> shellNavItems() {
+  const am = {'admin', 'manager'};
+  final role = Session.role;
+  return [
+    const ShellNavItem('dashboard', 'Dashboard', 'ڈیش بورڈ', Icons.space_dashboard_outlined),
+    ShellNavItem('sale', 'Sale', 'سیل', Icons.shopping_cart_outlined, () => const SaleScreen()),
+    ShellNavItem('quick_sale', 'Quick Sale', 'کوئیک سیل', Icons.timer_outlined, () => const SaleScreen(openQuickSale: true)),
+    if (role == 'admin')
+      ShellNavItem('purchase', 'Purchase', 'خریداری', Icons.inventory_2_outlined,
+          () => const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
+    if (am.contains(role))
+      ShellNavItem('daily_bills', 'Daily Bills', 'روزانہ بلز', Icons.receipt_long_outlined, () => const DailyBillsScreen()),
+    ShellNavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
+        () => const PartyDashboardScreen()),
+    if (Permissions.can('due_reminders'))
+      ShellNavItem('collection', 'Collection', 'وصولی', Icons.bolt_rounded, () => const CollectionHubScreen()),
+    ShellNavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
+    ShellNavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
+        () => const StockReportScreen(lowStockOnly: true)),
+    ShellNavItem('day_book', 'Galla', 'گلہ', Icons.menu_book_outlined, () => const GallaScreen()),
+    if (Permissions.can('reports_summary'))
+      ShellNavItem('daily_report', 'Daily Report', 'روزانہ رپورٹ', Icons.summarize_outlined, () => const DailyReportScreen()),
+    if (Permissions.canAnyReport())
+      ShellNavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),
+    if (Permissions.can('expense'))
+      ShellNavItem('expense', 'Expense', 'اخراجات', Icons.business_center_outlined,
+          () => const PermissionGuard(permission: 'expense', child: ExpenseScreen())),
+    if (am.contains(role))
+      ShellNavItem('backup', 'Backup', 'بیک اپ', Icons.save_outlined, () => const BackupExportScreen()),
+    ShellNavItem('settings', 'Settings', 'سیٹنگز', Icons.settings_outlined, () => const SettingsScreen()),
+  ];
 }
 
 /// PC (Windows) ka dhancha: baayen sidebar (Urdu mein daayen) + beech mein screen.
@@ -161,38 +195,7 @@ class _DesktopShellState extends State<DesktopShell> {
 
   // ------------------------------------------------------------------ navigation
 
-  List<_NavItem> _items() {
-    const am = {'admin', 'manager'};
-    final role = Session.role;
-    return [
-      const _NavItem('dashboard', 'Dashboard', 'ڈیش بورڈ', Icons.space_dashboard_outlined),
-      _NavItem('sale', 'Sale', 'سیل', Icons.shopping_cart_outlined, () => const SaleScreen()),
-      _NavItem('quick_sale', 'Quick Sale', 'کوئیک سیل', Icons.timer_outlined, () => const SaleScreen(openQuickSale: true)),
-      if (role == 'admin')
-        _NavItem('purchase', 'Purchase', 'خریداری', Icons.inventory_2_outlined,
-            () => const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
-      if (am.contains(role))
-        _NavItem('daily_bills', 'Daily Bills', 'روزانہ بلز', Icons.receipt_long_outlined, () => const DailyBillsScreen()),
-      _NavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
-          () => const PartyDashboardScreen()),
-      if (Permissions.can('due_reminders'))
-        _NavItem('collection', 'Collection', 'وصولی', Icons.bolt_rounded, () => const CollectionHubScreen()),
-      _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
-      _NavItem('low_stock', 'Low Stock', 'کم اسٹاک', Icons.warning_amber_rounded,
-          () => const StockReportScreen(lowStockOnly: true)),
-      _NavItem('day_book', 'Galla', 'گلہ', Icons.menu_book_outlined, () => const GallaScreen()),
-      if (Permissions.can('reports_summary'))
-        _NavItem('daily_report', 'Daily Report', 'روزانہ رپورٹ', Icons.summarize_outlined, () => const DailyReportScreen()),
-      if (Permissions.canAnyReport())
-        _NavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),
-      if (Permissions.can('expense'))
-        _NavItem('expense', 'Expense', 'اخراجات', Icons.business_center_outlined,
-            () => const PermissionGuard(permission: 'expense', child: ExpenseScreen())),
-      if (am.contains(role))
-        _NavItem('backup', 'Backup', 'بیک اپ', Icons.save_outlined, () => const BackupExportScreen()),
-      _NavItem('settings', 'Settings', 'سیٹنگز', Icons.settings_outlined, () => const SettingsScreen()),
-    ];
-  }
+
 
   /// Kaunsa sidebar item roshan ho: stack mein sab se neeche wali sidebar-screen, warna Dashboard.
   String? _activeId() {
@@ -207,7 +210,7 @@ class _DesktopShellState extends State<DesktopShell> {
 
   /// Pehle Dashboard tak wapas (har screen ka apna "unsaved changes" sawal izzat se — maybePop),
   /// phir chuni hui screen. Koi screen jaane na de to wahin ruk jao.
-  Future<void> _go(_NavItem item) async {
+  Future<void> _go(ShellNavItem item) async {
     final nav = _nav;
     final obs = _obs;
     if (nav == null || obs == null || _navigating || obs.popupOnTop) return;
@@ -231,7 +234,7 @@ class _DesktopShellState extends State<DesktopShell> {
   }
 
   void _goId(String id) {
-    for (final i in _items()) {
+    for (final i in shellNavItems()) {
       if (i.id == id) {
         _go(i);
         return;
@@ -363,8 +366,8 @@ class _DesktopShellState extends State<DesktopShell> {
               width: sidebarW,
               child: AbsorbPointer(
                 absorbing: _obs?.popupOnTop ?? false,
-                child: _Sidebar(
-                  items: _items(),
+                child: ShellSidebar(
+                  items: shellNavItems(),
                   activeId: _activeId(),
                   collapsed: collapsed,
                   onTap: _go,
@@ -437,22 +440,24 @@ Future<void> showDesktopShortcuts() async {
   );
 }
 
-class _Sidebar extends StatelessWidget {
-  const _Sidebar({
+class ShellSidebar extends StatelessWidget {
+  const ShellSidebar({
+    super.key,
     required this.items,
     required this.activeId,
     required this.collapsed,
     required this.onTap,
     required this.onLogout,
-    required this.onHelp,
+    this.onHelp,
   });
 
-  final List<_NavItem> items;
+  final List<ShellNavItem> items;
   final String? activeId;
   final bool collapsed;
-  final void Function(_NavItem) onTap;
+  final void Function(ShellNavItem) onTap;
   final VoidCallback onLogout;
-  final VoidCallback onHelp;
+  /// null = tablet dashboard (keyboard shortcuts / chhota-bara button nahi).
+  final VoidCallback? onHelp;
 
   static Color get _bg => ThemeManager.palette.navy; // header ka gehra rang (scheme ke hisaab se)
   static Color get _accent => ThemeManager.palette.headerAccent; // us par chamakti dhaat
@@ -503,9 +508,9 @@ class _Sidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
             child: collapsed
                 ? Column(children: [
-                    _iconBtn(Icons.keyboard_outlined, onHelp),
+                    if (onHelp != null) _iconBtn(Icons.keyboard_outlined, onHelp!),
                     _iconBtn(Icons.logout, onLogout),
-                    _iconBtn(Icons.keyboard_double_arrow_right, () => DesktopPrefs.setSidebarCollapsed(false)),
+                    if (onHelp != null) _iconBtn(Icons.keyboard_double_arrow_right, () => DesktopPrefs.setSidebarCollapsed(false)),
                   ])
                 : Column(children: [
                     Row(children: [
@@ -528,10 +533,10 @@ class _Sidebar extends StatelessWidget {
                     ]),
                     const SizedBox(height: 8),
                     Row(children: [
-                      _iconBtn(Icons.keyboard_outlined, onHelp),
+                      if (onHelp != null) _iconBtn(Icons.keyboard_outlined, onHelp!),
                       _iconBtn(Icons.logout, onLogout),
                       const Spacer(),
-                      _iconBtn(Icons.keyboard_double_arrow_left, () => DesktopPrefs.setSidebarCollapsed(true)),
+                      if (onHelp != null) _iconBtn(Icons.keyboard_double_arrow_left, () => DesktopPrefs.setSidebarCollapsed(true)),
                     ]),
                   ]),
           ),
@@ -549,7 +554,7 @@ class _Sidebar extends StatelessWidget {
         ),
       );
 
-  Widget _tile(_NavItem i) {
+  Widget _tile(ShellNavItem i) {
     final active = i.id == activeId;
     final fg = active ? Colors.white : Colors.white.withValues(alpha: 0.72);
     return Padding(

@@ -8,7 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class DesktopPrefs {
   DesktopPrefs._();
 
-  static bool get isDesktop => !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+  static bool get isDesktop => debugIsDesktop ?? (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS));
+
+  /// Sirf tests: phone / tablet / PC banna (CI Linux par chalta hai, jo warna "PC" ginta).
+  static bool? debugIsDesktop;
 
   /// Is se chauri window par sidebar + PC layout; tang window (ya phone) par purana mobile layout.
   static const double shellMinWidth = 1000;

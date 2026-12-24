@@ -612,6 +612,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 8),
           const ThemeSchemePicker(),
           const SizedBox(height: 6),
+          // Dashboard ka design (Dec 24): naya board ya pehle wala. Khali = tablet / PC naya, phone pehle wala.
+          Text(Loc.t('Dashboard design', 'ڈیش بورڈ کا ڈیزائن'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          ValueListenableBuilder<String?>(
+            valueListenable: DashboardPrefs.boardStyle,
+            builder: (context, v, __) => SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'new', icon: const Icon(Icons.insights_outlined, size: 18), label: Text(Loc.t('New', 'نیا'))),
+                  ButtonSegment(value: 'old', icon: const Icon(Icons.grid_view_outlined, size: 18), label: Text(Loc.t('Classic', 'پہلے والا'))),
+                ],
+                selected: {DashboardPrefs.useBoard(MediaQuery.sizeOf(context).width) ? 'new' : 'old'},
+                onSelectionChanged: (s) => DashboardPrefs.setBoardStyle(s.first),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
           // Dashboard par Sale / Munafa / Lene / Dene "Rs ••••" — tap karne par dikhe (gahak ke saamne raqam na dikhe).
           ValueListenableBuilder<bool>(
             valueListenable: DashboardPrefs.hideAmounts,

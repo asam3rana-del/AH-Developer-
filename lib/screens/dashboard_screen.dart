@@ -65,10 +65,17 @@ import '../app_info.dart';
 import '../db/db_health.dart';
 import 'shop_setup_screen.dart';
 import '../db/user_repository.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import '../db/dashboard_board_repository.dart';
+import '../widgets/dash_board.dart';
+import '../widgets/permission_guard.dart';
+import 'expense_screen.dart';
+import 'sale_history_screen.dart';
 
 part 'dashboard_home.dart';
 part 'dashboard_dialogs.dart';
 part 'dashboard_desktop.dart';
+part 'dashboard_board.dart';
 
 /// Ek dashboard card. [open] aur [onTap] dono null => abhi port nahi hua ("Coming soon").
 class _Action {
@@ -140,6 +147,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _drift = 0; // Admin: kitni parties ka stored balance ledger se farq (0 = sab theek)
   final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
   bool _wasooliOpen = false;
+
+  // Naya board (dashboard_board.dart): chart / live sales / top maal.
+  DashBoardData? _board;
+  DashPeriod _period = DashPeriod.days30;
+  bool _boardAsked = false; // khali board ke liye ek hi dafa load
 
   /// Extension (dashboard_home.dart) se setState.
   void _set(VoidCallback f) => setState(f);
@@ -283,6 +295,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final fLow = soft(repo.lowStockCount);
     final fLater = soft(() => LaterGoodsRepository.instance.pendingCount());
     final fLaterIn = soft(() => PurchaseLaterRepository.instance.pendingCount());
+    final fBoard = _boardOn()
+        ? soft(() => DashboardBoardRepository.instance.load(_period))
+        : Future<DashBoardData?>.value();
     final fOrders = soft(() async => ordersDueToday(await CustomerOrderRepository.instance.all(), DateTime.now()));
     // Hisaab ka roz ka check (sirf Admin): isi daur ka ledger — alag mehnat nahi. Sirf ginti, kuch nahi likhta.
     final fDrift = Session.isAdmin
@@ -302,6 +317,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final later = await fLater;
     final laterIn = await fLaterIn;
     final orders = await fOrders;
+    final board = await fBoard;
     final drift = await fDrift;
     if (!mounted) return;
     setState(() {
@@ -310,6 +326,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (later != null) _laterCount = later;
       if (laterIn != null) _laterInCount = laterIn;
       if (orders != null) _ordersToday = orders;
+      if (board != null) _board = board;
       if (drift != null) _drift = drift;
       if (party != null) {
         _toGet = party.toGet;
@@ -647,7 +664,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ------------------------------------------------------------------ build
 
   @override
-  Widget build(BuildContext context) => _updateBackGuard(_buildBody(context));
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+        valueListenable: DashboardPrefs.boardStyle,
+        builder: (context, _, __) {
+          // Settings se naya board chuna aur abhi data nahi => ek dafa laao.
+          if (_board == null && !_boardAsked && _boardOn()) {
+            _boardAsked = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) => _setPeriod(_period));
+          }
+          return _updateBackGuard(_buildBody(context));
+        },
+      );
+
+  /// Naya board dikhega? (initState mein bhi chale — MediaQuery ki jagah screen ki chaurai.)
+  bool _boardOn() {
+    final v = WidgetsBinding.instance.platformDispatcher.views.first;
+    return DashboardPrefs.useBoard(v.physicalSize.width / v.devicePixelRatio);
+  }
 
   /// Update download chal raha ho to Dashboard par back dabane se app band nahi hoti (download toot jata) —
   /// sirf peeche chali jati hai (Hanna Installment wala fix).
@@ -666,6 +699,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildBody(BuildContext context) {
     final p = _p;
     final mq = MediaQuery.of(context);
+    // Settings > Dashboard design: naya board ya pehle wala (khud: tablet / PC naya, phone pehle wala).
+    if (DashboardPrefs.useBoard(mq.size.width)) return _boardBody(p, mq);
     if (DesktopPrefs.wide(mq.size.width)) return _desktop(p, mq);
     // Phone / tablet: naya Premium (Executive) layout — dashboard_home.dart.
     return _homeBody(p, mq);
