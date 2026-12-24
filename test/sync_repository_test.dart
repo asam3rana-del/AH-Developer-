@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -9,6 +11,19 @@ import 'package:ah_developer_kiryana_store/sync/sync_repository.dart';
 import 'package:ah_developer_kiryana_store/sync/sync_types.dart';
 
 /// Phase 10: SyncQueueDao + SyncRepository.syncNow (push -> pull -> apply), Kotlin SyncRepository jaisa.
+/// Pull ko tab tak rokta hai jab tak [gate] complete na ho (restore beech mein shuru karne ke liye).
+class SlowPullFake extends FakeBackend {
+  SlowPullFake({super.result});
+  final gate = Completer<void>();
+  final started = Completer<void>();
+  @override
+  Future<PullResult> pull(int since) async {
+    if (!started.isCompleted) started.complete();
+    await gate.future;
+    return super.pull(since);
+  }
+}
+
 class FakeBackend implements SyncBackend {
   final Set<String> failIds;
 
@@ -186,6 +201,30 @@ void main() {
       SyncRepository.backend = null;
       SyncRepository.forceNextPull = false;
       await db.close();
+    });
+
+    test('restore + sync: chalti sync restore ke baad checkpoint nahi likhti; restore ke dauran nayi sync band', () async {
+      final fake = SlowPullFake(result: PullResult(customers: [{}], serverTime: 9999));
+      SyncRepository.backend = fake;
+      final running = SyncRepository.syncNow();
+      await fake.started.future; // pull beech mein
+      // Restore shuru: chalti sync ka intezar (thora), phir checkpoint 0.
+      final hold = SyncRepository.holdForRestore(wait: const Duration(milliseconds: 50));
+      await hold;
+      await SyncRepository.resetSyncCheckpoint(0);
+      final during = await SyncRepository.syncNow();
+      expect(during.error, contains('restore'));
+      fake.gate.complete(); // purani pull ab poori hui
+      final r = await running;
+      expect(r.pulledOk, isFalse);
+      expect(fake.applied, 0, reason: 'restore ke baad purani pull apply nahi');
+      expect(await SyncRepository.lastSyncTime(), 0, reason: 'restore ka reset bacha rahe (dobara poori pull)');
+      SyncRepository.releaseAfterRestore();
+      expect(SyncRepository.forceNextPull, isTrue);
+      final after = await SyncRepository.syncNow();
+      expect(after.pulledOk, isTrue);
+      expect(fake.pulledSince, 0);
+      expect(await SyncRepository.lastSyncTime(), greaterThan(0));
     });
 
     test('cloud set up nahi => saaf paighaam, kuch push/pull nahi', () async {

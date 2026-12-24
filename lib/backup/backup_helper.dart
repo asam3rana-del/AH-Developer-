@@ -380,6 +380,7 @@ class BackupHelper {
     _busy = true;
     Directory? zipTemp;
     File? lock;
+    var heldSync = false;
     try {
       // Background backup isi waqt chal raha ho to restore na karo (isolates ke beech lock).
       lock = await _takeFolderLock();
@@ -387,6 +388,10 @@ class BackupHelper {
         lastError = 'Doosra backup / restore chal raha hai — thori der baad dobara karein';
         return false;
       }
+      // Cloud sync: chalti sync khatam hone do aur restore tak nayi na chale (warna wo restore ke baad apna
+      // checkpoint likh kar "dobara poori pull" mita deti — devices mukhtalif reh jate).
+      await SyncRepository.holdForRestore();
+      heldSync = true;
       var source = backupFile;
       // Kotlin jaisa "IMPORT BACKUP FILE": .zip bhi chalta hai — andar ki backup file nikal kar wahi restore flow.
       if (await _isZip(backupFile)) {
@@ -403,6 +408,7 @@ class BackupHelper {
       lastError = e is BackupCryptoException ? e.message : e.toString();
       return false;
     } finally {
+      if (heldSync) SyncRepository.releaseAfterRestore();
       if (lock != null) await _deleteQuietly(lock);
       _busy = false;
       if (zipTemp != null) {

@@ -72,10 +72,40 @@ class SyncRepository {
 
   static Future<SyncResult>? _running;
 
+  // ---- Restore + sync (Dec 25) ----
+  // Masla: restore DB file badal kar pull checkpoint 0 karta hai (taake server ka naya data dobara aaye). Agar
+  // usi waqt sync chal rahi ho (pull 90-240 sec), to wo restore ke BAAD apna checkpoint likh deti — reset mit
+  // jata, restore wala device server ka naya data kabhi dobara na kheenchta aur devices hamesha mukhtalif rehte.
+  // Ab: restore se pehle sync rokti hai ([holdForRestore]), chalti sync ka intezar; aur [_restoreGen] badalne
+  // par chalti sync na apply karti na checkpoint likhti.
+  static bool _heldForRestore = false;
+  static int _restoreGen = 0;
+
+  /// Restore shuru: nayi sync band, chalti ka intezar (zyada se zyada [wait]; phir bhi chal rahi ho to gen guard).
+  static Future<void> holdForRestore({Duration wait = const Duration(seconds: 30)}) async {
+    _heldForRestore = true;
+    _restoreGen++;
+    final running = _running;
+    if (running == null) return;
+    try {
+      await running.timeout(wait);
+    } catch (_) {/* atki sync: gen guard us ka checkpoint nahi likhne dega */}
+  }
+
+  /// Restore khatam (kamyab ya nakaam): sync wapas; agli sync poori pull kare.
+  static void releaseAfterRestore() {
+    _heldForRestore = false;
+    forceNextPull = true;
+  }
+
   /// FIX (do sync ek saath): SyncWorker 5 minute baad intezar chhor deta hai magar Dart mein chalti sync
   /// rukti nahi — agli sync usi waqt doosri copy chala deti thi (wahi queue rows do baar push, do transactions
   /// ek saath apply, checkpoint ki race). Ab pichli abhi chal rahi ho to nayi foran laut aati hai.
   static Future<SyncResult> syncNow() {
+    if (_heldForRestore) {
+      return Future.value(const SyncResult(
+          pushedCount: 0, failedCount: 0, pulledOk: false, error: 'Backup restore chal raha hai — us ke baad sync khud chalegi.'));
+    }
     final running = _running;
     if (running != null) {
       return Future.value(const SyncResult(
@@ -127,6 +157,7 @@ class SyncRepository {
       return SyncResult(pushedCount: 0, failedCount: 0, pulledOk: false, error: clock);
     }
 
+    final gen = _restoreGen;
     final db = await openDb();
     final queue = SyncQueueDao(db);
 
@@ -242,6 +273,10 @@ class SyncRepository {
       return SyncResult(pushedCount: pushed, failedCount: failed, pulledOk: false, error: msg);
     }
 
+    // Beech mein restore shuru ho gaya: purane data par apply / checkpoint nahi (restore ka reset bacha rahe).
+    if (gen != _restoreGen) {
+      return SyncResult(pushedCount: pushed, failedCount: failed, pulledOk: false, error: 'Restore ki wajah se sync roki gayi');
+    }
     // ---- 3. APPLY ----
     await api.applyServerChanges(db, changes);
     final repair = afterApply;
@@ -254,6 +289,9 @@ class SyncRepository {
     // CLOCK-SKEW FIX: kisi device ki clock aage ho to uska updatedAt checkpoint ko future mein le jata tha aur
     // baqi devices ke docs skip hote the. Checkpoint kabhi is pull ke start se aage nahi.
     final checkpoint = changes.serverTime < pullStartedAt ? changes.serverTime : pullStartedAt;
+    if (gen != _restoreGen) {
+      return SyncResult(pushedCount: pushed, failedCount: failed, pulledOk: false, error: 'Restore ki wajah se sync roki gayi');
+    }
     await p.setInt(prefsLastSync, checkpoint);
     await p.setInt(prefsLastFullPull, nowMs());
     if (heartbeat != null && heartbeat.isNotEmpty) {
