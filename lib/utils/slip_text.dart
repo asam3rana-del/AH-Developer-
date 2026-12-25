@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'bill_text.dart' show ReceiptFmt;
-import 'branding.dart';
 
 /// Slip / bill ke header aur Payment Received / Payment Made ki WhatsApp slip ka text.
 /// Sab PURE functions hain (DB / UI nahi) taake test ho sakein.
