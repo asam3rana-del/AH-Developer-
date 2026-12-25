@@ -108,6 +108,7 @@ Future<String> sell(String customer, String code, double qty, {double? paid}) as
     discountInput: 0,
     paidInput: paid ?? total,
     saleType: 'retail',
+    saleDateMillis: DateTime.now().millisecondsSinceEpoch,
     overrideCreditLimit: true,
   );
 }
