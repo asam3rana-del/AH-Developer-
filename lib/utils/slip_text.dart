@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'bill_text.dart' show ReceiptFmt;
 import 'branding.dart';
 
 /// Slip / bill ke header aur Payment Received / Payment Made ki WhatsApp slip ka text.
@@ -97,6 +98,8 @@ String whatsAppFriendly(String text) {
 
 /// Payment Received (customer) / Payment Made (supplier) ki slip. [balanceNow] = us waqt party ka baqi
 /// (customer: +ve = customer ne dena hai; supplier: +ve = humne dena hai), null ho to nahi likha jata.
+/// Dec 25: sale bill jaisa hi dhancha (ReceiptFmt: ✦ dukaan ✦, ═ TITLE ═, row, bhaari patti mein raqam,
+/// Thank you + Powered by) — WhatsApp par [whatsAppMono] se bill jaisa hi dikhta hai.
 String buildPaymentSlipText({
   required bool received,
   required String shopName,
@@ -109,31 +112,34 @@ String buildPaymentSlipText({
   String note = '',
   String? slipNo,
   double? balanceNow,
+  int width = 32,
 }) {
   final b = StringBuffer();
-  b.write(slipHeaderBlock(shopName: shopName, shopPhone: shopPhone));
-  b.writeln(received ? 'PAYMENT RECEIVED' : 'PAYMENT MADE');
-  b.writeln('--------------------------');
+  final f = ReceiptFmt(width);
+  f.header(b, shopName: shopName, phone: shopPhone, title: received ? 'PAYMENT RECEIVED' : 'PAYMENT MADE');
   if (slipNo != null && slipNo.isNotEmpty) b.writeln('Slip: $slipNo');
+  b.writeln('Date: ${DateFormat('dd/MM/yyyy  hh:mm a').format(date)}');
   b.writeln('${received ? 'Customer' : 'Supplier'}: ${partyName.trim().isEmpty ? '-' : partyName.trim()}');
-  b.writeln('Date: ${DateFormat('dd/MM/yyyy hh:mm a').format(date)}');
-  b.writeln('Amount: Rs ${amount.round()}');
-  if (method.trim().isNotEmpty) b.writeln('Method: ${method.trim().toUpperCase()}');
-  if (billRef.trim().isNotEmpty) b.writeln('Against Bill: ${billRef.trim()}');
-  if (note.trim().isNotEmpty) b.writeln('Note: ${note.trim()}');
+  if (method.trim().isNotEmpty || billRef.trim().isNotEmpty || note.trim().isNotEmpty) {
+    b.writeln(f.light);
+    if (method.trim().isNotEmpty) b.writeln(f.row('Method', method.trim().toUpperCase()));
+    if (billRef.trim().isNotEmpty) b.writeln(f.row('Against Bill', billRef.trim()));
+    if (note.trim().isNotEmpty) b.writeln('Note: ${note.trim()}');
+  }
+  f.grand(b, received ? 'RECEIVED' : 'PAID', 'Rs ${amount.round()}');
   if (balanceNow != null) {
-    b.writeln('--------------------------');
     if (balanceNow.abs() < 0.5) {
-      b.writeln('Balance now: Rs 0');
+      b.writeln(f.row('Balance now', 'Rs 0'));
     } else if (received) {
-      b.writeln(balanceNow > 0 ? 'Balance due: Rs ${balanceNow.round()}' : 'Advance with us: Rs ${(-balanceNow).round()}');
+      b.writeln(balanceNow > 0
+          ? f.row('Balance due', 'Rs ${balanceNow.round()}')
+          : f.row('Advance with us', 'Rs ${(-balanceNow).round()}'));
     } else {
-      b.writeln(balanceNow > 0 ? 'Balance payable: Rs ${balanceNow.round()}' : 'Advance with you: Rs ${(-balanceNow).round()}');
+      b.writeln(balanceNow > 0
+          ? f.row('Balance payable', 'Rs ${balanceNow.round()}')
+          : f.row('Advance with you', 'Rs ${(-balanceNow).round()}'));
     }
   }
-  b.writeln('--------------------------');
-  b.writeln('Thank you!');
-  b.writeln(poweredByText);
-  b.writeln(poweredByPhone);
+  f.thanks(b, 'Thank you!');
   return b.toString();
 }

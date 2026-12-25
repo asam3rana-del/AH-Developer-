@@ -49,14 +49,22 @@ void main() {
         slipNo: 'PAY-1',
         balanceNow: 12000,
       );
-      expect(t.startsWith('```\n'), isTrue);
+      expect(t.contains('✦ AH Store ✦'), isTrue);
       expect(t.contains('PAYMENT RECEIVED'), isTrue);
       expect(t.contains('Customer: Ali'), isTrue);
-      expect(t.contains('Amount: Rs 5000'), isTrue);
-      expect(t.contains('Method: CASH'), isTrue);
-      expect(t.contains('Against Bill: INV-7'), isTrue);
+      expect(RegExp(r'RECEIVED +Rs 5000').hasMatch(t), isTrue);
+      expect(RegExp(r'Method +CASH').hasMatch(t), isTrue);
+      expect(RegExp(r'Against Bill +INV-7').hasMatch(t), isTrue);
       expect(t.contains('Slip: PAY-1'), isTrue);
-      expect(t.contains('Balance due: Rs 12000'), isTrue);
+      expect(RegExp(r'Balance due +Rs 12000').hasMatch(t), isTrue);
+      // WhatsApp par bill jaisa: dukaan bold, title bold, chhoti lakeerein, "Label: value".
+      final wa = whatsAppMono(t);
+      expect(wa.split('\n').first, '*AH Store*');
+      expect(wa.contains('*PAYMENT RECEIVED*'), isTrue);
+      expect(wa.contains(waHeavy), isTrue);
+      expect(wa.contains('RECEIVED: Rs 5000'), isTrue);
+      expect(wa.contains('Balance due: Rs 12000'), isTrue);
+      expect(wa.contains('Date: 04/11/2026 03:30 PM'), isTrue);
     });
 
     test('Payment Made: supplier wording, payable and advance', () {
@@ -64,10 +72,11 @@ void main() {
           received: false, shopName: 'S', partyName: 'Sup', amount: 100, date: date, balanceNow: 900);
       expect(due.contains('PAYMENT MADE'), isTrue);
       expect(due.contains('Supplier: Sup'), isTrue);
-      expect(due.contains('Balance payable: Rs 900'), isTrue);
+      expect(RegExp(r'Balance payable +Rs 900').hasMatch(due), isTrue);
+      expect(RegExp(r'PAID +Rs 100').hasMatch(due), isTrue);
       final adv = buildPaymentSlipText(
           received: false, shopName: 'S', partyName: 'Sup', amount: 100, date: date, balanceNow: -250);
-      expect(adv.contains('Advance with you: Rs 250'), isTrue);
+      expect(RegExp(r'Advance with you +Rs 250').hasMatch(adv), isTrue);
     });
 
     test('no balance line when balanceNow is null; zero balance says Rs 0', () {
@@ -75,7 +84,7 @@ void main() {
       expect(none.contains('Balance'), isFalse);
       final zero = buildPaymentSlipText(
           received: true, shopName: 'S', partyName: 'A', amount: 1, date: date, balanceNow: 0.2);
-      expect(zero.contains('Balance now: Rs 0'), isTrue);
+      expect(RegExp(r'Balance now +Rs 0').hasMatch(zero), isTrue);
     });
   });
 

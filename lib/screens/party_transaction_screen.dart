@@ -492,7 +492,8 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
   Future<void> _copyReceipt(Payment pay) async {
     final shop = await loadShopHeader();
     final st = _stats;
-    final text = buildPaymentSlipText(
+    // Dec 25: bill jaisa WhatsApp text (bold dukaan, chhoti lakeerein) — whatsAppMono wahi jo bill par.
+    final text = whatsAppMono(buildPaymentSlipText(
       received: widget.isCustomer,
       shopName: shop.name,
       shopPhone: shop.phone,
@@ -504,7 +505,7 @@ class _PartyTransactionScreenState extends State<PartyTransactionScreen> {
       note: pay.note,
       slipNo: pay.reference,
       balanceNow: st?.closing,
-    );
+    ));
     if (!mounted) return;
     await _sendSlip(
       text,
