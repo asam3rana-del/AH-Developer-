@@ -816,12 +816,24 @@ class PartyRepository {
     final db = await AppDatabase.instance.database;
     var removed = 0;
     final recalc = await db.transaction((txn) async {
+      final refs = <String>{};
       for (final p in rows) {
         if (p.id == null) continue;
         final cur = await txn.query('payments', where: 'id = ?', whereArgs: [p.id], limit: 1);
         if (cur.isEmpty) continue;
         await SyncQueueHelper.deletePaymentRow(txn, Map<String, Object?>.from(cur.first));
+        if (p.reference.isNotEmpty) refs.add(p.reference);
         removed++;
+      }
+      // Dec 25: dohri payment ke saath cash ki entry bhi dohri thi (galla zyada dikhta). Usi reference ki bilkul
+      // ek jaisi cash rows (type + raqam + waqt) mein se ek rakho, baaqi hatao (sync delete samet).
+      for (final ref in refs) {
+        final cash = await txn.query('cash_transactions', where: 'reference = ?', whereArgs: [ref], orderBy: 'id ASC');
+        final seen = <String>{};
+        for (final c in cash) {
+          if (seen.add('${c['type']}|${c['amount']}|${c['createdAt']}')) continue;
+          await SyncQueueHelper.deleteCashTransactionRow(txn, Map<String, Object?>.from(c));
+        }
       }
       return removed > 0 ? await _recalcIn(txn, dryRun: false) : const RecalcResult(0, 0);
     });
