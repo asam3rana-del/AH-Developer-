@@ -186,6 +186,16 @@ class ThemeManager {
       lightBg: Color(0xFFF5F5F8), lightBorder: Color(0xFFE0E0E8), lightField: Color(0xFFEEEEF3),
       lightSoft: Color(0xFFF8E3E7),
     ),
+    // Dec 25: Hanna Agency wala "Midnight Ice" — gehra neela header + thanda (ice) neela.
+    ThemeScheme(
+      id: 'ice', nameEn: 'Midnight Ice', nameUr: 'ٹھنڈا نیلا',
+      header: Color(0xFF0B2A3C), headerLight: Color(0xFF1B4A63), metal: Color(0xFF6FD3F2), onMetal: Color(0xFF06222E),
+      lightAccent: Color(0xFF0A6C8E),
+      darkBg: Color(0xFF07131B), darkCard: Color(0xFF0F1F2A), darkBorder: Color(0xFF20384A), darkField: Color(0xFF162B39),
+      darkSoft: Color(0xFF12283A), darkInk: Color(0xFFC3ECF9),
+      lightBg: Color(0xFFF1F6F9), lightBorder: Color(0xFFD6E3EA), lightField: Color(0xFFF6FAFC),
+      lightSoft: Color(0xFFE3F2F8),
+    ),
   ];
 
   /// Chuni hui rang-scheme ('navy_gold' ya [schemes] mein se koi id).
