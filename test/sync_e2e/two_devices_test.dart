@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:ah_developer_kiryana_store/backup/backup_helper.dart';
+import 'package:ah_developer_kiryana_store/backup/backup_password_store.dart';
 import 'package:ah_developer_kiryana_store/db/app_database.dart';
 import 'package:ah_developer_kiryana_store/db/party_repository.dart';
 import 'package:ah_developer_kiryana_store/db/payment_repository.dart';
@@ -130,7 +133,34 @@ void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfiNoIsolate;
 
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+  const secureChannel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+  final secure = <String, String>{};
+
   setUp(() async {
+    final files = await Directory.systemTemp.createTemp('two_dev_files_');
+    secure.clear();
+    messenger.setMockMethodCallHandler(pathChannel, (call) async => files.path);
+    messenger.setMockMethodCallHandler(secureChannel, (call) async {
+      final args = (call.arguments as Map?)?.cast<String, Object?>() ?? const {};
+      final key = args['key'] as String?;
+      switch (call.method) {
+        case 'read':
+          return secure[key];
+        case 'write':
+          secure[key!] = args['value'] as String;
+          return null;
+        case 'delete':
+          secure.remove(key);
+          return null;
+        case 'containsKey':
+          return secure.containsKey(key);
+        case 'readAll':
+          return Map<String, String>.from(secure);
+      }
+      return null;
+    });
     ClockCheck.serverNow = () async => null;
     ClockCheck.resetForTest();
     cloud = MemoryCloud();
@@ -156,6 +186,8 @@ void main() {
   });
 
   tearDown(() async {
+    messenger.setMockMethodCallHandler(pathChannel, null);
+    messenger.setMockMethodCallHandler(secureChannel, null);
     await AppDatabase.instance.close();
     Session.role = 'cashier';
   });
@@ -253,5 +285,27 @@ void main() {
       final db = await AppDatabase.instance.database;
       expect(await db.query('payments'), hasLength(1), reason: '${d.name}: payment dohri ho gayi');
     }
+  });
+
+  test('A par purana backup restore (sync ke saath) => dono devices phir barabar, koi payment gum / dohri nahi', () async {
+    await use(a);
+    await receive('Bilal', 100);
+    await syncAll();
+    await use(a);
+    final backup = await BackupHelper.backupNow();
+    expect(backup, isNotNull, reason: '${BackupHelper.lastError}');
+    await receive('Bilal', 50); // backup ke BAAD
+    await syncAll();
+    await use(a);
+    final ok = await BackupHelper.restore(backup!, pass: await BackupPasswordStore.peek());
+    expect(ok, isTrue, reason: '${BackupHelper.lastError}');
+    await syncAll();
+    for (final d in [a, b]) {
+      await use(d);
+      final db = await AppDatabase.instance.database;
+      expect(await db.query('payments'), hasLength(2), reason: d.name);
+      expect(await balanceOf('Bilal'), -150, reason: d.name);
+    }
+    await expectSame('restore ke baad');
   });
 }
