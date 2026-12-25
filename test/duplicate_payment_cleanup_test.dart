@@ -23,10 +23,10 @@ void main() {
     Session.role = 'admin';
   });
 
-  test('dohri payment + dohri cash => ek ek reh jati, balance opening wapas', () async {
+  test('dohri payment + dohri cash => ek ek reh jati, balance theek (dikhe 0)', () async {
     final db = await AppDatabase.instance.database;
     final t = DateTime(2026, 11, 28, 12).millisecondsSinceEpoch;
-    final id = await db.insert('customers', {'name': 'Bilal walana', 'openingBalance': 8220.0, 'balance': -8220.0, 'updatedAt': t});
+    final id = await db.insert('customers', {'name': 'Bilal walana', 'openingBalance': 8220.0, 'balance': -16440.0, 'updatedAt': t});
     for (final sid in ['payment:A-5', 'payment:B-5']) {
       await db.insert('payments', {
         'reference': 'manual-customer-$id-A-$t', 'partyType': 'customer', 'partyId': id, 'amount': 8220.0,
@@ -46,7 +46,8 @@ void main() {
     expect(await db.query('payments'), hasLength(1));
     expect(await db.query('cash_transactions'), hasLength(1));
     final c = (await db.query('customers', where: 'id = ?', whereArgs: [id])).single;
-    expect((c['balance'] as num).toDouble(), closeTo(0, 0.01));
+    // Stored balance mein opening shamil nahi (opening + balance = dikhne wala): -16440 => -8220 => dikhe 0.
+    expect((c['balance'] as num).toDouble(), closeTo(-8220, 0.01));
     final deletes = await db.query('sync_queue', where: "operation = 'delete'");
     expect(deletes.map((e) => e['entityType']).toSet(), {'payment', 'cash_transaction'});
   });
