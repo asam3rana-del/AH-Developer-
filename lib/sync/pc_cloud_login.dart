@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../desktop/desktop_prefs.dart';
+import '../services/error_log.dart';
 
 /// PC (Windows) ki pakki cloud pehchan.
 ///
@@ -58,7 +59,9 @@ class PcCloudLogin {
     try {
       await _storage.delete(key: _kEmail);
       await _storage.delete(key: _kPassword);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.note('cloud login clear', e);
+    }
     _memo = null;
   }
 }
