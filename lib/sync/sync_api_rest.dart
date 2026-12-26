@@ -22,7 +22,7 @@ import 'sync_types.dart';
 /// `pushedAt` se der wali entries.
 ///
 /// FARQ: secure staff mode (callable functions) PC par nahi — PC par "Staff cloud login" OFF rakhein.
-class RestSyncApi implements SyncBackend, SyncHeartbeat {
+class RestSyncApi implements SyncBackend, SyncHeartbeat, DeviceApproval {
   RestSyncApi._();
   static final RestSyncApi instance = RestSyncApi._();
 
@@ -260,6 +260,103 @@ class RestSyncApi implements SyncBackend, SyncHeartbeat {
       if (denied) throw SyncPermissionDeniedException(msg);
       throw SyncPushException(msg);
     }
+  }
+
+  // ---------------------------------------------------------------- NAYA DEVICE ([DeviceApproval])
+
+  Future<String> _uidOrThrow() async {
+    await _readyOrThrow();
+    final uid = await _fs.currentUid();
+    if (uid == null) throw StateError(Loc.t('Not signed in to the cloud yet.', 'ابھی کلاؤڈ میں سائن اِن نہیں ہوا۔'));
+    return uid;
+  }
+
+  @override
+  Future<String?> myDeviceUid() async {
+    try {
+      return await _uidOrThrow();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, Object?>?> myMembership() async {
+    final uid = await _uidOrThrow();
+    final d = await _fs.getDoc(branchMemberCollection, uid);
+    return d.exists ? d.data() : null;
+  }
+
+  @override
+  Future<void> requestJoin({required String branch, required String name, required String device}) async {
+    final uid = await _uidOrThrow();
+    final project = await _fs.projectId();
+    await _fs.commit([
+      _fs.updateWrite(project, joinRequestCollection, uid,
+          {'branchId': branch, 'name': name, 'device': device, 'at': DateTime.now().millisecondsSinceEpoch})
+    ]);
+  }
+
+  @override
+  Future<Map<String, Object?>?> myJoinRequest() async {
+    final uid = await _uidOrThrow();
+    final d = await _fs.getDoc(joinRequestCollection, uid);
+    return d.exists ? d.data() : null;
+  }
+
+  @override
+  Future<void> cancelJoinRequest() async {
+    final uid = await _uidOrThrow();
+    final project = await _fs.projectId();
+    await _fs.commit([_fs.deleteWrite(project, joinRequestCollection, uid)]);
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> joinRequests() async {
+    await _readyOrThrow();
+    final docs = await _fs.query(joinRequestCollection, const []);
+    return [for (final d in docs) {...?d.data(), 'id': d.id}];
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> members() async {
+    await _readyOrThrow();
+    final docs = await _fs.query(branchMemberCollection, const []);
+    return [for (final d in docs) {...?d.data(), 'id': d.id}];
+  }
+
+  @override
+  Future<void> approveJoin({required String uid, required String branch, required String role, required String name}) async {
+    final me = await _uidOrThrow();
+    final project = await _fs.projectId();
+    await _fs.commit([
+      _fs.updateWrite(project, branchMemberCollection, uid, {
+        'branchId': branch,
+        'role': role,
+        'name': name,
+        'approvedBy': me,
+        'approvedAt': DateTime.now().millisecondsSinceEpoch,
+      }),
+    ]);
+    await _fs.commit([_fs.deleteWrite(project, joinRequestCollection, uid)]);
+  }
+
+  @override
+  Future<void> rejectJoin(String uid) async {
+    await _readyOrThrow();
+    final project = await _fs.projectId();
+    await _fs.commit([_fs.deleteWrite(project, joinRequestCollection, uid)]);
+  }
+
+  @override
+  Future<void> removeMember(String uid) async {
+    await _readyOrThrow();
+    final project = await _fs.projectId();
+    await _fs.commit([_fs.deleteWrite(project, branchMemberCollection, uid)]);
+  }
+
+  Future<void> _readyOrThrow() async {
+    if (!await _ready()) throw StateError(connectIssue.isEmpty ? 'Cloud sync is not set up on this PC.' : connectIssue);
   }
 
   // ---------------------------------------------------------------- HEARTBEAT

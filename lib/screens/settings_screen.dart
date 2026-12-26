@@ -55,6 +55,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../widgets/books_lock_card.dart';
 import 'shop_setup_screen.dart';
 import '../widgets/tip_banner.dart';
+import '../sync/device_approval_screen.dart';
 part 'settings_cards.dart';
 
 /// Receipt footer / address / currency / tax fields Kotlin mein user ke kehne par hata di gayi thin — yahan bhi nahi
@@ -668,6 +669,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             OutlinedButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const UserManagementScreen())),
               child: Text(Loc.t('MANAGE USERS', 'یوزرز مینیج کریں')),
+            ),
+            const SizedBox(height: 8),
+            // Dec 26 (Agency se): naya phone / PC app ke andar manzoor (Firebase Console ki zaroorat nahi).
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DeviceApprovalScreen())),
+              icon: const Icon(Icons.phonelink_setup_outlined),
+              label: Text(Loc.t('STAFF PHONES / PC (approve)', 'اسٹاف کے فون / کمپیوٹر (منظوری)')),
             ),
           ]),
         // Hanna Fitness jaisa About card (logo, version, Hanna Solutions · Asam Hameed, WhatsApp support).

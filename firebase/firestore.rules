@@ -13,7 +13,7 @@ rules_version = '2';
 //     matches THEIR OWN branch, per the server-side branch_members/{uid} mapping —
 //     not whatever branchId their client's BuildConfig happens to send. This closes
 //     the gap where a modified/rogue client could claim any branchId.
-//   - branch_members/{uid} itself is never writable by clients (admin/console only),
+//   - branch_members/{uid} is written only by the console or an owner device (new staff UID, never owner),
 //     so a user cannot grant themselves access to another branch.
 //
 // Setup required before deploying:
@@ -79,10 +79,39 @@ service cloud.firestore {
     }
 
     // Server-side record of which branch each staff UID belongs to.
-    // Clients can read only their own membership doc; never write.
+    // Har device sirf apna document parhe. Maalik (owner: true) app ke andar naya phone MANZOOR kar sakta hai:
+    // sirf DOOSRE uid ka naya document, sirf yeh fields, owner kabhi nahi; aur staff ka phone hata sakta hai
+    // (maalik ka nahi). Badalna (update) kabhi nahi — role badalna = hata kar dobara.
     match /branch_members/{uid} {
-      allow read: if isSignedIn() && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
+      allow create: if isOwner() && uid != request.auth.uid
+                    && request.resource.data.keys().hasOnly(['branchId', 'role', 'name', 'approvedBy', 'approvedAt'])
+                    && request.resource.data.branchId is string
+                    && request.resource.data.branchId.size() >= 2 && request.resource.data.branchId.size() <= 50
+                    && request.resource.data.get('role', 'cashier') in ['cashier', 'manager', 'admin']
+                    && request.resource.data.get('approvedBy', request.auth.uid) == request.auth.uid;
+      allow delete: if isOwner() && uid != request.auth.uid && resource.data.get('owner', false) != true;
+      allow update: if false;
+    }
+
+    // Maalik: us device ke branch_members/{uid} mein `owner: true` (bool, sirf Firebase console se).
+    function isOwner() {
+      return isSignedIn()
+          && exists(/databases/$(database)/documents/branch_members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/branch_members/$(request.auth.uid)).data.get('owner', false) == true;
+    }
+
+    // Naya phone / PC: apni Device ID (uid) se jurne ki darkhwast. Sirf apni darkhwast likhe / mitaye;
+    // maalik sab parhe aur manzoor / radd kare (delete). Is se koi data nahi khulta — sirf darkhwast hai.
+    match /join_requests/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['branchId', 'name', 'device', 'at'])
+                    && request.resource.data.branchId is string
+                    && request.resource.data.branchId.size() >= 2 && request.resource.data.branchId.size() <= 50
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 60
+                    && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 80;
+      allow delete: if isSignedIn() && (request.auth.uid == uid || isOwner());
     }
 
     // Due Reminders follow-up log (collection due_followups): same branch rules as every

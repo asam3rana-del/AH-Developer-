@@ -12,6 +12,7 @@ import '../services/staff_auth.dart';
 import '../utils/qty_math.dart';
 import '../utils/loc.dart';
 import 'branch_config_store.dart';
+import 'pc_cloud_login.dart';
 import 'cloud_config_store.dart';
 import 'device_tag.dart';
 import 'sync_apply.dart';
@@ -30,7 +31,7 @@ import 'sync_types.dart';
 /// STATUS: HEADER + PUSH + PULL + APPLY (hissa 1 + 2, sab 20 collections) + branch cleanup
 /// (count/delete) — `SyncApi.kt` mukammal. Wiring `installSyncWiring()` (settings_sync.dart) se main() mein
 /// hoti hai: `SyncRepository.backend = SyncApi.instance`, `afterApply = mergeOwnDuplicateExpenses`.
-class SyncApi implements SyncBackend, SyncHeartbeat {
+class SyncApi implements SyncBackend, SyncHeartbeat, DeviceApproval {
   SyncApi._();
   static final SyncApi instance = SyncApi._();
 
@@ -57,8 +58,104 @@ class SyncApi implements SyncBackend, SyncHeartbeat {
   Future<String?> currentUid() async {
     final app = await CloudConfigStore.firebaseApp();
     if (app == null) return null;
-    return FirebaseAuth.instanceFor(app: app).currentUser?.uid;
+    return (await restoredFirebaseUser(FirebaseAuth.instanceFor(app: app)))?.uid;
   }
+
+  // ---------------------------------------------------------------- NAYA DEVICE ([DeviceApproval])
+
+  Future<(FirebaseFirestore, String)> _fsUid() async {
+    final fs = await _fsOrThrow();
+    final uid = await currentUid();
+    if (uid == null) throw StateError(Loc.t('Not signed in to the cloud yet.', 'ابھی کلاؤڈ میں سائن اِن نہیں ہوا۔'));
+    return (fs, uid);
+  }
+
+  @override
+  Future<String?> myDeviceUid() async {
+    try {
+      return (await _fsUid()).$2;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, Object?>?> myMembership() async {
+    final (fs, uid) = await _fsUid();
+    final d = await fs.collection(branchMemberCollection).doc(uid).get(const GetOptions(source: Source.server));
+    final m = d.data();
+    return m == null ? null : _plain(m);
+  }
+
+  @override
+  Future<void> requestJoin({required String branch, required String name, required String device}) async {
+    final (fs, uid) = await _fsUid();
+    await fs.collection(joinRequestCollection).doc(uid).set(
+        {'branchId': branch, 'name': name, 'device': device, 'at': DateTime.now().millisecondsSinceEpoch});
+  }
+
+  @override
+  Future<Map<String, Object?>?> myJoinRequest() async {
+    final (fs, uid) = await _fsUid();
+    final d = await fs.collection(joinRequestCollection).doc(uid).get(const GetOptions(source: Source.server));
+    final m = d.data();
+    return m == null ? null : _plain(m);
+  }
+
+  @override
+  Future<void> cancelJoinRequest() async {
+    final (fs, uid) = await _fsUid();
+    await fs.collection(joinRequestCollection).doc(uid).delete();
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> joinRequests() async {
+    final fs = await _fsOrThrow();
+    final q = await fs.collection(joinRequestCollection).get(const GetOptions(source: Source.server));
+    return [for (final d in q.docs) {..._plain(d.data()), 'id': d.id}];
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> members() async {
+    final fs = await _fsOrThrow();
+    final q = await fs.collection(branchMemberCollection).get(const GetOptions(source: Source.server));
+    return [for (final d in q.docs) {..._plain(d.data()), 'id': d.id}];
+  }
+
+  @override
+  Future<void> approveJoin({required String uid, required String branch, required String role, required String name}) async {
+    final (fs, me) = await _fsUid();
+    await fs.collection(branchMemberCollection).doc(uid).set({
+      'branchId': branch,
+      'role': role,
+      'name': name,
+      'approvedBy': me,
+      'approvedAt': DateTime.now().millisecondsSinceEpoch,
+    });
+    await fs.collection(joinRequestCollection).doc(uid).delete();
+  }
+
+  @override
+  Future<void> rejectJoin(String uid) async {
+    final fs = await _fsOrThrow();
+    await fs.collection(joinRequestCollection).doc(uid).delete();
+  }
+
+  @override
+  Future<void> removeMember(String uid) async {
+    final fs = await _fsOrThrow();
+    await fs.collection(branchMemberCollection).doc(uid).delete();
+  }
+
+  Future<FirebaseFirestore> _fsOrThrow() async {
+    final fs = await firestoreFor();
+    if (fs == null) throw StateError(connectIssue.isEmpty ? 'Cloud sync is not set up on this device.' : connectIssue);
+    return fs;
+  }
+
+  static Map<String, Object?> _plain(Map<String, dynamic> m) => {
+        for (final e in m.entries) e.key: e.value is Timestamp ? (e.value as Timestamp).millisecondsSinceEpoch : e.value,
+      };
 
   // ---------------------------------------------------------------- HEARTBEAT ([SyncHeartbeat])
 
@@ -132,6 +229,42 @@ class SyncApi implements SyncBackend, SyncHeartbeat {
       }
       return FirebaseFirestore.instanceFor(app: app);
     }
+    // Cloud login (PC lazmi, phone ikhtiyari): Email / Password wala pakka user (Device ID kabhi nahi badalti) — pc_cloud_login.dart.
+    final pc = await PcCloudLogin.get();
+    if (pc != null) {
+      final u = await restoredFirebaseUser(auth);
+      if (u == null || u.isAnonymous || (u.email ?? '').toLowerCase() != pc.email.toLowerCase()) {
+        try {
+          if (u != null) await auth.signOut();
+          await auth
+              .signInWithEmailAndPassword(email: pc.email, password: pc.password)
+              .timeout(const Duration(seconds: 20));
+        } catch (e) {
+          final code = e is FirebaseException ? e.code : '';
+          if (code == 'operation-not-allowed' || code == 'admin-restricted-operation') {
+            connectIssue = Loc.t(
+              'Email/Password sign-in is OFF in Firebase — Firebase Console > Authentication > Sign-in method > turn on Email/Password.',
+              'Firebase میں Email/Password سائن اِن بند ہے — Firebase Console > Authentication > Sign-in method میں Email/Password آن کریں۔',
+            );
+          } else if (code == 'network-request-failed' || e is TimeoutException || isNetworkError(e)) {
+            connectIssue = Loc.t(
+              'No internet (or too slow) — sync will retry when the connection is back.',
+              'انٹرنیٹ نہیں (یا بہت سست) — کنکشن آنے پر سنک دوبارہ کوشش کرے گا۔',
+            );
+          } else {
+            connectIssue = Loc.t(
+              'Cloud login failed (${code.isEmpty ? e.toString() : code}) — check the cloud login email / password in Cloud Sync Setup '
+                  '(the user must exist in Firebase > Authentication > Users).',
+              'کلاؤڈ لاگ اِن ناکام (${code.isEmpty ? e.toString() : code}) — Cloud Sync Setup میں کلاؤڈ لاگ اِن ای میل / پاس ورڈ چیک کریں '
+                  '(یوزر Firebase > Authentication > Users میں ہونا چاہیے)۔',
+            );
+          }
+          return null;
+        }
+      }
+      return FirebaseFirestore.instanceFor(app: app);
+    }
+    await restoredFirebaseUser(auth); // desktop: purana login bahal hone do, naya anonymous na banao
     if (auth.currentUser == null) {
       try {
         await auth.signInAnonymously().timeout(const Duration(seconds: 20));

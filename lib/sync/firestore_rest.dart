@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cloud_config_store.dart';
+import 'pc_cloud_login.dart';
 
 /// PC (Windows) ka Firebase — Firebase ke C++ SDK ke BAGHAIR, seedha Google ke REST API se.
 ///
@@ -278,6 +279,8 @@ class FirestoreRest {
 
   String? _idToken;
   int _idTokenExpiresAt = 0; // ms
+  String? _tokenMode; // 'anon' / 'email:<email>' — jis login se ye token mila
+  String _pendingMode = 'anon';
   String? _tokenProject;
 
   // -------------------------------------------------------------- config
@@ -331,11 +334,24 @@ class FirestoreRest {
 
   Future<String> _idTokenLocked(bool forceRefresh) async {
     final c = await _config();
+    // Cloud login (Settings > Cloud Sync Setup, pc_cloud_login.dart): Email/Password user = pakki Device ID (dobara
+    // install par bhi). Login badla (anonymous <-> email, ya doosra email) to purana token chhor kar naya sign-in.
+    final login = await PcCloudLogin.get();
+    final wantMode = login == null ? 'anon' : 'email:${login.email.toLowerCase()}';
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (!forceRefresh && _tokenProject == c.projectId && _idToken != null && now < _idTokenExpiresAt - 60000) {
+    if (!forceRefresh && _tokenProject == c.projectId && _tokenMode == wantMode && _idToken != null &&
+        now < _idTokenExpiresAt - 60000) {
       return _idToken!;
     }
     final p = await SharedPreferences.getInstance();
+    _pendingMode = wantMode;
+    if ((p.getString(_prefKey(c.projectId, 'mode')) ?? 'anon') != wantMode) {
+      await p.remove(_prefKey(c.projectId, 'refresh'));
+      await p.remove(_prefKey(c.projectId, 'uid'));
+      await p.setString(_prefKey(c.projectId, 'mode'), wantMode);
+      _idToken = null;
+      _idTokenExpiresAt = 0;
+    }
     final refresh = p.getString(_prefKey(c.projectId, 'refresh'));
     if (refresh != null && refresh.isNotEmpty) {
       try {
@@ -357,15 +373,24 @@ class FirestoreRest {
         await p.remove(_prefKey(c.projectId, 'uid'));
       }
     }
-    final r = await _postJson(
-      Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${Uri.encodeComponent(c.apiKey)}'),
-      {'returnSecureToken': true},
-      auth: false,
-    );
+    final r = login != null
+        ? await _postJson(
+            Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${Uri.encodeComponent(c.apiKey)}'),
+            {'email': login.email, 'password': login.password, 'returnSecureToken': true},
+            auth: false,
+          )
+        : await _postJson(
+            Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${Uri.encodeComponent(c.apiKey)}'),
+            {'returnSecureToken': true},
+            auth: false,
+          );
     final token = r['idToken']?.toString();
     final uid = r['localId']?.toString();
-    if (token == null || uid == null) throw const RestFirebaseException('auth-error', 'Anonymous sign-in: no token');
+    if (token == null || uid == null) {
+      throw RestFirebaseException('auth-error', login != null ? 'Cloud login: no token' : 'Anonymous sign-in: no token');
+    }
     await p.setString(_prefKey(c.projectId, 'uid'), uid);
+    await p.setString(_prefKey(c.projectId, 'mode'), wantMode);
     final rt = r['refreshToken']?.toString();
     if (rt != null) await p.setString(_prefKey(c.projectId, 'refresh'), rt);
     _remember(c.projectId, token, int.tryParse('${r['expiresIn']}') ?? 3600);
@@ -374,6 +399,7 @@ class FirestoreRest {
 
   void _remember(String project, String token, int expiresInSec) {
     _tokenProject = project;
+    _tokenMode = _pendingMode;
     _idToken = token;
     _idTokenExpiresAt = DateTime.now().millisecondsSinceEpoch + expiresInSec * 1000;
   }
