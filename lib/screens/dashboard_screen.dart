@@ -67,6 +67,8 @@ import 'shop_setup_screen.dart';
 import '../db/user_repository.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../db/dashboard_board_repository.dart';
+import '../db/sync_conflict_check.dart';
+import 'sync_check_screen.dart';
 import '../widgets/dash_board.dart';
 import '../widgets/permission_guard.dart';
 import 'expense_screen.dart';
@@ -144,6 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<CustomerOrder> _ordersToday = const []; // advance wale orders jo AAJ dene hain
   List<String>? _dbProblems; // Database ki sehat (quick_check) — kharabi ho to laal patti
   Timer? _healthTimer;
+  (int, int) _conflicts = (0, 0); // Dec 26: (order ke 2 bill, bill paid farq) — SyncConflictCheck
   int _drift = 0; // Admin: kitni parties ka stored balance ledger se farq (0 = sab theek)
   final Set<String> _shown = {}; // jin cards ki chhupi raqam abhi dikh rahi hai (sale / profit / get / give)
   bool _wasooliOpen = false;
@@ -306,6 +309,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return r.customersFixed + r.suppliersFixed;
           })
         : Future<int?>.value(0);
+    final fConflicts = soft(() => SyncConflictCheck.instance.counts());
 
     final focus = await fFocus;
     final wasooli = await fWasooli;
@@ -319,6 +323,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final orders = await fOrders;
     final board = await fBoard;
     final drift = await fDrift;
+    final conflicts = await fConflicts;
     if (!mounted) return;
     setState(() {
       if (summary != null) _summary = summary;
@@ -328,6 +333,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (orders != null) _ordersToday = orders;
       if (board != null) _board = board;
       if (drift != null) _drift = drift;
+      if (conflicts != null) _conflicts = conflicts;
       if (party != null) {
         _toGet = party.toGet;
         _toGive = party.toGive;

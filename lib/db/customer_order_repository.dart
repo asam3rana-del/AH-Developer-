@@ -6,6 +6,7 @@ import '../sync/device_tag.dart';
 import 'app_database.dart';
 import 'party_repository.dart';
 import 'payment_repository.dart';
+import 'sync_conflict_check.dart';
 import 'user_repository.dart';
 
 /// Order + Advance — dekhein `models/customer_order.dart` (hisaab ka usool aur sync).
@@ -126,6 +127,10 @@ class CustomerOrderRepository {
 
   /// Sale save ho gayi => order poora.
   Future<void> markDelivered(String id, String invoice) async {
+    // Dec 26: har bill ka alag synced nishan (do devices offline ek hi order ka bill banayein => dono yaad;
+    // SyncConflictCheck dashboard par laal patti dikhata hai). Order pehle hi poora ho tab bhi (doosra bill).
+    await UserRepository.instance
+        .setSetting(SyncConflictCheck.orderBillKey(id, invoice), SyncConflictCheck.orderBillValue(id, invoice, DateTime.now().millisecondsSinceEpoch));
     final o = await byId(id);
     if (o == null || !o.isOpen) return;
     await _write(o.copyWith(

@@ -12,6 +12,8 @@ import 'package:ah_developer_kiryana_store/db/party_repository.dart';
 import 'package:ah_developer_kiryana_store/db/payment_repository.dart';
 import 'package:ah_developer_kiryana_store/db/product_repository.dart';
 import 'package:ah_developer_kiryana_store/db/sale_repository.dart';
+import 'package:ah_developer_kiryana_store/db/sync_conflict_check.dart';
+import 'package:ah_developer_kiryana_store/db/customer_order_repository.dart';
 import 'package:ah_developer_kiryana_store/models/misc_entities.dart';
 import 'package:ah_developer_kiryana_store/models/product.dart';
 import 'package:ah_developer_kiryana_store/services/session.dart';
@@ -307,5 +309,72 @@ void main() {
       expect(await balanceOf('Bilal'), -150, reason: d.name);
     }
     await expectSame('restore ke baad');
+  });
+
+  test('A payment mitaye, B (offline) wahi bill wali payment badle => bill ka paid = payments ka jor (dono par)', () async {
+    await use(a);
+    final inv = await sell('Bilal', 'cheeni', 3, paid: 0); // 300 udhaar
+    await PaymentRepository.instance.save(
+      isCustomer: true, partyId: await customerId('Bilal'), partyName: 'Bilal', amount: 100, method: 'cash', note: '',
+      dateMillis: DateTime.now().millisecondsSinceEpoch, billRef: inv);
+    await syncAll();
+    cloud.online = false;
+    await use(a);
+    var db = await AppDatabase.instance.database;
+    await PaymentRepository.instance.delete(payment: Payment.fromMap((await db.query('payments')).single), isCustomer: true);
+    await use(b);
+    db = await AppDatabase.instance.database;
+    final p = Payment.fromMap((await db.query('payments')).single);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await PaymentRepository.instance.update(
+      original: p, isCustomer: true, partyName: 'Bilal', newAmount: 150, newMethod: 'cash', newNote: '',
+      newDateMillis: p.createdAt, newBillRef: inv);
+    cloud.online = true;
+    await syncAll();
+    // Dec 26: farq pakra jata hai (A par) — Admin "Theek karo" => dono devices barabar.
+    await use(a);
+    final gaps = await SyncConflictCheck.instance.billPaidGaps();
+    expect(gaps.map((g) => (g.invoice, g.paid, g.expected)), [(inv, 150.0, 0.0)]);
+    await SyncConflictCheck.instance.fixBillPaid(gaps.single);
+    await syncAll();
+    for (final d in [a, b]) {
+      await use(d);
+      expect(await SyncConflictCheck.instance.billPaidGaps(), isEmpty, reason: d.name);
+      expect(await balanceOf('Bilal'), 300, reason: '${d.name}: payment nahi => poora udhaar');
+    }
+    for (final d in [a, b]) {
+      await use(d);
+      final db = await AppDatabase.instance.database;
+      final paid = ((await db.query('sales', where: 'invoice = ?', whereArgs: [inv])).single['paid'] as num).toDouble();
+      final sum = ((await db.rawQuery('SELECT COALESCE(SUM(amount),0) s FROM payments WHERE billReference = ?', [inv])).single['s'] as num).toDouble();
+      expect(paid, sum, reason: '${d.name}: bill paid $paid, payments $sum');
+    }
+    await expectSame('payment delete vs edit');
+  });
+
+  test('ek order, do devices offline bill banayein => dono par "order ke 2 bill" pakra jata hai; ek return => khatam', () async {
+    const orderId = 'AAAA-1';
+    cloud.online = false;
+    await use(a);
+    final inv1 = await sell('Bilal', 'cheeni', 2, paid: 0);
+    await CustomerOrderRepository.instance.markDelivered(orderId, inv1);
+    await use(b);
+    final inv2 = await sell('Bilal', 'cheeni', 2, paid: 0);
+    await CustomerOrderRepository.instance.markDelivered(orderId, inv2);
+    await use(a);
+    expect(await SyncConflictCheck.instance.orderDoubleBills(), isEmpty, reason: 'sync se pehle sirf apna bill');
+    cloud.online = true;
+    await syncAll();
+    for (final d in [a, b]) {
+      await use(d);
+      final doubles = await SyncConflictCheck.instance.orderDoubleBills();
+      expect(doubles, hasLength(1), reason: d.name);
+      expect(doubles.single.bills.map((x) => x.$1).toSet(), {inv1, inv2}, reason: d.name);
+      expect(doubles.single.customer, 'Bilal');
+    }
+    await use(a);
+    final db = await AppDatabase.instance.database;
+    await db.update('sales', {'status': 'returned'}, where: 'invoice = ?', whereArgs: [inv2]);
+    expect(await SyncConflictCheck.instance.orderDoubleBills(), isEmpty);
   });
 }

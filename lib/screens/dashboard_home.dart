@@ -57,6 +57,10 @@ extension _DashboardHome on _DashboardScreenState {
               const SizedBox(height: 14),
               _wasooliStrip(p),
             ],
+            if (_conflicts.$1 + _conflicts.$2 > 0) ...[
+              const SizedBox(height: 10),
+              _conflictStrip(p),
+            ],
             if (_ordersToday.isNotEmpty) ...[
               const SizedBox(height: 10),
               _ordersStrip(p),
@@ -696,6 +700,38 @@ extension _DashboardHome on _DashboardScreenState {
       );
 
   /// Advance wale orders jo AAJ dene hain — "kis ka order kis din" bhoolein nahi. Tap => Orders.
+  /// Dec 26: do devices offline ka farq (order ke 2 bill / bill paid ≠ payments) — laal; tap => Hisaab ki janch.
+  Widget _conflictStrip(AppPalette p) {
+    final (orders, gaps) = _conflicts;
+    final parts = [
+      if (orders > 0) Loc.t('order with 2 bills: $orders', 'آرڈر کے 2 بل: $orders'),
+      if (gaps > 0) Loc.t("bill's paid ≠ payments: $gaps", 'بل کا ادا شدہ ≠ ادائیگیاں: $gaps'),
+    ];
+    return Material(
+      color: AppTone.bad.bg,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _push(const SyncCheckScreen()),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          child: Row(children: [
+            Icon(Icons.warning_amber_rounded, color: AppTone.bad.fg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(Loc.t('Sync mismatch — please check', 'سنک کے بعد حساب میں فرق — جانچ کریں'),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTone.bad.fg)),
+                Text(parts.join('  •  '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppTone.bad.fg)),
+              ]),
+            ),
+            Icon(Icons.chevron_right, color: AppTone.bad.fg),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _ordersStrip(AppPalette p) {
     final n = _ordersToday.length;
     final names = orderAlertBody(_ordersToday, maxNames: 3);

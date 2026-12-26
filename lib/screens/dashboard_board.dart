@@ -166,6 +166,7 @@ extension _DashboardBoard on _DashboardScreenState {
 
   /// Wahi khaas pattiyan jo pehle wale dashboard par hain (aaj ke orders, baad mein dena / aayega, DB sehat, hisaab farq).
   List<Widget> _boardStrips(AppPalette p) => [
+        if (_conflicts.$1 + _conflicts.$2 > 0) ...[const SizedBox(height: 10), _conflictStrip(p)],
         if (_ordersToday.isNotEmpty) ...[const SizedBox(height: 10), _ordersStrip(p)],
         if (_laterCount > 0) ...[const SizedBox(height: 10), _laterStrip(p)],
         if (_laterInCount > 0) ...[const SizedBox(height: 10), _laterInStrip(p)],
