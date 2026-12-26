@@ -104,6 +104,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
     }
     if (!mounted) return;
     final ok = await shareSlip(
+      // ignore: use_build_context_synchronously
       context,
       dailyBillSlipData(r, _day, shopName: shop.name, shopPhone: shop.phone),
       fileBase: 'DailyBill_${r.name}',

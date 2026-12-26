@@ -470,6 +470,8 @@ class AppUpdate {
         }
       } catch (_) {}
       _activeUrl = info.url;
+      // _download khud context.mounted dekhta hai (screen band => dialog nahi, download chalta rahe).
+      // ignore: use_build_context_synchronously
       final file = await _download(context, info, 'hanna-pos-update-${info.build}.apk');
       if (file == null) return;
       final front = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
