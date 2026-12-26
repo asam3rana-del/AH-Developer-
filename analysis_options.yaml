@@ -1,6 +1,9 @@
 # Sab code lib/ aur test/ mein hai.
 # Root par galti se aa jane wali purani/stray copies (db, models, sync, screens)
 # analyze se bahar rakhi hain, taake CI "Target of URI doesn't exist" par fail na ho.
+# Dec 26: flutter_lints (recommended) on — lint 'info' hain, CI nahi rukta (--no-fatal-infos), ginti Summary mein.
+include: package:flutter_lints/flutter.yaml
+
 analyzer:
   exclude:
     - db/**
