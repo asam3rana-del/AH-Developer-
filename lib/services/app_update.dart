@@ -391,7 +391,8 @@ class AppUpdate {
 
     _cancel = false;
     downloading.value = 0;
-    _showProgress(context);
+    // Screen band ho chuki ho to dialog nahi (download chalta rahe) — warna band context par crash.
+    if (context.mounted) _showProgress(context);
     await _notify(Loc.t('Downloading update...', 'اپڈیٹ ڈاؤن لوڈ ہو رہا ہے...'), '${AppInfo.appName} build ${info.build}', percent: 0);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     var lastPct = -1;
@@ -448,7 +449,7 @@ class AppUpdate {
       );
       exit(0); // installer purani app ki files badal sake
     } catch (e) {
-      await _failed(context, info, e);
+      if (context.mounted) await _failed(context, info, e);
     }
   }
 
@@ -481,7 +482,7 @@ class AppUpdate {
             Loc.t('Tap to install ${AppInfo.appName} build ${info.build}', '${AppInfo.appName} build ${info.build} انسٹال کرنے کے لیے دبائیں'));
       }
     } catch (e) {
-      await _failed(context, info, e);
+      if (context.mounted) await _failed(context, info, e);
     }
   }
 

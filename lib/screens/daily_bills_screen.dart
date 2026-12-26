@@ -102,6 +102,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
       phone = await askWhatsAppNumber(context) ?? '';
       if (!mounted) return;
     }
+    if (!mounted) return;
     final ok = await shareSlip(
       context,
       dailyBillSlipData(r, _day, shopName: shop.name, shopPhone: shop.phone),
@@ -139,6 +140,7 @@ class _DailyBillsBodyState extends State<_DailyBillsBody> {
   /// Wahi text aam share sheet se (kisi bhi app mein).
   Future<void> _shareText(DailyParty r, BuildContext btnContext) async {
     final text = await _billTextWithHeader(r);
+    if (!btnContext.mounted) return;
     Rect? origin;
     final box = btnContext.findRenderObject();
     if (box is RenderBox && box.hasSize) origin = box.localToGlobal(Offset.zero) & box.size;

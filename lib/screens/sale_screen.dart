@@ -241,7 +241,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         // Is beech user item / qty par chala gaya to wahan ka apna scroll chale.
         if (_itemFocus.hasFocus || _qtyFocus.hasFocus || _priceFocus.hasFocus) return;
         final ctx = _customerCardKey.currentContext;
-        if (ctx == null) return;
+        if (ctx == null || !ctx.mounted) return;
         final box = ctx.findRenderObject();
         if (box is! RenderBox || !box.hasSize || Scrollable.maybeOf(ctx) == null) return;
         Scrollable.ensureVisible(
@@ -265,7 +265,7 @@ class _SaleScreenState extends State<SaleScreen> with WidgetsBindingObserver {
         if (!mounted) return;
         if (!(_itemFocus.hasFocus || _qtyFocus.hasFocus || _priceFocus.hasFocus)) return;
         final ctx = _itemEntryKey.currentContext;
-        if (ctx == null) return;
+        if (ctx == null || !ctx.mounted) return;
         final box = ctx.findRenderObject();
         if (box is! RenderBox || !box.hasSize || Scrollable.maybeOf(ctx) == null) return;
         // Card poora (search, qty, rate aur "Add to Bill" button) keyboard ke upar nazar aaye:

@@ -200,6 +200,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) setState(() => _printerName = picked.name);
       return _toast(Loc.t('Printer saved: ${picked.name}', 'پرنٹر محفوظ: ${picked.name}'));
     }
+    if (!mounted) return;
     final ctrl = TextEditingController();
     final input = await showDialog<String>(
       context: context,

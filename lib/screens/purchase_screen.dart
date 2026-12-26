@@ -592,7 +592,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> with WidgetsBindingObse
   void _ensureVisibleLater(FocusNode f) {
     Future.delayed(const Duration(milliseconds: 320), () {
       final ctx = f.context;
-      if (!mounted || ctx == null || !f.hasFocus) return;
+      if (!mounted || ctx == null || !ctx.mounted || !f.hasFocus) return;
       Scrollable.ensureVisible(ctx, alignment: 0.3, duration: const Duration(milliseconds: 180), curve: Curves.easeOut);
     });
   }
