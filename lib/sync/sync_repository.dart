@@ -8,6 +8,7 @@ import '../services/demo_mode.dart';
 import 'clock_check.dart';
 import 'cloud_config_store.dart';
 import 'sync_queue_dao.dart';
+import 'sync_restore.dart';
 import 'sync_types.dart';
 import '../services/error_log.dart';
 
@@ -36,6 +37,9 @@ class SyncRepository {
 
   /// Push ki had per cycle (Kotlin `pending(limit = 200)`).
   static const int pushBatchLimit = 200;
+
+  /// Itni lagatar entries rules se rad hon aur ek bhi na jaye => rules ka masla (sab ruk jao). Kam => sirf wo entries mana.
+  static const int maxDenied = 3;
 
   /// Synced rows itne purani hon to hata di jati hain (7 din).
   static const int pruneAfterMs = 7 * 24 * 60 * 60 * 1000;
@@ -163,7 +167,30 @@ class SyncRepository {
 
     var pushed = 0;
     var failed = 0;
+    final denied = <int>[]; // rules ne rad kin
     String? pushBlocked; // server ne push rad kiya (permission denied) — retryCount nahi barhta
+
+    // ---- 0. RESTORE KE BAAD (Dec 26, Agency se) ---- backup ke andar us waqt ki sync_queue bhi hoti hai; jo entries
+    // backup ke baad cloud par ja chuki thin wo restore ke baad DOBARA jatin (naye phone par / 30 din baad wahi bikri /
+    // udhaar doosri dafa). Pehle cloud ka POORA data, us se milaan ("pehle se cloud par" nishan), phir baqi push.
+    final restoredAt = await SyncRestore.restoredAt();
+    if (restoredAt != null) {
+      final startedAt = nowMs();
+      final PullResult all;
+      try {
+        all = await api.pull(0).timeout(Duration(seconds: Platform.isWindows ? 240 : 180));
+      } catch (e) {
+        return SyncResult(pushedCount: 0, failedCount: 0, pulledOk: false, error: _pullError(api, e));
+      }
+      if (gen != _restoreGen) {
+        return const SyncResult(pushedCount: 0, failedCount: 0, pulledOk: false, error: 'Restore ki wajah se sync roki gayi');
+      }
+      await SyncRestore.settleQueue(db, all, restoredAt: restoredAt, nowMs: startedAt);
+      await api.applyServerChanges(db, all);
+      await SyncRestore.queueMissing(db, all);
+      await resetSyncCheckpoint(all.serverTime < startedAt ? all.serverTime : startedAt);
+      await SyncRestore.clear(); // sab kamyab: ab mamooli sync
+    }
 
     // ---- 1. PUSH ----
     // Pehle quota ki wajah se stuck hui entries wapas pending (quota reset ho chuka ho sakta hai).
@@ -179,10 +206,13 @@ class SyncRepository {
       } catch (e) {
         ok = false; // ek entry ka crash poori sync na roke
         if (e is SyncPermissionDeniedException || api.isPermissionDenied(e)) {
-          // Security rules ka masla poori queue ka hai: retryCount na barhao (warna rules theek hone se
-          // pehle sab entries 10 baar fail ho kar stuck ho jati hain), baqi bhi abhi na bhejo.
-          pushBlocked = e is SyncPermissionDeniedException ? e.message : api.permissionDeniedMessage();
-          break;
+          // Dec 26 (Agency se): ya to rules hi ghalat hain (sab rad), ya sirf ye entry is device ko mana hai (misal
+          // cashier device se rate / setting badalna). Ek mana entry baqi sales ko cloud par jane se na roke: aage
+          // barho. Lagatar [maxDenied] rad hon aur kuch bhi na gaya ho to rules ka masla: ruk jao, retryCount na barhe.
+          pushBlocked ??= e is SyncPermissionDeniedException ? e.message : api.permissionDeniedMessage();
+          denied.add(entry.id!);
+          if (pushed == 0 && denied.length >= maxDenied) break;
+          continue;
         }
         offline = isNetworkError(e);
         // FIX: asli wajah PEHLE nikalo — pehle neeche wali line `error` ki default 'push failed' dikhati thi.
@@ -217,6 +247,14 @@ class SyncRepository {
       } catch (e) {
       ErrorLog.note('sync heartbeat', e);
     }
+    }
+
+    // Baqi entries chali gayin => rules theek hain, sirf ye mana thin: Sync History mein wajah ke saath dikhein.
+    if (pushed > 0) {
+      for (final id in denied) {
+        await queue.markFailed(id, pushBlocked ?? 'permission denied');
+        failed++;
+      }
     }
 
     // ---- 2. PULL ----
@@ -262,14 +300,7 @@ class SyncRepository {
       return SyncResult(
           pushedCount: pushed, failedCount: failed, pulledOk: false, error: pushBlocked ?? e.message);
     } catch (e) {
-      final msg = api.isPermissionDenied(e)
-          ? api.permissionDeniedMessage()
-          : isNetworkError(e)
-              ? Loc.t(
-                  'Cloud is not reachable right now (no/slow internet or Firebase temporarily down). Your data is safe on this device and will sync automatically — try Sync again in a minute. If it keeps happening: try mobile data instead of Wi-Fi, and check Firebase status.',
-                  'کلاؤڈ ابھی دستیاب نہیں (انٹرنیٹ نہیں/سست یا Firebase عارضی بند)۔ آپ کا ڈیٹا اس ڈیوائس پر محفوظ ہے اور خود سنک ہو جائے گا — ایک منٹ بعد دوبارہ Sync کریں۔ بار بار ہو تو Wi-Fi کی جگہ موبائل ڈیٹا آزمائیں۔',
-                )
-              : _messageOf(e);
+      final msg = _pullError(api, e);
       return SyncResult(pushedCount: pushed, failedCount: failed, pulledOk: false, error: msg);
     }
 
@@ -331,6 +362,18 @@ class SyncRepository {
           changes.utilityBillPayments.length +
           changes.dueFollowups.length,
     );
+  }
+
+  static String _pullError(SyncBackend api, Object e) {
+    if (e is BranchNotConfiguredException) return e.message;
+    return api.isPermissionDenied(e)
+        ? api.permissionDeniedMessage()
+        : isNetworkError(e)
+            ? Loc.t(
+                'Cloud is not reachable right now (no/slow internet or Firebase temporarily down). Your data is safe on this device and will sync automatically — try Sync again in a minute. If it keeps happening: try mobile data instead of Wi-Fi, and check Firebase status.',
+                'کلاؤڈ ابھی دستیاب نہیں (انٹرنیٹ نہیں/سست یا Firebase عارضی بند)۔ آپ کا ڈیٹا اس ڈیوائس پر محفوظ ہے اور خود سنک ہو جائے گا — ایک منٹ بعد دوبارہ Sync کریں۔ بار بار ہو تو Wi-Fi کی جگہ موبائل ڈیٹا آزمائیں۔',
+              )
+            : _messageOf(e);
   }
 
   static String _messageOf(Object e) {
