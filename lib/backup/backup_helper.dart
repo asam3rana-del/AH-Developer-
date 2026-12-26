@@ -13,6 +13,7 @@ import '../db/app_database.dart';
 import '../services/demo_mode.dart';
 import '../sync/device_tag.dart';
 import '../sync/sync_repository.dart';
+import '../sync/sync_restore.dart';
 import 'backup_crypto.dart';
 import 'backup_prune.dart';
 import 'offsite_backup.dart';
@@ -573,6 +574,8 @@ class BackupHelper {
   static Future<void> _resetSyncCheckpoint() async {
     try {
       await SyncRepository.resetSyncCheckpoint(0);
+      // Dec 26 (Agency se): agli sync pehle cloud se milaan karegi — backup ki purani queue dobara na jaye.
+      await SyncRestore.mark(DateTime.now().millisecondsSinceEpoch);
     } catch (e) {
       ErrorLog.note('restore sync reset', e);
     }

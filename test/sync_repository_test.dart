@@ -380,20 +380,32 @@ void main() {
       expect(left.single.lastError, 'Missing field: name');
     });
 
-    test('permission denied: retryCount nahi barhta, baqi push ruk jata hai, pull phir bhi chalta hai', () async {
-      await q.enqueue(_e('a', at: 1));
-      await q.enqueue(_e('b', at: 2));
-      final fake = FakeBackend(throwIds: {'a': const SyncPermissionDeniedException('rules say no')});
+    test('permission denied sab par (rules ghalat): 3 ke baad push ruk jata hai, retryCount nahi barhta, pull chalta hai', () async {
+      for (var i = 1; i <= 5; i++) {
+        await q.enqueue(_e('d$i', at: i));
+      }
+      final fake = FakeBackend(throwIds: {for (var i = 1; i <= 4; i++) 'd$i': const SyncPermissionDeniedException('rules say no')});
       SyncRepository.backend = fake;
       final r = await SyncRepository.syncNow();
-      expect(r.pushedCount, 0);
-      expect(r.failedCount, 0);
-      expect(fake.pushed, isEmpty); // 'b' bhi nahi bheji gayi
+      expect([r.pushedCount, r.failedCount], [0, 0]);
+      expect(fake.pushed, isEmpty); // 'd5' bhi nahi bheji gayi
       expect(r.pulledOk, isTrue);
       expect(r.pushError, 'rules say no');
       expect(r.summary(), contains('Push blocked: rules say no'));
-      final left = await q.pending();
-      expect(left.map((e) => e.retryCount), [0, 0]);
+      expect((await q.pending()).map((e) => e.retryCount), [0, 0, 0, 0, 0]);
+    });
+
+    test('sirf ek entry is device ko mana: baqi sab cloud par jati hain, mana wali wajah ke saath dikhti hai', () async {
+      await q.enqueue(_e('setting', at: 1));
+      await q.enqueue(_e('sale1', at: 2));
+      await q.enqueue(_e('sale2', at: 3));
+      final fake = FakeBackend(throwIds: {'setting': const SyncPermissionDeniedException('rules say no')});
+      SyncRepository.backend = fake;
+      final r = await SyncRepository.syncNow();
+      expect(fake.pushed, ['sale1', 'sale2']);
+      expect([r.pushedCount, r.failedCount, r.pulledOk], [2, 1, true]);
+      final left = (await q.pending()).single;
+      expect([left.entityId, left.retryCount, left.lastError], ['setting', 1, 'rules say no']);
     });
 
     test('offline (SocketException jaisi ghalti): retryCount nahi barhta', () async {
