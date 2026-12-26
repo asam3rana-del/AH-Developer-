@@ -456,8 +456,8 @@ void main() {
   });
 
   test('restore ke dauran sync shuru nahi hoti', () async {
-    SyncRepository.paused = true;
-    addTearDown(() => SyncRepository.paused = false);
+    await SyncRepository.holdForRestore();
+    addTearDown(SyncRepository.releaseAfterRestore);
     await _sellProduct(a, 2);
     expect((await _syncPhone(cloud, a)).pulledOk, isFalse);
     expect(cloud.number('products', 'P1', 'stock'), 10);
