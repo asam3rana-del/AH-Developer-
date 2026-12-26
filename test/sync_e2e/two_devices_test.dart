@@ -308,4 +308,34 @@ void main() {
     }
     await expectSame('restore ke baad');
   });
+
+  test('JANCH: A payment mitaye, B (offline) wahi bill wali payment badle => bill ka paid = payments ka jor (dono par)', () async {
+    await use(a);
+    final inv = await sell('Bilal', 'cheeni', 3, paid: 0); // 300 udhaar
+    await PaymentRepository.instance.save(
+      isCustomer: true, partyId: await customerId('Bilal'), partyName: 'Bilal', amount: 100, method: 'cash', note: '',
+      dateMillis: DateTime.now().millisecondsSinceEpoch, billRef: inv);
+    await syncAll();
+    cloud.online = false;
+    await use(a);
+    var db = await AppDatabase.instance.database;
+    await PaymentRepository.instance.delete(payment: Payment.fromMap((await db.query('payments')).single), isCustomer: true);
+    await use(b);
+    db = await AppDatabase.instance.database;
+    final p = Payment.fromMap((await db.query('payments')).single);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await PaymentRepository.instance.update(
+      original: p, isCustomer: true, partyName: 'Bilal', newAmount: 150, newMethod: 'cash', newNote: '',
+      newDateMillis: p.createdAt, newBillRef: inv);
+    cloud.online = true;
+    await syncAll();
+    for (final d in [a, b]) {
+      await use(d);
+      final db = await AppDatabase.instance.database;
+      final paid = ((await db.query('sales', where: 'invoice = ?', whereArgs: [inv])).single['paid'] as num).toDouble();
+      final sum = ((await db.rawQuery('SELECT COALESCE(SUM(amount),0) s FROM payments WHERE billReference = ?', [inv])).single['s'] as num).toDouble();
+      expect(paid, sum, reason: '${d.name}: bill paid $paid, payments $sum');
+    }
+    await expectSame('payment delete vs edit');
+  });
 }
